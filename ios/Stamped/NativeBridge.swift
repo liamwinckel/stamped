@@ -28,6 +28,7 @@ enum NativeBridge {
         isApp: true,
         version: '__VERSION__',
         locate: (opts = {}) => call({ type: 'locate', prompt: opts.prompt !== false }),
+        haptic: (style, intensity) => call({ type: 'haptic', style: style || 'soft', intensity: intensity == null ? 1 : intensity }),
         autosave: (text, stamps) => call({ type: 'autosave', text, stamps: stamps || 0 }),
         autosaveInfo: () => call({ type: 'autosaveInfo' }),
         readAutosave: () => call({ type: 'readAutosave' })

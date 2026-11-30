@@ -14,6 +14,7 @@ final class WebViewController: UIViewController {
     private var statusStyle: UIStatusBarStyle = .lightContent
     private let location = LocationProvider()
     private let backups = AutoBackup()
+    private let haptics = Haptics()
     private var pageLoaded = false
     private var pendingFiles: [(text: String, name: String)] = []
 
@@ -96,7 +97,11 @@ final class WebViewController: UIViewController {
     fileprivate func handle(_ body: [String: Any], reply: @escaping (Any?, String?) -> Void) {
         switch body["type"] as? String {
         case "haptic":
-            haptic(ms: (body["ms"] as? NSNumber)?.doubleValue ?? 15)
+            if let style = body["style"] as? String {
+                haptics.play(style, intensity: (body["intensity"] as? NSNumber)?.doubleValue ?? 1)
+            } else {
+                haptic(ms: (body["ms"] as? NSNumber)?.doubleValue ?? 15)
+            }
             reply(true, nil)
         case "share":
             share(body, reply: reply)

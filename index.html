@@ -68,6 +68,9 @@ html[data-theme=vintage] .h1{font-weight:400}
 .leaf>.back::after{content:'';position:absolute;inset:0;background:linear-gradient(270deg,rgba(0,0,0,.2),rgba(0,0,0,0) 40%)}
 .leaf>.page:not(.cover)::after{content:'';position:absolute;left:0;top:0;bottom:0;width:22px;background:linear-gradient(90deg,rgba(0,0,0,.12),rgba(0,0,0,0));pointer-events:none}
 .shade{position:absolute;inset:0;pointer-events:none;background:#000;opacity:0;z-index:6}
+@property --edge{syntax:'<percentage>';inherits:false;initial-value:-40%}
+@property --cast{syntax:'<number>';inherits:false;initial-value:0}
+.cast{position:absolute;inset:0;pointer-events:none;z-index:6;background:linear-gradient(90deg,rgba(0,0,0,0) 0,rgba(0,0,0,0) var(--edge),rgba(0,0,0,calc(var(--cast) * .55)) var(--edge),rgba(0,0,0,calc(var(--cast) * .18)) calc(var(--edge) + 7%),rgba(0,0,0,0) calc(var(--edge) + 26%))}
 .curl{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:6;background:linear-gradient(90deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.08) 70%,rgba(255,255,255,.18) 88%,rgba(0,0,0,.28) 100%)}
 .page{position:relative;height:100%;border-radius:var(--r);background:var(--page);color:var(--ink);overflow:hidden;box-shadow:var(--shadow);transition:background-color .6s var(--ease)}
 .page.thunk{animation:thunk .4s ease .38s}
@@ -1001,7 +1004,7 @@ function decorSVG(){
 }
 function placement(s, slot){ const r = rng(seedOf(s) ^ 0x51ED27); const base = [[29,26],[71,29],[29,72],[71,74]][slot]; const spread = state.settings.theme==='night' ? 14 : 26; return {x:base[0] + (r()-.5)*7, y:base[1] + (r()-.5)*6, rot:((r()-.5)*spread).toFixed(1)}; }
 function stampButton(s, slot, cls=''){ const p = placement(s, slot); const {svg, ink} = stampSVG(s); return `<button class="stamp ${cls}" data-id="${s.id}" style="--x:${p.x}%;--y:${p.y}%;--rot:${p.rot}deg;color:${ink}">${svg}${stampTags(s)}</button>`; }
-function leafHTML(inner, cls){ return `<div class="leaf"><div class="page ${cls||''}">${inner}<div class="curl"></div><div class="shade"></div></div><div class="back"></div></div>`; }
+function leafHTML(inner, cls){ return `<div class="leaf"><div class="page ${cls||''}">${inner}<div class="curl"></div><div class="shade"></div><div class="cast"></div></div><div class="back"></div></div>`; }
 function renderBook(opts={}){
   flip = null;
   const list = sorted(); const st = computeStats(list);
@@ -1055,9 +1058,10 @@ function renderDots(){
 }
 /* Page turning */
 let flip = null;
-function shadeEls(leaf){ if (!leaf) return {}; if (!leaf._fx){ const pg = leaf.firstElementChild; leaf._fx = pg ? {s:pg.querySelector(':scope > .shade'), c:pg.querySelector(':scope > .curl')} : {}; } return leaf._fx; }
+function shadeEls(leaf){ if (!leaf) return {}; if (!leaf._fx){ const pg = leaf.firstElementChild; leaf._fx = pg ? {s:pg.querySelector(':scope > .shade'), c:pg.querySelector(':scope > .curl'), k:pg.querySelector(':scope > .cast')} : {}; } return leaf._fx; }
+function setCast(leaf, edge, cast){ const fx = shadeEls(leaf); if (fx.k){ fx.k.style.setProperty('--edge', edge.toFixed(1) + '%'); fx.k.style.setProperty('--cast', cast.toFixed(3)); } }
 function setShade(leaf, shade, curl){ const fx = shadeEls(leaf); if (fx.s) fx.s.style.opacity = shade; if (fx.c) fx.c.style.opacity = curl; }
-function layoutLeaves(){ [...track.children].forEach((el, i) => { el.classList.remove('under','turning','anim'); el.classList.toggle('current', i === page); el.classList.toggle('near', Math.abs(i - page) === 1); el.style.transition = 'none'; el.style.transform = 'rotateY(0deg)'; setShade(el, 0, 0); }); }
+function layoutLeaves(){ [...track.children].forEach((el, i) => { el.classList.remove('under','turning','anim'); el.classList.toggle('current', i === page); el.classList.toggle('near', Math.abs(i - page) === 1); el.style.transition = 'none'; el.style.transform = 'rotateY(0deg)'; setShade(el, 0, 0); setCast(el, -40, 0); }); }
 function startFlip(dir){
   if (flip) return false;
   $$('.leaf.leaving', track).forEach(el => el.classList.remove('leaving'));
@@ -1075,7 +1079,10 @@ function setFlipAngle(f, a){
   f.angle = a; f.turning.style.transform = `rotateY(${a.toFixed(2)}deg)`;
   const p = -a/180;
   setShade(f.turning, p*.25, Math.sin(p*Math.PI)*.95);
-  setShade(f.under, (1-p)*.3, 0);
+  // The page underneath darkens less overall and gets a soft shadow cast just past the turning page's edge.
+  const edge = Math.cos(a * Math.PI / 180) * 100;
+  setShade(f.under, (1-p)*.12, 0);
+  setCast(f.under, Math.max(-40, edge), edge > -5 ? Math.sin(p*Math.PI) * .9 + (1-p) * .25 : 0);
 }
 let rafId = 0, pendingA = null;
 function queueAngle(a){ pendingA = a; if (rafId) return; rafId = requestAnimationFrame(() => { rafId = 0; if (flip && pendingA != null) setFlipAngle(flip, pendingA); }); }
@@ -1084,16 +1091,20 @@ function finishFlip(complete, v=0){
   if (rafId){ cancelAnimationFrame(rafId); rafId = 0; }
   const target = f.dir > 0 ? (complete ? -180 : 0) : (complete ? 0 : -180);
   const remain = Math.abs(target - f.angle) / 180;
-  const ms = Math.round(Math.max(200, Math.min(620, remain * 640 / (1 + Math.min(2.5, Math.abs(v))))));
-  const ease = 'cubic-bezier(.2,.8,.25,1)';
-  [f.turning, f.under].forEach(el => { el.style.transition = `transform ${ms}ms ${ease}`; const fx = shadeEls(el); [fx.s, fx.c].forEach(x => { if (x) x.style.transition = `opacity ${ms}ms ${ease}`; }); });
+  const speed = Math.min(3, Math.abs(v));
+  const ms = Math.round(Math.max(220, Math.min(600, remain * 600 / (1 + speed * 1.1))));
+  // Carry the finger's speed into the settle: a critically damped spring whose start velocity matches the fling.
+  const remainPx = Math.max(24, remain * viewport.clientWidth);
+  const ease = springEase(Math.min(6, speed * ms / remainPx));
+  [f.turning, f.under].forEach(el => { el.style.transition = `transform ${ms}ms ${ease}`; const fx = shadeEls(el); [fx.s, fx.c].forEach(x => { if (x) x.style.transition = `opacity ${ms}ms ${ease}`; }); if (fx.k) fx.k.style.transition = `--edge ${ms}ms ${ease}, --cast ${ms}ms ${ease}`; });
   requestAnimationFrame(() => setFlipAngle(f, target));
   if (complete) setTimeout(rustle, 30);
+  setTimeout(() => complete ? feel('soft', .75) : feel('light', .35), Math.max(0, ms - 40));
   let done = false;
   const end = () => {
     if (done) return; done = true;
     const leaving = complete ? (f.dir > 0 ? f.turning : f.under) : (f.dir > 0 ? f.under : f.turning);
-    [f.turning, f.under].forEach(el => { const fx = shadeEls(el); [fx.s, fx.c].forEach(x => { if (x) x.style.transition = 'none'; }); });
+    [f.turning, f.under].forEach(el => { const fx = shadeEls(el); [fx.s, fx.c, fx.k].forEach(x => { if (x) x.style.transition = 'none'; }); });
     if (complete) page += f.dir;
     flip = null; track.classList.remove('flipping');
     leaving.classList.add('leaving');
@@ -1102,10 +1113,26 @@ function finishFlip(complete, v=0){
   };
   setTimeout(end, ms + 30);
 }
+const SPRING_OK = (() => { try { return CSS.supports('transition-timing-function', 'linear(0, 1)'); } catch(e){ return false; } })();
+function springEase(v0){
+  if (!SPRING_OK) return 'cubic-bezier(.2,.8,.25,1)';
+  // x(t) = 1 - (1 + (w - v0)t)e^(-wt): starts at speed v0, settles with no bounce.
+  const w = 8.5, pts = [];
+  for (let i = 0; i <= 20; i++){ const t = i / 20; pts.push(Math.min(1, 1 - (1 + (w - v0) * t) * Math.exp(-w * t)).toFixed(4)); }
+  pts[pts.length - 1] = '1';
+  return `linear(${pts.join(', ')})`;
+}
+// Haptics: real Taptic Engine patterns in the iPhone app, a short vibration elsewhere.
+function feel(style='soft', intensity=1){
+  if (!state.settings.haptics) return;
+  const N = window.StampedNative;
+  if (N && N.haptic){ N.haptic(style, intensity).catch(() => {}); return; }
+  if (navigator.vibrate){ try { navigator.vibrate(style === 'selection' ? 6 : 12); } catch(e){} }
+}
 function goPage(p){
   p = Math.max(0, Math.min(pageCount-1, p));
   if (p === page || flip) return;
-  page = p; layoutLeaves(); renderDots();
+  page = p; layoutLeaves(); renderDots(); feel('selection');
 }
 $('#prevPage').addEventListener('click', () => goPage(page-1));
 $('#nextPage').addEventListener('click', () => goPage(page+1));
@@ -1121,15 +1148,18 @@ viewport.addEventListener('pointermove', e => {
   drag.v = drag.v * .6 + ((e.clientX - drag.lastX) / dt) * .4; drag.lastX = e.clientX; drag.lastT = now;
   drag.moved = true; drag.dx = dx;
   const w = drag.w;
-  if (!drag.started && !drag.edge){ const dir = dx < 0 ? 1 : -1; if (startFlip(dir)) drag.started = true; else drag.edge = dir > 0; }
+  if (!drag.started && !drag.edge){ const dir = dx < 0 ? 1 : -1; if (startFlip(dir)){ drag.started = true; feel('soft', .3); } else { drag.edge = true; feel('rigid', .55); } }
   drag.xf = e.clientX - drag.left;
   if (drag.started){
     const f = flip, deg = 180 / Math.PI;
     // The page's free edge stays under the finger: projected edge = width * cos(angle)
     const r = f.dir > 0 ? drag.xf / drag.x0 : drag.xf / w;
     queueAngle(-Math.acos(Math.max(-1, Math.min(1, r))) * deg);
+    const past = f.dir > 0 ? drag.xf < drag.x0 * .5 : drag.xf > w * .45;
+    if (drag.past !== undefined && past !== drag.past) feel('selection');
+    drag.past = past;
   }
-  else if (drag.edge){ const cur = track.children[page]; cur.style.transform = `rotateY(${Math.max(-12, Math.min(0, dx / w * 30))}deg)`; }
+  else if (drag.edge){ const cur = track.children[page]; const lim = dx < 0 ? Math.max(-12, Math.min(0, dx / w * 30)) : 0; cur.style.transform = `rotateY(${lim}deg)`; }
 });
 function endDrag(e){
   if (!drag || (e && e.pointerId !== drag.id)) return;
