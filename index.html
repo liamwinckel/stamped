@@ -125,7 +125,28 @@ html[data-theme=night] .btn.danger{color:#FFB4AB;border-color:#6B3A3A}
 .tab.active svg{transform:translateY(-2px) scale(1.08)}
 .add-btn{justify-self:center;width:62px;height:62px;margin-top:-26px;border-radius:50%;border:4px solid var(--frame);background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;box-shadow:0 8px 22px rgba(0,0,0,.3);transition:transform .25s var(--spring)}
 .add-btn:active{transform:scale(.9) rotate(-8deg)}
-.add-btn svg{width:28px;height:28px}
+.add-btn svg{width:30px;height:30px;overflow:visible}
+.add-btn svg path{transition:transform .45s var(--spring),opacity .25s var(--ease);transform-origin:12px 12px}
+.add-btn .i-plane{fill:currentColor;fill-opacity:.18;transform:rotate(45deg)}
+.add-btn .i-x{opacity:0;transform:rotate(-90deg) scale(.4)}
+.add-btn.open .i-plane{opacity:0;transform:rotate(45deg) translate(0,-14px) scale(.6)}
+.add-btn.open .i-x{opacity:1;transform:none}
+.add-btn.open{transform:scale(.94)}
+.add-scrim{position:fixed;inset:0;z-index:18;background:rgba(3,8,20,.42);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;visibility:hidden;transition:opacity .3s var(--ease),visibility 0s .3s}
+.add-scrim.open{opacity:1;visibility:visible;transition:opacity .3s var(--ease)}
+.add-menu{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 92px);z-index:21;width:min(344px,calc(100vw - 32px));display:grid;grid-template-columns:1fr 1fr;gap:10px;transform:translateX(-50%);pointer-events:none}
+.add-menu.open{pointer-events:auto}
+.add-item{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:14px 14px 13px;border-radius:20px;border:1px solid color-mix(in srgb,var(--surface) 70%,transparent);background:color-mix(in srgb,var(--surface) 94%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);color:var(--ink);box-shadow:0 14px 34px rgba(0,0,0,.28),0 1px 0 rgba(255,255,255,.5) inset;cursor:pointer;opacity:0;transform:translate(var(--fx,0),calc(46px + var(--fy,0px))) scale(.6);transition:transform .5s var(--spring),opacity .22s var(--ease)}
+.add-item:nth-child(1){--fx:42%;--fy:30px}.add-item:nth-child(2){--fx:-42%;--fy:30px}.add-item:nth-child(3){--fx:42%}.add-item:nth-child(4){--fx:-42%}
+.add-menu.open .add-item{opacity:1;transform:none}
+.add-menu.open .add-item:nth-child(3),.add-menu.open .add-item:nth-child(4){transition-delay:.02s,.02s}
+.add-menu.open .add-item:nth-child(1),.add-menu.open .add-item:nth-child(2){transition-delay:.06s,.06s}
+.add-item:active{transform:scale(.96)!important;transition-delay:0s!important}
+.add-ico{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--accent);color:var(--accent-ink);margin-bottom:8px}
+.add-ico svg{width:22px;height:22px}
+.add-item b{font-weight:700;font-size:15.5px;letter-spacing:-.1px}
+.add-item small{font-size:12.5px;color:var(--muted);line-height:1.25}
+@media (prefers-reduced-motion:reduce){.add-item,.add-btn svg path{transition:opacity .2s}.add-item{transform:none}}
 /* Sheets */
 .backdrop{position:fixed;inset:0;z-index:40;background:rgba(3,8,20,.5);opacity:0;pointer-events:none;transition:opacity .4s var(--ease)}
 .backdrop.open{opacity:1;pointer-events:auto;visibility:visible}
@@ -374,6 +395,12 @@ html[data-theme=night] .toast{background:#F2F5FB;color:#0A1428}
 .pt-thumb{width:52px;height:52px;border-radius:10px;flex:none;background:var(--surface-2);overflow:hidden}
 .pt-thumb img{width:100%;height:100%;object-fit:cover;display:block}
 .pt-row.done{opacity:.6}
+.pt-change{position:relative;border:0;padding:0;cursor:pointer}
+.pt-change::after{content:'';position:absolute;right:3px;bottom:3px;width:16px;height:16px;border-radius:50%;background:rgba(0,0,0,.55) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round'%3E%3Crect x='6' y='6' width='12' height='12' rx='2'/%3E%3Cpath d='M3 15V5a2 2 0 0 1 2-2h10'/%3E%3C/svg%3E") center/11px no-repeat}
+.pt-pick{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px 64px;border-bottom:1px solid var(--line);scrollbar-width:none}
+.pt-pick::-webkit-scrollbar{display:none}
+.pt-pick .pt-thumb{border:0;padding:0;cursor:pointer;width:64px;height:64px;outline:2.5px solid transparent;outline-offset:-2.5px}
+.pt-pick .pt-thumb.on{outline-color:var(--accent,#E3A72F)}
 .pt-row small .flag{display:inline-flex;width:18px;height:12px;border-radius:2px;vertical-align:-1px;margin-right:4px}
 .pt-done{font-size:13px;color:var(--muted);font-weight:600}
 .pt-x{border:0;background:none;color:var(--muted);font-size:22px;line-height:1;width:32px;height:40px;flex:none;cursor:pointer}
@@ -558,11 +585,18 @@ html.lockh .pick-list{max-height:calc(var(--H) * .52)}
 <nav class="tabs" aria-label="Main">
   <button class="tab active" data-view="book"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><circle cx="12" cy="9" r="2.5"/></svg>Book</button>
   <button class="tab" data-view="map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4L3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg>Map</button>
-  <button class="add-btn" id="addBtn" aria-label="Add a stamp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button class="add-btn" id="addBtn" aria-label="Add" aria-haspopup="menu" aria-expanded="false" aria-controls="addMenu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="i-plane" d="M12 2.8c.8 0 1.4.9 1.4 2V9.6l6.8 4.1v1.9l-6.8-2v4.3l2.1 1.5v1.5L12 20.1l-3.5.8v-1.5l2.1-1.5v-4.3l-6.8 2v-1.9l6.8-4.1V4.8c0-1.1.6-2 1.4-2z"/><path class="i-x" d="M7 7l10 10M17 7L7 17"/></svg></button>
   <button class="tab" data-view="year"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M9 15l2 2 4-4"/></svg>Year</button>
   <button class="tab" data-view="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg>Stats</button>
 </nav>
 
+<div class="add-scrim" id="addScrim"></div>
+<div class="add-menu" id="addMenu" role="menu" aria-label="Add">
+  <button class="add-item" role="menuitem" data-add="new"><span class="add-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><path d="M4.5 14.5l3.2 1.6 12-5.6c.9-.4 1.2-1.4.7-2.1-.4-.6-1.2-.8-1.9-.5l-4 1.8-5.6-3.3-1.9.8 3.6 4-3.4 1.6-2.3-1.4-1.4.6z"/></svg></span><b>New trip</b><small>Plan one ahead</small></button>
+  <button class="add-item" role="menuitem" data-add="past"><span class="add-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke-dasharray="2.6 2.4"/><circle cx="12" cy="12" r="4.6"/><path d="M12 10v2.2l1.4 1"/></svg></span><b>Previous trip</b><small>Stamp where you've been</small></button>
+  <button class="add-item" role="menuitem" data-add="book"><span class="add-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5"/><circle cx="12" cy="10" r="3"/><path d="M9 16.5h6"/></svg></span><b>New passport</b><small>A fresh book</small></button>
+  <button class="add-item" role="menuitem" data-add="join"><span class="add-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="11" height="15" rx="2"/><path d="M8 2.5h10a2.5 2.5 0 0 1 2.5 2.5v12"/><circle cx="9" cy="11" r="2.2"/><path d="M6.4 16.2c.6-1.3 1.5-2 2.6-2s2 .7 2.6 2"/></svg></span><b>Shared passport</b><small>Join a friend's book</small></button>
+</div>
 <div class="backdrop" id="backdrop"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"></div>
 <div class="welcome gone" id="welcome" role="dialog" aria-modal="true" aria-label="Welcome" aria-hidden="true"></div>
@@ -1220,17 +1254,17 @@ function backupDue(){ const s = state.settings; return state.stamps.length > 0 &
 const CLOUD_ICONS = {
   on:'<path d="M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.6 1.5A3.5 3.5 0 0 0 7 18z"/><path d="M9.5 13.6l1.9 1.9 3.6-3.8"/>',
   off:'<path d="M7 18h10a4 4 0 0 0 1.6-.33M20.6 13.4A4 4 0 0 0 17 10a6 6 0 0 0-9.3-4.5M5.6 8.4A6 6 0 0 0 5.4 11.5 3.5 3.5 0 0 0 7 18"/><path d="M3 3l18 18"/>',
-  sync:'<path d="M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.6 1.5A3.5 3.5 0 0 0 7 18z"/><path d="M9.6 12.8a2.6 2.6 0 0 1 4.6-1.2M14.4 14.2a2.6 2.6 0 0 1-4.6 1.2M14.4 10.6v1.2h-1.2M9.6 16.4v-1.2h1.2"/>'
+  sync:'<defs><linearGradient id="cloudShimmer" gradientUnits="userSpaceOnUse" x1="-24" y1="0" x2="0" y2="0"><stop offset="0" stop-color="currentColor" stop-opacity=".45"/><stop offset=".4" stop-color="currentColor" stop-opacity=".45"/><stop offset=".5" stop-color="currentColor" stop-opacity="1"/><stop offset=".6" stop-color="currentColor" stop-opacity=".45"/><stop offset="1" stop-color="currentColor" stop-opacity=".45"/><animateTransform attributeName="gradientTransform" type="translate" from="0 0" to="48 0" dur="1.6s" repeatCount="indefinite"/></linearGradient></defs><path stroke="url(#cloudShimmer)" d="M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.6 1.5A3.5 3.5 0 0 0 7 18z"/>'
 };
 let cloud = {available:false, checked:false}, cloudBusy = false;
 async function refreshCloud(){ if (!NATIVE || !NATIVE.cloudInfo) return; try { cloud = Object.assign({checked:true}, await NATIVE.cloudInfo()); } catch(e){} renderNudge(); const st = $('#syncSheetBody'); if (st) st.innerHTML = syncBodyHTML(); }
 function renderNudge(){ const b = $('#cloudBtn');
   if (b && NATIVE){
-    const mode = !cloud.checked ? 'on' : (!cloud.available ? 'off' : (cloudBusy ? 'sync' : 'on'));
-    b.innerHTML = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="${mode === 'sync' ? 'spin-soft' : ''}">${CLOUD_ICONS[mode]}</svg>`;
+    const mode = !cloud.checked ? 'sync' : (!cloud.available ? 'off' : (cloudBusy ? 'sync' : 'on'));
+    if (b.dataset.mode !== mode){ b.dataset.mode = mode; b.innerHTML = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${mode === 'sync' && matchMedia('(prefers-reduced-motion: reduce)').matches ? CLOUD_ICONS.sync.replace(/<defs>.*<\/defs>/, '').replace('url(#cloudShimmer)', 'currentColor" opacity=".55') : CLOUD_ICONS[mode]}</svg>`; }
     b.classList.toggle('due', cloud.checked && !cloud.available);
     b.classList.toggle('synced', cloud.checked && cloud.available);
-    b.setAttribute('aria-label', cloud.available ? 'iCloud sync is on' : (cloud.checked ? 'iCloud sync is off' : 'iCloud sync'));
+    b.setAttribute('aria-label', mode === 'sync' ? 'Syncing with iCloud' : cloud.available ? 'iCloud sync is on' : (cloud.checked ? 'iCloud sync is off' : 'iCloud sync'));
     return;
   }
   if (b){ const due = backupDue(); b.classList.toggle('due', due); b.setAttribute('aria-label', due ? 'Back up to iCloud Drive (backup due)' : 'Back up to iCloud Drive'); } }
@@ -1491,7 +1525,28 @@ function showView(v){
 }
 $$('.tab').forEach(t => t.addEventListener('click', () => showView(t.dataset.view)));
 $('#gearBtn').addEventListener('click', () => showView(currentView === 'settings' ? 'book' : 'settings'));
-$('#addBtn').addEventListener('click', () => openEditor());
+// Add menu: new trip, previous trip, new passport, shared passport.
+function setAddMenu(open){
+  const btn = $('#addBtn'), menu = $('#addMenu'), scrim = $('#addScrim');
+  if (open === btn.classList.contains('open')) return;
+  btn.classList.toggle('open', open); menu.classList.toggle('open', open); scrim.classList.toggle('open', open);
+  btn.setAttribute('aria-expanded', String(open)); btn.setAttribute('aria-label', open ? 'Close' : 'Add');
+  feel(open ? 'medium' : 'soft', open ? 0.8 : 0.5);
+  if (open) setTimeout(() => { const f = $('.add-item', menu); if (f) f.focus({preventScroll:true}); }, 60);
+}
+$('#addBtn').addEventListener('click', () => setAddMenu(!$('#addBtn').classList.contains('open')));
+$('#addScrim').addEventListener('click', () => setAddMenu(false));
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#addBtn').classList.contains('open')) setAddMenu(false); });
+$('#addMenu').addEventListener('click', e => {
+  const item = e.target.closest('[data-add]'); if (!item) return;
+  const what = item.dataset.add; setAddMenu(false);
+  setTimeout(() => {
+    if (what === 'new'){ if (currentView !== 'book') showView('book'); openPlan(); }
+    else if (what === 'past') openEditor();
+    else if (what === 'book') openBookForm(null);
+    else if (what === 'join') openJoin();
+  }, 140);
+});
 function refreshOtherViews(){ if (currentView === 'map') renderMap(); else if (currentView === 'year') renderYear(); else if (currentView === 'stats') renderStats(); else if (currentView === 'settings') renderSettings(); }
 function countUp(root){ $$('[data-count]', root).forEach(el => { el.textContent = fmtNum(+el.dataset.count) + (el.dataset.suffix || ''); }); }
 function flagHTML(cc){ const c = countryCols(cc); return c.length ? `<span class="flag" aria-hidden="true">${c.map(x => `<i style="background:${x}"></i>`).join('')}</span>` : `<span class="flag" aria-hidden="true"><i style="background:var(--surface-2)"></i></span>`; }
@@ -2726,7 +2781,8 @@ async function checkArrival(){
 // Trips found in your photos: the app reads where and when photos were taken,
 // groups the ones away from home into trips, and offers each place as a stamp.
 let photoScan = null, photoScanBusy = null, wantTrips = false;
-const ptThumbs = new Map();
+const ptThumbs = new Map(), ptChoice = new Map();
+const ptAsset = st => ptChoice.get(st.key) || st.asset;
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function addDaysISO(iso, n){ const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0,10); }
 function rangeLabel(a, b){
@@ -2746,7 +2802,8 @@ function stopPlace(st){
 }
 function stopStamped(st, c){
   const a = addDaysISO(st.start, -2), b = addDaysISO(st.end, 2);
-  return state.stamps.some(s => isMine(s) && s.date >= a && s.date <= b && (norm(s.place) === norm(c.name) || (s.lat != null && km(s, {lat:st.lat, lon:st.lon}) < 15)));
+  const key = stopKey(st);
+  return state.stamps.some(s => isMine(s) && (s.photoKey ? s.photoKey === key : s.date >= a && s.date <= b && (norm(s.place) === norm(c.name) || (s.lat != null && km(s, {lat:st.lat, lon:st.lon}) < 30))));
 }
 function foundTrips(){
   if (!photoScan || !Array.isArray(photoScan.trips)) return [];
@@ -2774,7 +2831,7 @@ function tripName(t){
 async function stampStop(t, st){
   if (st.done) return null;
   const c = st.c;
-  const s = stampFromCity(c, st.start, {lat:st.lat, lon:st.lon, cc:(c.cc || st.cc || '').toUpperCase(), by:'', fromPhotos:true});
+  const s = stampFromCity(c, st.start, {lat:st.lat, lon:st.lon, cc:(c.cc || st.cc || '').toUpperCase(), by:'', fromPhotos:true, photoKey:st.key});
   s.trip = s.id;
   if (t.stops.length > 1){
     const map = state.settings.photoJourneys || (state.settings.photoJourneys = {});
@@ -2782,18 +2839,19 @@ async function stampStop(t, st){
     if (!j){ j = newJourney(tripName(t)); map[t.start] = j.id; }
     s.jid = j.id;
   }
-  try { const url = await NATIVE.photoImage(st.asset, 1400); if (url){ await putPhoto(s.id, url); s.hasPhoto = true; } } catch(e){}
+  try { const url = await NATIVE.photoImage(ptAsset(st), 1400); if (url){ await putPhoto(s.id, url); s.hasPhoto = true; } } catch(e){}
   state.stamps.push(s); st.done = true;
   return s;
 }
 function ptRowHTML(st){
   const c = st.c;
   return `<div class="list-row pt-row${st.done ? ' done' : ''}" data-key="${esc(st.key)}">
-    <span class="pt-thumb" data-asset="${esc(st.asset)}"></span>
+    ${(st.assets || []).length > 1 && !st.done ? `<button class="pt-thumb pt-change" data-pick data-asset="${esc(ptAsset(st))}" aria-label="Choose a different photo"></button>` : `<span class="pt-thumb" data-asset="${esc(ptAsset(st))}"></span>`}
     <div class="grow"><b>${esc(c.name)}</b><small>${c.cc ? flagHTML(c.cc) + ' ' + esc(countryName(c.cc) || '') + ' · ' : ''}${rangeLabel(st.start, st.end)} · ${st.photos} photos</small></div>
     ${st.done ? '<span class="pt-done">Stamped</span>' : `<button class="btn small primary" data-stamp>Stamp</button><button class="pt-x" data-hide aria-label="Not a trip">×</button>`}
-  </div>`;
+  </div>${ptOpen === st.key ? `<div class="pt-pick" data-for="${esc(st.key)}">${st.assets.map(a => `<button class="pt-thumb${a === ptAsset(st) ? ' on' : ''}" data-choose="${esc(a)}" data-asset="${esc(a)}" aria-label="Use this photo"></button>`).join('')}</div>` : ''}`;
 }
+let ptOpen = null;
 function ptBodyHTML(){
   const r = photoScan;
   if (!r) return `<div class="pt-wait"><span class="pt-spin"></span>Looking through your photos…</div>`;
@@ -2835,6 +2893,10 @@ async function openPhotoTrips(){
   body.addEventListener('click', async e => {
     const row = e.target.closest('.pt-row'), tripEl = e.target.closest('.pt-trip');
     const trips = foundTrips(), t = tripEl && trips.find(x => x.key === tripEl.dataset.trip);
+    const pickBtn = e.target.closest('[data-pick]');
+    if (pickBtn && row){ ptOpen = ptOpen === row.dataset.key ? null : row.dataset.key; feel('soft', 0.5); renderPt(); return; }
+    const choose = e.target.closest('[data-choose]');
+    if (choose){ const key = choose.closest('.pt-pick').dataset.for; ptChoice.set(key, choose.dataset.choose); ptOpen = null; feel('light', 0.7); renderPt(); return; }
     if (e.target.closest('[data-hide]') && row){ photoHidden().push(row.dataset.key); if (photoHidden().length > 600) photoHidden().splice(0, 100); save(); feel('soft', 0.6); renderPt(); return; }
     if (!t) return;
     const btn = e.target.closest('[data-stamp],[data-all]'); if (!btn) return;

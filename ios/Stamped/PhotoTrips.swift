@@ -92,8 +92,10 @@ final class PhotoTrips {
         return points
     }
 
-    private static let awayKm = 75.0
-    private static let stopKm = 40.0
+    /// Photos farther than this from home count as being away.
+    private static let awayKm = 100.0
+    /// Photos within this distance of each other on one trip are one place.
+    private static let stopKm = 100.0
 
     private let dayFormat: DateFormatter = {
         let f = DateFormatter()
@@ -160,6 +162,20 @@ final class PhotoTrips {
         }
         if !current.isEmpty { trips.append(current) }
 
+        // Join trips split by a stray photo near home (a day back, or a shared
+        // photo from home) when they're within two days and in the same area.
+        var joined: [[Point]] = []
+        for t in trips {
+            if let last = joined.last, let end = last.last?.time, let start = t.first?.time,
+               start.timeIntervalSince(end) < 2 * 86400,
+               Self.mean(last).distance(from: Self.mean(t)) / 1000 < Self.stopKm {
+                joined[joined.count - 1] = last + t
+            } else {
+                joined.append(t)
+            }
+        }
+        trips = joined
+
         var out: [[Stop]] = []
         for trip in trips where trip.count >= 3 {
             var stops: [Stop] = []
@@ -174,10 +190,45 @@ final class PhotoTrips {
                 }
             }
             // Drop pass-through spots (a photo or two at an airport or on the road).
-            let kept = stops.filter { $0.points.count >= 2 }
+            // Drop pass-through spots, then centre each place on where most
+            // of its photos were taken (so it's named after the town, not a midpoint).
+            let kept = stops.filter { $0.points.count >= 2 }.map(Self.recentre)
             if !kept.isEmpty { out.append(kept.sorted { $0.points[0].time < $1.points[0].time }) }
         }
         return Array(out.reversed()) // newest first
+    }
+
+    private static func mean(_ points: [Point]) -> CLLocation {
+        let n = Double(max(points.count, 1))
+        return CLLocation(latitude: points.reduce(0) { $0 + $1.lat } / n, longitude: points.reduce(0) { $0 + $1.lon } / n)
+    }
+
+    private static func recentre(_ stop: Stop) -> Stop {
+        var cells: [String: [Point]] = [:]
+        for p in stop.points { cells["\(Int((p.lat * 10).rounded())),\(Int((p.lon * 10).rounded()))", default: []].append(p) }
+        guard let busiest = cells.values.max(by: { $0.count < $1.count }) else { return stop }
+        let c = mean(busiest)
+        var out = stop
+        out.lat = c.coordinate.latitude
+        out.lon = c.coordinate.longitude
+        return out
+    }
+
+    /// Up to 12 photos to choose from for a place: favourites first, then
+    /// photos spread evenly across the visit.
+    private static func choices(_ points: [Point]) -> [String] {
+        var ids: [String] = []
+        for p in points where p.favorite && ids.count < 6 { ids.append(p.id) }
+        let want = 12 - ids.count
+        if want > 0 {
+            let step = max(1, points.count / want)
+            var i = step / 2
+            while i < points.count && ids.count < 12 {
+                if !ids.contains(points[i].id) { ids.append(points[i].id) }
+                i += step
+            }
+        }
+        return ids
     }
 
     // MARK: Place names
@@ -205,7 +256,8 @@ final class PhotoTrips {
                         "start": self.dayKey(s.points.first!.time),
                         "end": self.dayKey(s.points.last!.time),
                         "photos": s.points.count,
-                        "asset": pick.id
+                        "asset": pick.id,
+                        "assets": Self.choices(s.points)
                     ]
                     if let n = self.names[self.cacheKey(s.lat, s.lon)] {
                         if let v = n["place"], !v.isEmpty { d["place"] = v }
