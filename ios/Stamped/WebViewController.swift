@@ -19,6 +19,7 @@ final class WebViewController: UIViewController {
     private lazy var haptics = Haptics(view: view)
     private let cloud = CloudSync()
     private let photoTrips = PhotoTrips()
+    private let store = Store()
     private var pageLoaded = false
     /// Text waiting to reach the page: opened files and iCloud copies from other devices.
     private var pending: [(function: String, text: String, name: String)] = []
@@ -60,6 +61,10 @@ final class WebViewController: UIViewController {
         super.viewDidLoad()
         cloud.onRemoteCopy = { [weak self] text, name in
             self?.pending.append(("__stampedSync", text, name))
+            self?.deliver()
+        }
+        store.onChange = { [weak self] active in
+            self?.pending.append(("__stampedPlus", active ? "1" : "0", "store"))
             self?.deliver()
         }
         NotificationCenter.default.addObserver(forName: PhotoTrips.openRequest, object: nil, queue: .main) { [weak self] _ in
@@ -153,6 +158,19 @@ final class WebViewController: UIViewController {
             let max = CGFloat((body["max"] as? NSNumber)?.doubleValue ?? 1400)
             photoTrips.image(id: id, max: max) { url in
                 if let url { reply(url, nil) } else { reply(nil, "Photo unavailable") }
+            }
+        case "plusInfo":
+            Task { reply(await store.info(), nil) }
+        case "buyPlus":
+            let id = (body["id"] as? String) ?? Store.yearly
+            Task { reply(await store.buy(id), nil) }
+        case "restorePlus":
+            Task { reply(await store.restore(), nil) }
+        case "managePlus":
+            Task {
+                await store.manage(in: view.window?.windowScene)
+                await store.refresh()
+                reply(store.isPlus, nil)
             }
         case "syncNow":
             cloud.check()

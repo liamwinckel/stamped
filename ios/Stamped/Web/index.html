@@ -436,6 +436,41 @@ html[data-theme=night] .toast{background:#F2F5FB;color:#0A1428}
 .pt-spin{width:20px;height:20px;border-radius:50%;border:2.5px solid var(--line);border-top-color:currentColor;animation:spinSoft .9s linear infinite}
 .pt-old summary{cursor:pointer;margin:6px 0 10px}
 .pt-note a{color:inherit}
+.paywall{text-align:center;padding-top:4px}
+.plus-hero{position:relative;height:150px;margin:-4px 0 6px}
+.plus-stamp{position:absolute;left:50%;top:50%;width:104px;height:104px;margin:-52px 0 0 -52px;transform:translate(var(--x),var(--y)) rotate(var(--r));filter:drop-shadow(0 6px 14px rgba(0,0,0,.18));animation:plusIn .7s var(--spring) var(--d) both}
+.plus-stamp:nth-child(2){z-index:2;width:124px;height:124px;margin:-62px 0 0 -62px}
+.plus-stamp svg{width:100%;height:100%}
+.plus-glow{position:absolute;left:50%;top:50%;width:260px;height:120px;margin:-60px 0 0 -130px;background:radial-gradient(closest-side,color-mix(in srgb,var(--accent) 30%,transparent),transparent);z-index:-1}
+@keyframes plusIn{from{opacity:0;transform:translate(var(--x),calc(var(--y) + 26px)) rotate(calc(var(--r) * -1)) scale(.7)}}
+.plus-mark{font-family:var(--mono);font-size:11px;letter-spacing:3.5px;color:var(--muted);margin-bottom:4px}
+.plus-mark span{color:var(--ink);background:var(--accent);color:var(--accent-ink);padding:2px 6px 2px 8px;border-radius:5px;margin-left:4px}
+.paywall h2{margin:0 auto 14px;max-width:300px}
+.plus-feats{list-style:none;margin:0 0 16px;padding:0;text-align:left;display:grid;gap:12px}
+.plus-feats li{display:flex;gap:12px;align-items:flex-start;animation:bmIn .5s var(--spring) var(--d) both}
+.plus-feats b{display:block;font-weight:650;font-size:15px}.plus-feats small{display:block;color:var(--muted);font-size:13px;line-height:1.3}
+.pf-ico{width:36px;height:36px;flex:none;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent-text)}
+.pf-ico svg{width:21px;height:21px}
+.plans{display:grid;gap:8px;margin-bottom:14px}
+.plan{display:flex;align-items:center;gap:12px;width:100%;padding:13px 14px;border-radius:16px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);text-align:left;cursor:pointer;transition:border-color .2s,background .2s,transform .2s var(--spring)}
+.plan:active{transform:scale(.98)}
+.plan.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--surface))}
+.plan b{display:block;font-weight:650;font-size:15.5px}.plan small{display:block;color:var(--muted);font-size:12.5px}
+.plan-dot{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);flex:none;transition:border .2s}
+.plan.on .plan-dot{border:6px solid var(--accent)}
+.plan-badge{font-family:var(--mono);font-size:10.5px;letter-spacing:1px;text-transform:uppercase;background:var(--accent);color:var(--accent-ink);padding:4px 8px;border-radius:999px;white-space:nowrap;flex:none}
+.plus-cta{min-height:54px;font-size:17px}
+.plus-fine{font-size:12px;color:var(--muted);margin:8px 0 6px;min-height:16px}
+.plus-links{display:flex;justify-content:center;gap:18px;font-size:12.5px}
+.plus-links a,.plus-links button,.linkish{color:var(--muted);background:none;border:0;padding:4px 0;font:inherit;font-size:12.5px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.plus-card .linkish{display:block;margin:10px auto 0}
+.theme-opt.locked{position:relative}
+.theme-opt.locked::after{content:'PLUS';position:absolute;top:8px;right:8px;font-family:var(--mono);font-size:9.5px;letter-spacing:1px;background:var(--accent);color:var(--accent-ink);padding:3px 6px;border-radius:999px}
+.pt-locked{display:flex;align-items:center;gap:12px;width:100%;margin:6px 0 4px;padding:12px;border-radius:16px;border:1.5px dashed color-mix(in srgb,var(--accent) 60%,var(--line));background:color-mix(in srgb,var(--accent) 7%,transparent);color:var(--ink);text-align:left;cursor:pointer}
+.pt-locked b{display:block;font-weight:650;font-size:15px}.pt-locked small{display:block;color:var(--muted);font-size:12.5px}
+.pt-lock-stack{display:flex;flex:none}
+.pt-lock-stack .pt-thumb{width:40px;height:40px;border:2px solid var(--surface);filter:blur(2px) saturate(.8)}
+.pt-lock-stack .pt-thumb+.pt-thumb{margin-left:-18px}
 .sync-status{display:flex;align-items:center;gap:10px;font-size:17px;margin-top:4px}
 .sync-dot{width:12px;height:12px;border-radius:50%;background:#9AA3B2;box-shadow:0 0 0 4px rgba(154,163,178,.2)}
 .sync-status.on .sync-dot{background:#2F9E6B;box-shadow:0 0 0 4px rgba(47,158,107,.18)}
@@ -1535,9 +1570,9 @@ function themeOptionsHTML(){
   const sample = stampFromCity(cityByName('Lisbon'), '2026-03-15', {id:'theme-sample'});
   return `<div class="theme-opts">${Object.entries(THEMES).map(([k,t]) => {
     const bg = k==='classic' ? '#F3F6FB' : k==='vintage' ? '#F1E6D2' : '#12213F';
-    return `<button class="theme-opt" data-theme-opt="${k}" aria-pressed="${state.settings.theme===k}"><span class="sw" style="background:${bg}">${stampSVG(sample, k, {revisit:1, label:false}).svg}</span><b>${t.label}</b></button>`; }).join('')}</div>`;
+    return `<button class="theme-opt${sellsPlus() && !hasPlus() && k !== 'classic' ? ' locked' : ''}" data-theme-opt="${k}" aria-pressed="${state.settings.theme===k}"><span class="sw" style="background:${bg}">${stampSVG(sample, k, {revisit:1, label:false}).svg}</span><b>${t.label}</b></button>`; }).join('')}</div>`;
 }
-function bindThemeOptions(root){ $$('[data-theme-opt]', root).forEach(b => b.addEventListener('click', () => { applyTheme(b.dataset.themeOpt); $$('[data-theme-opt]', root).forEach(x => x.setAttribute('aria-pressed', x === b)); buzz(10); })); }
+function bindThemeOptions(root){ $$('[data-theme-opt]', root).forEach(b => b.addEventListener('click', () => { if (!hasPlus() && b.dataset.themeOpt !== 'classic' && state.settings.theme !== b.dataset.themeOpt) return openPaywall('styles', () => b.click()); applyTheme(b.dataset.themeOpt); $$('[data-theme-opt]', root).forEach(x => x.setAttribute('aria-pressed', x === b)); buzz(10); })); }
 $('#cloudBtn').addEventListener('click', () => NATIVE ? openSync() : backupToICloud());
 $('#arrangeBtn').addEventListener('click', () => { unlockAudio(); openArrange(); });
 $('#bookSwitch').addEventListener('click', () => { unlockAudio(); toggleBookMenu(); });
@@ -1792,6 +1827,7 @@ function renderSettings(){
         <div class="field"><label for="sName">Your name (shown on shared passports)</label><input class="input" id="sName" value="${esc(s.name)}" placeholder="Your name"></div>
         <div class="field" style="margin-bottom:0"><label for="sHome">Home city (for distances)</label><input class="input" id="sHome" autocomplete="off" value="${esc(s.home)}"><div class="suggest" id="homeSuggest"></div></div>
       </div>
+      ${sellsPlus() ? `<div class="card plus-card" id="plusCard">${plusCardHTML()}</div>` : ''}
       ${NATIVE ? `<div class="card"><h3>Trips in your photos</h3><p class="help">Stamped can look at where and when your photos were taken and find trips that aren't in your book yet. Or just say <b>"Hey Siri, find trips in Stamped."</b></p><button class="btn block" id="findTrips">Find trips in my photos</button></div>` : ''}
       <div class="card"><h3>Books</h3><p class="help">You have ${state.books.length} ${state.books.length===1?'book':'books'}. You can also tap the book name above your passport.</p><button class="btn block" id="manageBooks">Manage books & sharing</button></div>
       <div class="card"><h3>Style</h3>${themeOptionsHTML()}</div>
@@ -1827,6 +1863,7 @@ function renderSettings(){
   const sa = $('#sArrivals'); if (sa) sa.addEventListener('change', e => { state.settings.arrivals = e.target.checked; save(); if (e.target.checked){ state.settings.lastArrival = ''; NATIVE.locate({prompt:true}).catch(() => toast('Location is off for Stamped. Turn it on in Settings › Stamped › Location.')); } });
   $('#bkICloud').addEventListener('click', backupToICloud);
   { const ft = $('#findTrips'); if (ft) ft.addEventListener('click', openPhotoTrips); }
+  bindPlusCard();
   if (NATIVE){ const el = $('#cloudState'); if (el) el.textContent = cloud.available ? 'iCloud sync is on.' : (cloud.checked ? 'iCloud sync is off: turn on iCloud Drive in Settings › your name › iCloud.' : 'iCloud sync.'); const bk = $('#bkICloud'); if (bk){ bk.lastChild.textContent = 'iCloud sync status'; bk.replaceWith(bk.cloneNode(true)); $('#bkICloud').addEventListener('click', openSync); } }
   $('#restoreFile').addEventListener('change', async e => { const f = e.target.files && e.target.files[0]; if (!f) return; try { await restoreBackup(await f.text()); } catch(err){ toast('That file isn\'t a Stamped backup.'); } e.target.value = ''; });
   $('#bkCopy').addEventListener('click', async () => { const txt = await buildBackup(); try { await navigator.clipboard.writeText(txt); markBackedUp(); toast('Backup copied. Paste it into Notes or an email to keep it safe.'); } catch(e){ $('#pasteBox').hidden = false; $('#pasteText').value = txt; toast('Couldn\'t copy automatically. The backup is in the box below.'); } });
@@ -2087,6 +2124,7 @@ async function processLogo(file){
   return {orig, mask: c.toDataURL('image/png')};
 }
 function openCoverPicker(){
+  if (!hasPlus()) return openPaywall('styles', openCoverPicker);
   const b = curBook(); const L = b.logo || {type:'auto'};
   const opt = (key, label, svg, on) => `<button class="emb-opt" data-emb="${key}" aria-pressed="${on}" aria-label="${esc(label)}"><span class="emb-sw">${svg}</span><small>${esc(label)}</small></button>`;
   openSheet(`<h2 id="sheetTitle">Cover logo</h2><p class="sheet-sub">For "${esc(b.name)}". Pick an emblem, use initials, or upload your own.</p>
@@ -2162,6 +2200,7 @@ function openBooks(){
   }); }
 }
 function openBookForm(b){
+  if (!b && !hasPlus()) return openPaywall('books', () => openBookForm(null));
   openSheet(`<h2 id="sheetTitle">${b ? 'Rename book' : 'New book'}</h2><p class="sheet-sub">${b ? 'This name goes on the cover.' : 'Start a fresh passport for a trip, a person or a year.'}</p>
     <div class="field"><label for="bkName">Book name</label><input class="input" id="bkName" value="${esc(b ? b.name : '')}" placeholder="e.g. Europe 2027, Family trips"></div>
     <div class="actions"><button class="btn" id="bkCancel">Cancel</button><button class="btn primary" id="bkSave">${b ? 'Save' : 'Create book'}</button></div>`);
@@ -2207,6 +2246,7 @@ async function sendTextFile(txt, name, title){
   catch(e){ toast('Sending files isn\'t allowed here. Use "Copy as text" instead.'); return false; }
 }
 function openShareBook(){
+  if (!hasPlus()) return openPaywall('shared', openShareBook);
   const b = curBook(); let pkg = null, withPhotos = false, ver = 0;
   if (!(state.settings.name || '').trim()){
     openSheet(`<h2 id="sheetTitle">First, your name</h2><p class="sheet-sub">Friends see this on the trips you add to a shared passport.</p><div class="field"><label for="meName">Your name</label><input class="input" id="meName" placeholder="e.g. Liam" autocomplete="given-name"></div><button class="btn primary block" id="meSave">Continue</button>`);
@@ -2234,6 +2274,7 @@ function openShareBook(){
   $('#copyPkg').addEventListener('click', async () => { if (!pkg) return; try { await navigator.clipboard.writeText(pkg.text); markShared(); toast('Copied. Paste it to your friend in a message.'); } catch(e){ toast('Couldn\'t copy here.'); } });
 }
 function openJoin(){
+  if (!hasPlus()) return openPaywall('shared', openJoin);
   openSheet(`<h2 id="sheetTitle">Join a shared passport</h2><p class="sheet-sub">Choose the passport file a friend sent you. Already in that book? Their new trips merge in.</p>
     <label class="btn primary block file-label">Choose passport file<input type="file" id="joinFile" accept="application/json,.json,.stamped,text/plain"></label>
     <details style="margin-top:14px"><summary class="help" style="cursor:pointer;margin:0">They sent it as text?</summary><textarea class="input" id="joinText" style="margin-top:10px" placeholder="Paste it here" aria-label="Passport text"></textarea><button class="btn small primary" id="joinPaste" style="margin-top:8px">Join</button></details>`);
@@ -2893,10 +2934,10 @@ function foundTrips(){
   const hidden = new Set(photoHidden());
   return photoScan.trips.map((t, i) => {
     const stops = t.stops.map(st => { const c = stopPlace(st); return Object.assign({}, st, {c, key:stopKey(st), done:stopStamped(st, c)}); }).filter(st => !hidden.has(st.key));
-    return {start:t.start, end:t.end, key:'t' + t.start + i, stops};
+    return {start:t.start, end:t.end, key:'t' + t.start + i, stops, locked: !hasPlus() && t.end < addDaysISO(todayISO(), -365)};
   }).filter(t => t.stops.length);
 }
-const newStops = () => foundTrips().reduce((n, t) => n + t.stops.filter(st => !st.done).length, 0);
+const newStops = () => foundTrips().filter(t => !t.locked).reduce((n, t) => n + t.stops.filter(st => !st.done).length, 0);
 async function scanPhotoTrips(){
   if (photoScanBusy) return photoScanBusy;
   const home = state.settings.home && cityByName(state.settings.home);
@@ -2943,10 +2984,12 @@ function ptBodyHTML(){
   const trips = foundTrips();
   const limited = r.status === 'limited' ? `<p class="help pt-note">You've shared only some photos with Stamped. To look through all of them, choose <b>Full Access</b> in Settings › Apps › Stamped › Photos. <a href="app-settings:">Open Settings</a></p>` : '';
   if (!trips.length) return limited + `<p class="help">${r.scanned ? `Looked through ${r.scanned.toLocaleString('en-CA')} photos with a location and didn't find any trips away from home.` : `None of your photos have a location saved. Turn on Location for the Camera app and new trips will show up here.`}</p>`;
-  const fresh = trips.filter(t => t.stops.some(st => !st.done)), old = trips.filter(t => !t.stops.some(st => !st.done));
+  const locked = trips.filter(t => t.locked && t.stops.some(st => !st.done));
+  const fresh = trips.filter(t => !t.locked && t.stops.some(st => !st.done)), old = trips.filter(t => !t.stops.some(st => !st.done));
+  const lockedHTML = locked.length ? `<button class="pt-locked" data-unlock><span class="pt-lock-stack">${locked.slice(0, 3).map(t => `<span class="pt-thumb" data-asset="${esc(ptAsset(t.stops[0]))}"></span>`).join('')}</span><span class="grow"><b>${locked.length} older ${locked.length === 1 ? 'trip' : 'trips'} found</b><small>${locked.reduce((n, t) => n + t.stops.filter(st => !st.done).length, 0)} places from before ${MONTHS[new Date().getMonth()]} ${new Date().getFullYear() - 1}. Unlock with Plus.</small></span><span class="plan-badge">PLUS</span></button>` : '';
   const tripHTML = t => { const left = t.stops.filter(st => !st.done).length; const days = isoDays(t.start, t.end) + 1;
     return `<div class="pt-trip" data-trip="${esc(t.key)}"><div class="pt-head"><div><b>${rangeLabel(t.start, t.end)}</b><small>${days} ${days === 1 ? 'day' : 'days'} · ${t.stops.length} ${t.stops.length === 1 ? 'place' : 'places'}</small></div>${left > 1 ? `<button class="btn small" data-all>Stamp all ${left}</button>` : ''}</div>${t.stops.map(ptRowHTML).join('')}</div>`; };
-  return limited + (fresh.length ? fresh.map(tripHTML).join('') : `<p class="help">Every trip in your photos is already in your book.</p>`) +
+  return limited + (fresh.length ? fresh.map(tripHTML).join('') : (locked.length ? '' : `<p class="help">Every trip in your photos is already in your book.</p>`)) + lockedHTML +
     (old.length ? `<details class="pt-old"><summary class="help">${old.length} ${old.length === 1 ? 'trip' : 'trips'} already in your book</summary>${old.map(tripHTML).join('')}</details>` : '');
 }
 async function loadPtThumbs(){
@@ -2976,6 +3019,7 @@ async function openPhotoTrips(){
   body.addEventListener('click', async e => {
     const row = e.target.closest('.pt-row'), tripEl = e.target.closest('.pt-trip');
     const trips = foundTrips(), t = tripEl && trips.find(x => x.key === tripEl.dataset.trip);
+    if (e.target.closest('[data-unlock]')){ openPaywall('photos', openPhotoTrips); return; }
     const pickBtn = e.target.closest('[data-pick]');
     if (pickBtn && row){ ptOpen = ptOpen === row.dataset.key ? null : row.dataset.key; feel('soft', 0.5); renderPt(); return; }
     const choose = e.target.closest('[data-choose]');
@@ -3002,7 +3046,7 @@ async function checkPhotoTrips(){
     const access = await NATIVE.photoAccess(); if (access !== 'ok' && access !== 'limited') return;
     await scanPhotoTrips();
     const n = newStops(); if (!n || !$('#otd').hidden || sheet.classList.contains('open')) return;
-    const first = foundTrips().flatMap(t => t.stops).find(st => !st.done);
+    const first = foundTrips().filter(t => !t.locked).flatMap(t => t.stops).find(st => !st.done);
     const svg = stampSVG({id:'photos-' + first.key, place:first.c.name, cc:first.c.cc, kind:first.c.kind || 'city', lm:first.c.lm || null, lmKind:first.c.kind || null, date:first.start}, null, {label:false}).svg;
     showBanner(svg, `${n} ${n === 1 ? 'place' : 'places'} in your photos`, 'Not in your book yet. Tap to see them', openPhotoTrips, 10000);
   } catch(e){}
@@ -3139,6 +3183,117 @@ async function offerAutosaveRestore(){
   });
 }
 
+/* ---------- Stamped Plus ---------- */
+// Only the iPhone app sells Plus; the web version keeps everything open.
+const PLUS_TERMS = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
+const PLUS_PRIVACY = 'https://app.liamwinckel.com/stamped/privacy.html';
+let plus = {plus: !!state.settings.plusCache, products: null, checked: false};
+const sellsPlus = () => !!(NATIVE && NATIVE.plusInfo);
+const hasPlus = () => !sellsPlus() || plus.plus;
+async function refreshPlus(){
+  if (!sellsPlus()) return plus;
+  try { const r = await NATIVE.plusInfo(); plus = Object.assign({}, plus, r, {checked: true}); if (!!state.settings.plusCache !== !!r.plus){ state.settings.plusCache = !!r.plus; try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} } } catch(e){}
+  renderPlusBits(); return plus;
+}
+window.__stampedPlus = v => { plus.plus = v === '1'; state.settings.plusCache = plus.plus; try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} renderPlusBits(); return true; };
+function renderPlusBits(){
+  const card = $('#plusCard'); if (card) card.innerHTML = plusCardHTML();
+  bindPlusCard();
+  $$('[data-theme-opt]').forEach(b => b.classList.toggle('locked', !hasPlus() && b.dataset.themeOpt !== 'classic'));
+  if ($('#ptBody')) renderPt();
+}
+const PLUS_FEATURES = {
+  photos: ['Search your whole photo library', 'Find every trip in your photos, not just the past year.'],
+  books: ['More passports', 'Keep separate books for trips, people or years.'],
+  shared: ['Shared passports', 'Fill a book together with friends and family.'],
+  styles: ['Every stamp style and cover', 'Vintage Post, Golden Hour Night and custom cover logos.']
+};
+const PLUS_ICONS = {
+  photos: '<rect x="3" y="4" width="13" height="11" rx="2"/><path d="M3 12.5l3.5-3 3 2.5 2-1.5L16 13.5"/><circle cx="16.5" cy="16.5" r="3.2"/><path d="M18.8 18.8L21 21"/>',
+  books: '<rect x="7" y="3" width="12" height="16" rx="2"/><path d="M5 6.5v12A2.5 2.5 0 0 0 7.5 21H15"/><circle cx="13" cy="10" r="2.5"/>',
+  shared: '<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.8-3 2.9-4.6 5.5-4.6s4.7 1.6 5.5 4.6"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14.4c2.1.2 3.6 1.6 4.2 4.1"/>',
+  styles: '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17" opacity=".0"/><circle cx="8.5" cy="10" r="1.3"/><circle cx="12" cy="7.5" r="1.3"/><circle cx="15.5" cy="10" r="1.3"/><path d="M12 20.5c-1.5 0-2-1-2-2s.8-1.8 2-1.8h1.5a2.5 2.5 0 0 0 0-5"/>'
+};
+function plusHero(){
+  const theme = state.settings.theme || 'classic';
+  const picks = [['Kyoto','2025-04-02',-12,-92,10],['Lisbon','2025-05-12',6,0,-8],['Marrakech','2024-11-20',9,92,12]];
+  return `<div class="plus-hero" aria-hidden="true">${picks.map(([p, d, r, x, y], i) => { const c = cityByName(p); if (!c) return ''; return `<span class="plus-stamp" style="--r:${r}deg;--x:${x}px;--y:${y}px;--d:${i * 70}ms">${stampSVG(stampFromCity(c, d, {id:'plus-' + i}), i === 1 ? theme : (i === 0 ? 'vintage' : 'night'), {label:false}).svg}</span>`; }).join('')}<span class="plus-glow"></span></div>`;
+}
+function planCard(p, on){
+  const label = p.period === 'year' ? 'Yearly' : p.period === 'month' ? 'Monthly' : 'Lifetime';
+  const sub = p.period === 'year' ? `${p.price} a year${p.perMonth ? ` · ${p.perMonth}/mo` : ''}` : p.period === 'month' ? `${p.price} a month` : `${p.price} once`;
+  const badge = p.period === 'year' ? (p.trialDays ? `${p.trialDays === 7 ? '1 week' : p.trialDays + ' days'} free` : 'Best value') : p.period === 'lifetime' ? 'Pay once' : '';
+  return `<button class="plan${on ? ' on' : ''}" data-plan="${esc(p.id)}" role="radio" aria-checked="${on}"><span class="plan-dot"></span><span class="grow"><b>${label}</b><small>${esc(sub)}</small></span>${badge ? `<span class="plan-badge">${esc(badge)}</span>` : ''}</button>`;
+}
+function paywallCTA(p){
+  if (!p) return {main:'Continue', fine:''};
+  if (p.period === 'lifetime') return {main:`Unlock for ${p.price}`, fine:'One payment. Plus is yours to keep.'};
+  if (p.trialDays) return {main:`Try free for ${p.trialDays === 7 ? '1 week' : p.trialDays + ' days'}`, fine:`Then ${p.price} a ${p.period}. Cancel anytime in Settings.`};
+  return {main:`Continue for ${p.price}/${p.period === 'year' ? 'yr' : 'mo'}`, fine:'Renews automatically. Cancel anytime in Settings.'};
+}
+let paywallNext = null;
+async function openPaywall(feature, then){
+  if (!sellsPlus()){ if (then) then(); return; }
+  paywallNext = then || null;
+  const order = [feature, ...Object.keys(PLUS_FEATURES).filter(k => k !== feature)].filter(k => PLUS_FEATURES[k]);
+  openSheet(`<div class="paywall">${plusHero()}
+    <div class="plus-mark">STAMPED <span>PLUS</span></div>
+    <h2 id="sheetTitle">${feature && PLUS_FEATURES[feature] ? esc(PLUS_FEATURES[feature][0]) : 'Your whole travel life, stamped'}</h2>
+    <ul class="plus-feats">${order.map((k, i) => `<li style="--d:${120 + i * 50}ms"><span class="pf-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PLUS_ICONS[k]}</svg></span><span><b>${PLUS_FEATURES[k][0]}</b><small>${PLUS_FEATURES[k][1]}</small></span></li>`).join('')}</ul>
+    <div class="plans" id="plans" role="radiogroup" aria-label="Plans"><div class="pt-wait"><span class="pt-spin"></span>Loading prices…</div></div>
+    <button class="btn primary block plus-cta" id="plusBuy" disabled>Continue</button>
+    <p class="plus-fine" id="plusFine"></p>
+    <div class="plus-links"><button id="plusRestore">Restore purchases</button><a href="${PLUS_TERMS}">Terms</a><a href="${PLUS_PRIVACY}">Privacy</a></div>
+  </div>`);
+  let chosen = null;
+  const paint = () => {
+    const box = $('#plans'); if (!box) return;
+    const ps = plus.products || [];
+    if (!ps.length){ box.innerHTML = `<p class="help" style="text-align:center">Couldn't reach the App Store. <button class="linkish" id="plusRetry">Try again</button></p>`; const r = $('#plusRetry'); if (r) r.addEventListener('click', async () => { box.innerHTML = '<div class="pt-wait"><span class="pt-spin"></span>Loading prices…</div>'; await refreshPlus(); paint(); }); return; }
+    if (!chosen || !ps.some(p => p.id === chosen)) chosen = (ps.find(p => p.period === 'year') || ps[0]).id;
+    box.innerHTML = ps.map(p => planCard(p, p.id === chosen)).join('');
+    const p = ps.find(x => x.id === chosen), cta = paywallCTA(p);
+    const buy = $('#plusBuy'); buy.textContent = cta.main; buy.disabled = false; $('#plusFine').textContent = cta.fine;
+  };
+  $('#plans').addEventListener('click', e => { const b = e.target.closest('[data-plan]'); if (!b) return; chosen = b.dataset.plan; feel('light', 0.6); paint(); });
+  $('#plusBuy').addEventListener('click', async e => {
+    const btn = e.currentTarget; if (!chosen) return;
+    btn.disabled = true; btn.textContent = 'Opening the App Store…';
+    let r = 'error'; try { r = await NATIVE.buyPlus(chosen); } catch(err){}
+    await refreshPlus();
+    if (r === 'ok' || plus.plus){ plusWelcome(); return; }
+    if (r === 'pending') toast('Waiting for approval. Plus turns on as soon as it goes through.');
+    else if (r !== 'cancelled') toast('That didn\'t go through. Nothing was charged.');
+    paint();
+  });
+  $('#plusRestore').addEventListener('click', async e => {
+    const btn = e.currentTarget; btn.textContent = 'Checking…';
+    let ok = false; try { ok = await NATIVE.restorePlus(); } catch(err){}
+    await refreshPlus();
+    if (ok){ plusWelcome(true); return; }
+    btn.textContent = 'Restore purchases'; toast('No Plus purchase found for this Apple ID.');
+  });
+  if (!plus.checked || !plus.products || !plus.products.length) await refreshPlus();
+  paint();
+}
+function plusWelcome(restored){
+  closeSheet(); feel('rigid', 1); setTimeout(() => feel('soft', 0.7), 140);
+  toast(restored ? 'Plus restored. Welcome back.' : 'Welcome to Stamped Plus. Everything is unlocked.');
+  const next = paywallNext; paywallNext = null;
+  renderPlusBits();
+  if (next) setTimeout(next, 500);
+}
+function requirePlus(feature, then){ if (hasPlus()) return then(); openPaywall(feature, then); }
+function plusCardHTML(){
+  if (plus.plus) return `<h3>Stamped Plus</h3><p class="help"><b>Plus is on.</b> Thanks for supporting Stamped. Every feature is unlocked.</p><button class="btn block" id="plusManage">Manage subscription</button>`;
+  return `<h3>Stamped Plus</h3><p class="help">Search your whole photo library, keep more passports, share books with friends, and use every stamp style and cover.</p><button class="btn primary block" id="plusSee">See Plus</button><button class="linkish" id="plusRestore2" style="margin-top:10px">Restore purchases</button>`;
+}
+function bindPlusCard(){
+  const see = $('#plusSee'); if (see && !see.dataset.b){ see.dataset.b = 1; see.addEventListener('click', () => openPaywall(null)); }
+  const man = $('#plusManage'); if (man && !man.dataset.b){ man.dataset.b = 1; man.addEventListener('click', async () => { try { await NATIVE.managePlus(); } catch(e){} refreshPlus(); }); }
+  const rs = $('#plusRestore2'); if (rs && !rs.dataset.b){ rs.dataset.b = 1; rs.addEventListener('click', async () => { rs.textContent = 'Checking…'; let ok = false; try { ok = await NATIVE.restorePlus(); } catch(e){} await refreshPlus(); toast(ok ? 'Plus restored. Welcome back.' : 'No Plus purchase found for this Apple ID.'); }); }
+}
+
 /* ---------- Samples ---------- */
 function loadSamples(){
   const rows = [['Montreal','2024-06-14',''],['Quebec City','2024-06-16','Walked the old city walls at sunset.'],['Niagara Falls','2024-08-03',''],['New York','2024-12-07','Christmas windows and way too much walking.'],['Cancún','2025-02-15',''],['Banff','2025-07-09','Lake Louise at sunrise.'],['Vancouver','2025-07-13',''],['Paris','2025-10-04',''],['Pisa','2025-10-08','The obligatory tower-holding photo.'],['Rome','2025-10-10',''],['Lisbon','2026-03-15','Rode the 28 tram twice.'],['Sintra','2026-03-17',''],['Porto','2026-03-19',''],['Halifax','2026-08-21','']];
@@ -3189,11 +3344,11 @@ function settleThenReveal(){
       if (!state.settings.onboarded){
         (async () => {
           if (!openedFiles.length && !(NATIVE && await offerAutosaveRestore())) setTimeout(showWelcome, 80);
-          appReady = true; drainOpened(); drainSync(); refreshCloud();
+          appReady = true; drainOpened(); drainSync(); refreshCloud(); refreshPlus();
           if (wantTrips){ wantTrips = false; setTimeout(openPhotoTrips, 400); }
         })();
       } else {
-        appReady = true; drainOpened(); drainSync(); refreshCloud();
+        appReady = true; drainOpened(); drainSync(); refreshCloud(); refreshPlus();
         if (wantTrips){ wantTrips = false; setTimeout(openPhotoTrips, 400); } else setTimeout(checkPhotoTrips, 6000);
         const dep = runDepartures();
         setTimeout(() => { const shown = onThisDay(); setTimeout(checkArrival, shown ? 9500 : 500); }, dep ? 4800 : 900);
