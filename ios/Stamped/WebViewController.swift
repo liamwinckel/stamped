@@ -14,9 +14,11 @@ final class WebViewController: UIViewController {
     private var statusStyle: UIStatusBarStyle = .lightContent
     private let location = LocationProvider()
     private let backups = AutoBackup()
-    private let haptics = Haptics()
+    private lazy var haptics = Haptics(view: view)
+    private let cloud = CloudSync()
     private var pageLoaded = false
-    private var pendingFiles: [(text: String, name: String)] = []
+    /// Text waiting to reach the page: opened files and iCloud copies from other devices.
+    private var pending: [(function: String, text: String, name: String)] = []
 
     override var preferredStatusBarStyle: UIStatusBarStyle { statusStyle }
 
@@ -53,6 +55,10 @@ final class WebViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        cloud.onRemoteCopy = { [weak self] text, name in
+            self?.pending.append(("__stampedSync", text, name))
+            self?.deliver()
+        }
         WKContentRuleListStore.default().compileContentRuleList(
             forIdentifier: "StampedBlockRemoteFonts",
             encodedContentRuleList: Self.blockRemoteFonts
@@ -71,23 +77,23 @@ final class WebViewController: UIViewController {
         guard let data = try? Data(contentsOf: url), let text = String(data: data, encoding: .utf8) else { return }
         // Copies iOS drops into Documents/Inbox aren't needed once read.
         if url.path.contains("/Documents/Inbox/") { try? FileManager.default.removeItem(at: url) }
-        pendingFiles.append((text, url.lastPathComponent))
-        deliverFiles()
+        pending.append(("__stampedReceive", text, url.lastPathComponent))
+        deliver()
     }
 
-    private func deliverFiles(attempt: Int = 0) {
-        guard pageLoaded, !pendingFiles.isEmpty else { return }
-        let file = pendingFiles[0]
+    private func deliver(attempt: Int = 0) {
+        guard pageLoaded, !pending.isEmpty else { return }
+        let item = pending[0]
         webView.callAsyncJavaScript(
-            "return window.__stampedReceive ? window.__stampedReceive(text, name) : false;",
-            arguments: ["text": file.text, "name": file.name], in: nil, in: .page
+            "return window.\(item.function) ? window.\(item.function)(text, name) : false;",
+            arguments: ["text": item.text, "name": item.name], in: nil, in: .page
         ) { [weak self] result in
             guard let self else { return }
             if case .success(let value) = result, (value as? Bool) == true {
-                self.pendingFiles.removeFirst()
-                self.deliverFiles()
-            } else if attempt < 20 {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { self.deliverFiles(attempt: attempt + 1) }
+                self.pending.removeFirst()
+                self.deliver()
+            } else if attempt < 30 {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { self.deliver(attempt: attempt + 1) }
             }
         }
     }
@@ -116,7 +122,10 @@ final class WebViewController: UIViewController {
         case "autosave":
             let text = (body["text"] as? String) ?? ""
             let stamps = (body["stamps"] as? NSNumber)?.intValue ?? 0
+            cloud.write(text)
             backups.save(text, stamps: stamps) { ok in reply(ok, ok ? nil : "Couldn't save") }
+        case "cloudInfo":
+            reply(["available": cloud.available], nil)
         case "autosaveInfo":
             reply(backups.info(), nil)
         case "readAutosave":
@@ -132,10 +141,7 @@ final class WebViewController: UIViewController {
     }
 
     private func haptic(ms: Double) {
-        let style: UIImpactFeedbackGenerator.FeedbackStyle = ms < 10 ? .light : (ms < 20 ? .medium : .heavy)
-        let generator = UIImpactFeedbackGenerator(style: style)
-        generator.prepare()
-        generator.impactOccurred()
+        haptics.play(ms < 10 ? "light" : (ms < 20 ? "medium" : "heavy"), intensity: 0.8)
     }
 
     private func applyTheme(_ color: UIColor) {
@@ -217,7 +223,8 @@ extension WebViewController: WKNavigationDelegate, WKUIDelegate {
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         pageLoaded = true
-        deliverFiles()
+        deliver()
+        cloud.check()
     }
 
     func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration,

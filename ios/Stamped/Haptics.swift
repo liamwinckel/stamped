@@ -1,29 +1,78 @@
 import UIKit
+import CoreHaptics
 
-/// Taptic Engine patterns for the page turn and stamping. Generators are kept
-/// warm so taps land in sync with what's on screen.
+/// Taptic Engine patterns for the page turn and stamping. Uses Core Haptics
+/// (crisp, tunable taps) and falls back to UIKit feedback generators.
 final class Haptics {
-    private let selection = UISelectionFeedbackGenerator()
-    private let soft = UIImpactFeedbackGenerator(style: .soft)
-    private let light = UIImpactFeedbackGenerator(style: .light)
-    private let medium = UIImpactFeedbackGenerator(style: .medium)
-    private let rigid = UIImpactFeedbackGenerator(style: .rigid)
-    private let heavy = UIImpactFeedbackGenerator(style: .heavy)
+    private var engine: CHHapticEngine?
+    private weak var view: UIView?
+    private lazy var selection = UISelectionFeedbackGenerator()
+    private var impacts: [UIImpactFeedbackGenerator.FeedbackStyle: UIImpactFeedbackGenerator] = [:]
 
-    init() {
-        [soft, light, medium, rigid, heavy].forEach { $0.prepare() }
-        selection.prepare()
+    init(view: UIView?) {
+        self.view = view
+        guard CHHapticEngine.capabilitiesForHardware().supportsHaptics else { return }
+        do {
+            let engine = try CHHapticEngine()
+            engine.playsHapticsOnly = true
+            engine.isAutoShutdownEnabled = true
+            engine.resetHandler = { [weak engine] in try? engine?.start() }
+            try engine.start()
+            self.engine = engine
+        } catch {
+            engine = nil
+        }
     }
 
     func play(_ style: String, intensity: Double) {
-        let amount = CGFloat(max(0.05, min(1, intensity)))
-        switch style {
-        case "selection": selection.selectionChanged(); selection.prepare()
-        case "light": light.impactOccurred(intensity: amount); light.prepare()
-        case "medium": medium.impactOccurred(intensity: amount); medium.prepare()
-        case "rigid": rigid.impactOccurred(intensity: amount); rigid.prepare()
-        case "heavy": heavy.impactOccurred(intensity: amount); heavy.prepare()
-        default: soft.impactOccurred(intensity: amount); soft.prepare()
+        let amount = Float(max(0.05, min(1, intensity)))
+        // Sharpness gives each style its character: soft = thud, rigid = knock, selection = click.
+        let (scale, sharpness): (Float, Float) = {
+            switch style {
+            case "selection": return (0.55, 0.9)
+            case "light": return (0.6, 0.5)
+            case "medium": return (0.8, 0.5)
+            case "rigid": return (0.9, 0.95)
+            case "heavy": return (1.0, 0.3)
+            default: return (0.75, 0.15)   // soft
+            }
+        }()
+        if let engine, playCore(engine, intensity: min(1, amount * scale + 0.1), sharpness: sharpness) { return }
+        playUIKit(style, amount: CGFloat(amount))
+    }
+
+    private func playCore(_ engine: CHHapticEngine, intensity: Float, sharpness: Float) -> Bool {
+        do {
+            let event = CHHapticEvent(eventType: .hapticTransient, parameters: [
+                CHHapticEventParameter(parameterID: .hapticIntensity, value: intensity),
+                CHHapticEventParameter(parameterID: .hapticSharpness, value: sharpness)
+            ], relativeTime: 0)
+            try engine.start()
+            try engine.makePlayer(with: CHHapticPattern(events: [event], parameters: [])).start(atTime: CHHapticTimeImmediate)
+            return true
+        } catch {
+            return false
         }
+    }
+
+    private func playUIKit(_ style: String, amount: CGFloat) {
+        if style == "selection" { selection.selectionChanged(); return }
+        let kind: UIImpactFeedbackGenerator.FeedbackStyle = {
+            switch style {
+            case "light": return .light
+            case "medium": return .medium
+            case "rigid": return .rigid
+            case "heavy": return .heavy
+            default: return .soft
+            }
+        }()
+        let generator = impacts[kind] ?? {
+            let g: UIImpactFeedbackGenerator
+            if #available(iOS 17.5, *), let view { g = UIImpactFeedbackGenerator(style: kind, view: view) } else { g = UIImpactFeedbackGenerator(style: kind) }
+            impacts[kind] = g
+            return g
+        }()
+        generator.impactOccurred(intensity: amount)
+        generator.prepare()
     }
 }

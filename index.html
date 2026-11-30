@@ -1626,7 +1626,7 @@ function renderSettings(){
         ${NATIVE ? `<div class="switch-row"><span>Suggest a stamp when you arrive somewhere new</span><label class="switch"><input type="checkbox" id="sArrivals" ${s.arrivals !== false ? 'checked' : ''} aria-label="Suggest a stamp when you arrive somewhere new"><span></span></label></div>` : ''}
       </div>
       <div class="card"><h3>iCloud backup</h3>
-        <p class="help">${NATIVE ? `Stamped keeps a copy on this iPhone automatically, in Files › On My iPhone › Stamped.${s.lastAutosave ? ` Last saved <b>${new Date(s.lastAutosave).toLocaleString('en-CA', {month:'short', day:'numeric', hour:'numeric', minute:'2-digit'})}</b>.` : ''} Back it up to iCloud Drive too, so it's safe if you lose or replace your phone.` : 'Your book lives on this phone. Back it up to iCloud Drive so it\'s safe if you lose or replace your phone.'} ${last ? `Last iCloud backup: <b>${last}</b>.` : 'No iCloud backup yet.'}</p>
+        <p class="help">${NATIVE ? `<b id="cloudState">Checking iCloud…</b> Every change saves to iCloud Drive automatically and syncs to Stamped on your other iPhone or iPad.${s.lastAutosave ? ` Last saved <b>${new Date(s.lastAutosave).toLocaleString('en-CA', {month:'short', day:'numeric', hour:'numeric', minute:'2-digit'})}</b>.` : ''}` : 'Your book lives on this phone. Back it up to iCloud Drive so it\'s safe if you lose or replace your phone.'} ${NATIVE ? '' : (last ? `Last iCloud backup: <b>${last}</b>.` : 'No iCloud backup yet.')}</p>
         <button class="btn primary block" id="bkICloud"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.6 1.5A3.5 3.5 0 0 0 7 18z"/><path d="M12 15V10M9.5 12.5L12 10l2.5 2.5"/></svg>Back up to iCloud Drive</button>
         <p class="help" style="margin:10px 0 12px">Tap <b>Save to Files</b>, then choose <b>iCloud Drive</b>. Saving into the same folder each time keeps your latest copy there. The cloud button at the top of your book does the same thing, and shows a dot when a backup is due.</p>
         <label class="btn block file-label"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.6 1.5A3.5 3.5 0 0 0 7 18z"/><path d="M12 10v5M9.5 12.5L12 15l2.5-2.5"/></svg>Restore from iCloud Drive<input type="file" id="restoreFile" accept="application/json,.json,.stamped"></label>
@@ -1651,6 +1651,7 @@ function renderSettings(){
   $('#sHaptics').addEventListener('change', e => { state.settings.haptics = e.target.checked; save(); buzz(20); });
   const sa = $('#sArrivals'); if (sa) sa.addEventListener('change', e => { state.settings.arrivals = e.target.checked; save(); if (e.target.checked){ state.settings.lastArrival = ''; NATIVE.locate({prompt:true}).catch(() => toast('Location is off for Stamped. Turn it on in Settings › Stamped › Location.')); } });
   $('#bkICloud').addEventListener('click', backupToICloud);
+  if (NATIVE && NATIVE.cloudInfo) NATIVE.cloudInfo().then(i => { const el = $('#cloudState'); if (el) el.textContent = i && i.available ? 'iCloud sync is on.' : 'iCloud is off for Stamped (Settings › your name › iCloud), so copies stay on this iPhone.'; }).catch(() => {});
   $('#restoreFile').addEventListener('change', async e => { const f = e.target.files && e.target.files[0]; if (!f) return; try { await restoreBackup(await f.text()); } catch(err){ toast('That file isn\'t a Stamped backup.'); } e.target.value = ''; });
   $('#bkCopy').addEventListener('click', async () => { const txt = await buildBackup(); try { await navigator.clipboard.writeText(txt); markBackedUp(); toast('Backup copied. Paste it into Notes or an email to keep it safe.'); } catch(e){ $('#pasteBox').hidden = false; $('#pasteText').value = txt; toast('Couldn\'t copy automatically. The backup is in the box below.'); } });
   $('#bkPasteToggle').addEventListener('click', () => { $('#pasteBox').hidden = !$('#pasteBox').hidden; });
@@ -1670,7 +1671,7 @@ async function buildBackup(){
   const photos = {};
   for (const s of state.stamps){ if (s.hasPhoto){ const p = await getPhoto(s.id); if (p) photos[s.id] = p; } }
   for (const b of state.books){ if (b.logo && b.logo.type === 'image'){ for (const k of ['logo-', 'logomask-']){ const p = await getPhoto(k + b.id); if (p) photos[k + b.id] = p; } } }
-  return JSON.stringify({app:'stamped', version:2, exported:new Date().toISOString(), settings:state.settings, books:state.books, current:state.current, journeys:journeys(), wishes:wishes(), stamps:state.stamps, photos});
+  return JSON.stringify({app:'stamped', version:2, exported:new Date().toISOString(), settings:state.settings, books:state.books, current:state.current, journeys:journeys(), wishes:wishes(), removed:state.removed || [], stamps:state.stamps, photos});
 }
 function markBackedUp(){ state.settings.lastBackup = Date.now(); state.settings.stampsAtBackup = state.stamps.length; save(); renderNudge(); if (currentView === 'settings') renderSettings(); }
 async function backupToICloud(){
@@ -1800,7 +1801,8 @@ function openShareSheet(canvas, filename, label){
 }
 
 /* ---------- Companions, arranging, trips across books ---------- */
-function noteDeleted(s){ const b = state.books.find(x => x.id === s.bookId); if (!b || !b.shared || !isMine(s)) return; b.deleted = (b.deleted || []).filter(d => d.id !== s.id); b.deleted.push({id:s.id, uid:s.uid || state.settings.uid, at:Date.now()}); if (b.deleted.length > 500) b.deleted = b.deleted.slice(-500); }
+function noteRemoved(kind, id){ if (!Array.isArray(state.removed)) state.removed = []; state.removed = state.removed.filter(r => r.id !== id); state.removed.push({kind, id, at:Date.now()}); if (state.removed.length > 2000) state.removed = state.removed.slice(-2000); }
+function noteDeleted(s){ noteRemoved('stamp', s.id); const b = state.books.find(x => x.id === s.bookId); if (!b || !b.shared || !isMine(s)) return; b.deleted = (b.deleted || []).filter(d => d.id !== s.id); b.deleted.push({id:s.id, uid:s.uid || state.settings.uid, at:Date.now()}); if (b.deleted.length > 500) b.deleted = b.deleted.slice(-500); }
 function parsePeople(str){ return String(str || '').split(/\s*(?:,|&|\band\b|\+)\s*/i).map(x => x.trim()).filter(Boolean); }
 function peopleOf(s){ return Array.isArray(s.people) ? s.people : parsePeople(s.with); }
 function knownPeople(){
@@ -1978,7 +1980,7 @@ function openBooks(){
   const del = $('#delBook');
   if (del){ let armed = false; del.addEventListener('click', () => {
     if (!armed){ armed = true; del.textContent = 'Tap again: deletes its stamps'; return; }
-    const id = state.current; state.stamps.filter(s => s.bookId === id).forEach(s => delPhoto(s.id));
+    const id = state.current; state.stamps.filter(s => s.bookId === id).forEach(s => { delPhoto(s.id); noteRemoved('stamp', s.id); }); noteRemoved('book', id);
     state.stamps = state.stamps.filter(s => s.bookId !== id); state.books = state.books.filter(b => b.id !== id);
     state.current = state.books[0].id; page = 0; save(); closeSheet(); renderBook({fade:true}); refreshOtherViews(); toast('Book deleted.');
   }); }
@@ -2629,6 +2631,7 @@ function onThisDay(){
 
 /* ---------- iPhone app (native shell) ---------- */
 const NATIVE = window.StampedNative && window.StampedNative.isApp ? window.StampedNative : null;
+if (NATIVE && !state.settings.nativeSetup){ state.settings.nativeSetup = 1; state.settings.haptics = true; try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} }
 const FILE_EXT = NATIVE ? '.stamped' : '.stamped.json';
 function showBanner(svg, small, big, onTap, ms=8000){
   const el = $('#otd');
@@ -2701,6 +2704,70 @@ function queueAutosave(text){
   clearTimeout(autosaveTimer);
   autosaveTimer = setTimeout(() => { lastAutosave = text; NATIVE.autosave(text, state.stamps.length).then(() => { state.settings.lastAutosave = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} }).catch(() => {}); }, 1500);
 }
+// iCloud sync: each device writes its own copy to the app's iCloud Drive folder;
+// copies from your other devices are merged in here, newest change wins.
+const syncQueue = [];
+window.__stampedSync = (text, name) => { syncQueue.push(text); if (appReady) drainSync(); return true; };
+async function drainSync(){
+  while (syncQueue.length){
+    const text = syncQueue.shift();
+    let n = 0; try { n = await mergeFromCloud(text); } catch(e){}
+    if (n){
+      if (!state.settings.onboarded){ const W = $('#welcome'); if (W.classList.contains('open')) closeWelcome(); else state.settings.onboarded = true; }
+      save(); renderBook(); refreshOtherViews(); renderNudge();
+      toast(`Synced ${n} ${n===1?'change':'changes'} from your other device.`);
+    }
+  }
+}
+async function mergeFromCloud(text){
+  const data = JSON.parse(text);
+  if (!data || data.app !== 'stamped' || !Array.isArray(data.stamps)) return 0;
+  let n = 0;
+  const freshBefore = !state.stamps.length;
+  const removedHere = new Map((state.removed || []).map(r => [r.id, r.at]));
+  const removedThere = new Map((data.removed || []).map(r => [r.id, r.at]));
+  // books
+  for (const b of (data.books || [])){
+    if (!b || !b.id || removedHere.has(b.id)) continue;
+    if (!state.books.some(x => x.id === b.id)){ state.books.push(b); n++; }
+  }
+  for (const [id, at] of removedThere){
+    const bk = state.books.find(b => b.id === id);
+    if (bk && state.books.length > 1 && !state.stamps.some(s => s.bookId === id && (s.updated || 0) > at)){ state.books = state.books.filter(b => b.id !== id); if (state.current === id){ state.current = state.books[0].id; page = 0; } n++; }
+  }
+  // stamps: newest edit wins; deletions travel as tombstones
+  const photos = data.photos || {};
+  const byId = new Map(state.stamps.map(s => [s.id, s]));
+  for (const s of data.stamps){
+    if (!s || !s.id || !s.place || !s.date) continue;
+    if (removedHere.has(s.id) && removedHere.get(s.id) >= (s.updated || 0)) continue;
+    const mine = byId.get(s.id);
+    if (!mine || (s.updated || 0) > (mine.updated || 0)){
+      byId.set(s.id, s); n++;
+      if (s.hasPhoto && photos[s.id]) await putPhoto(s.id, photos[s.id]);
+    }
+  }
+  for (const [id, at] of removedThere){
+    const mine = byId.get(id);
+    if (mine && (mine.updated || 0) <= at){ byId.delete(id); delPhoto(id); n++; }
+  }
+  state.stamps = [...byId.values()];
+  for (const b of state.books){ for (const k of ['logo-', 'logomask-']){ const p = photos[k + b.id]; if (p && !(await getPhoto(k + b.id))) await putPhoto(k + b.id, p); } }
+  // remember their deletions so they aren't re-added from older copies
+  if (removedThere.size){ const all = new Map((state.removed || []).map(r => [r.id, r])); for (const r of (data.removed || [])) if (!all.has(r.id) || all.get(r.id).at < r.at) all.set(r.id, r); state.removed = [...all.values()].slice(-2000); }
+  const jBefore = journeys().length; mergeJourneys(data.journeys); n += journeys().length - jBefore;
+  for (const w of (data.wishes || [])){ if (w && w.id && w.place && !wishes().some(x => x.id === w.id)){ wishes().push(w); n++; } }
+  // A brand-new install adopts the synced books instead of keeping its own empty starter book.
+  if (freshBefore && state.stamps.length && (data.books || []).length){
+    const theirs = new Set(data.books.map(b => b.id));
+    const keep = state.books.filter(b => theirs.has(b.id) || state.stamps.some(s => s.bookId === b.id));
+    if (keep.length) state.books = keep;
+    if (data.current && state.books.some(b => b.id === data.current)){ state.current = data.current; page = 0; }
+  }
+  if (!state.books.some(b => b.id === state.current)) state.current = state.books[0].id;
+  initBooks();
+  return n;
+}
 async function offerAutosaveRestore(){
   if (!NATIVE || state.stamps.length) return false;
   let info = null; try { info = await NATIVE.autosaveInfo(); } catch(e){}
@@ -2769,10 +2836,10 @@ function settleThenReveal(){
       if (!state.settings.onboarded){
         (async () => {
           if (!openedFiles.length && !(NATIVE && await offerAutosaveRestore())) setTimeout(showWelcome, 80);
-          appReady = true; drainOpened();
+          appReady = true; drainOpened(); drainSync();
         })();
       } else {
-        appReady = true; drainOpened();
+        appReady = true; drainOpened(); drainSync();
         const dep = runDepartures();
         setTimeout(() => { const shown = onThisDay(); setTimeout(checkArrival, shown ? 9500 : 500); }, dep ? 4800 : 900);
       }

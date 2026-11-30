@@ -31,6 +31,7 @@ enum NativeBridge {
         haptic: (style, intensity) => call({ type: 'haptic', style: style || 'soft', intensity: intensity == null ? 1 : intensity }),
         autosave: (text, stamps) => call({ type: 'autosave', text, stamps: stamps || 0 }),
         autosaveInfo: () => call({ type: 'autosaveInfo' }),
+        cloudInfo: () => call({ type: 'cloudInfo' }),
         readAutosave: () => call({ type: 'readAutosave' })
       };
 
