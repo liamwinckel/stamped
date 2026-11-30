@@ -315,6 +315,34 @@ html[data-theme=vintage] .wl-title{font-weight:400}
 .book-switch{display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:4px 0;min-height:30px;color:var(--eyebrow)}
 .book-switch svg{transition:transform .3s var(--ease)}
 .book-switch:active svg{transform:translateY(2px)}
+.book-switch[aria-expanded=true] svg{transform:rotate(180deg)}
+.bm-echo{position:fixed;z-index:30;margin:0;opacity:0;pointer-events:none;transition:opacity .15s}
+.bm-echo.open{opacity:1;pointer-events:auto}
+.bm-echo svg{transform:rotate(180deg)}
+.bm-scrim{position:fixed;inset:0;z-index:28;background:rgba(3,8,20,.28);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);opacity:0;visibility:hidden;transition:opacity .25s var(--ease),visibility 0s .25s}
+.bm-scrim.open{opacity:1;visibility:visible;transition:opacity .25s var(--ease)}
+.book-menu{position:fixed;z-index:29;width:min(320px,calc(100vw - 32px));max-height:min(70dvh,560px);overflow-y:auto;overscroll-behavior:contain;padding:8px;border-radius:22px;background:color-mix(in srgb,var(--surface) 92%,transparent);-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);color:var(--ink);box-shadow:0 24px 60px rgba(0,0,0,.38),0 0 0 1px color-mix(in srgb,var(--ink) 8%,transparent),0 1px 0 rgba(255,255,255,.55) inset;transform-origin:22px -6px;opacity:0;visibility:hidden;transform:translateY(-10px) scale(.86);transition:transform .42s var(--spring),opacity .2s var(--ease),visibility 0s .42s}
+.book-menu.open{opacity:1;visibility:visible;transform:none;transition:transform .42s var(--spring),opacity .16s var(--ease)}
+.book-menu::before{content:'';position:absolute;top:-6px;left:var(--tip,24px);width:12px;height:12px;background:inherit;transform:rotate(45deg);border-radius:3px 0 0 0;box-shadow:-1px -1px 0 color-mix(in srgb,var(--ink) 8%,transparent)}
+.bm-label{font-family:var(--mono);font-size:10.5px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);padding:8px 10px 6px}
+.bm-book{display:flex;align-items:center;gap:12px;width:100%;padding:8px 10px;border:0;border-radius:14px;background:none;color:inherit;text-align:left;cursor:pointer;transition:background .15s}
+.bm-book:active,.bm-act:active,.bm-pill:active{background:var(--surface-2)}
+.bm-book[aria-checked=true]{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.bm-book .mini-cover{width:30px;height:40px;border-radius:4px}
+.bm-book .mini-cover svg{max-width:80%;max-height:80%}
+.bm-book b{display:block;font-weight:650;font-size:15px;line-height:1.2}
+.bm-book small{display:block;color:var(--muted);font-size:12px;margin-top:1px}
+.bm-check{margin-left:auto;color:var(--accent-text);flex:none}
+.bm-sep{height:1px;background:var(--line);margin:8px 6px}
+.bm-acts{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.bm-act{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 4px 9px;border:0;border-radius:14px;background:none;color:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.bm-act svg,.bm-pill svg{width:20px;height:20px}
+.bm-pills{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 2px 2px}
+.bm-pill{display:flex;align-items:center;justify-content:center;gap:7px;min-height:42px;border-radius:13px;border:1px solid var(--line);background:none;color:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+.bm-more{display:block;width:100%;margin-top:6px;padding:8px;border:0;background:none;color:var(--muted);font-size:12.5px;cursor:pointer}
+.book-menu.open .bm-stag{animation:bmIn .38s var(--spring) both}
+@keyframes bmIn{from{opacity:0;transform:translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){.book-menu{transition:opacity .2s}.book-menu.open .bm-stag{animation:none}}
 .book-list{display:flex;flex-direction:column;gap:8px}
 .book-row{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--surface-2);color:var(--ink);text-align:left;transition:transform .2s var(--ease)}
 .book-row:active{transform:scale(.98)}
@@ -564,7 +592,7 @@ html.lockh .pick-list{max-height:calc(var(--H) * .52)}
   <main>
     <section class="view active" id="view-book" aria-label="Passport book">
       <div class="book-meta">
-        <div><button class="book-switch" id="bookSwitch" aria-haspopup="dialog"><span class="eyebrow" id="bookName">My passport</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><h1 class="h1" id="bookTitle">Cover</h1></div>
+        <div><button class="book-switch" id="bookSwitch" aria-haspopup="menu" aria-expanded="false"><span class="eyebrow" id="bookName">My passport</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><h1 class="h1" id="bookTitle">Cover</h1></div>
         <div class="book-side"><div class="book-count" id="bookCount"></div><button class="arr-btn" id="arrangeBtn" aria-label="Arrange this book"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M6 12h12M10 18h4"/></svg><span id="arrangeLbl">By date</span></button></div>
       </div>
       <div class="viewport" id="viewport"><div class="track" id="track"></div></div>
@@ -591,9 +619,12 @@ html.lockh .pick-list{max-height:calc(var(--H) * .52)}
 </nav>
 
 <div class="add-scrim" id="addScrim"></div>
+<div class="bm-scrim" id="bmScrim"></div>
+<button class="book-switch bm-echo" id="bmEcho" aria-label="Close passport menu"></button>
+<div class="book-menu" id="bookMenu" role="menu" aria-label="Your passports"></div>
 <div class="add-menu" id="addMenu" role="menu" aria-label="Add">
-  <button class="add-item" role="menuitem" data-add="new"><span class="add-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><path d="M4.5 14.5l3.2 1.6 12-5.6c.9-.4 1.2-1.4.7-2.1-.4-.6-1.2-.8-1.9-.5l-4 1.8-5.6-3.3-1.9.8 3.6 4-3.4 1.6-2.3-1.4-1.4.6z"/></svg></span><b>New trip</b><small>Plan one ahead</small></button>
-  <button class="add-item" role="menuitem" data-add="past"><span class="add-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke-dasharray="2.6 2.4"/><circle cx="12" cy="12" r="4.6"/><path d="M12 10v2.2l1.4 1"/></svg></span><b>Previous trip</b><small>Stamp where you've been</small></button>
+  <button class="add-item" role="menuitem" data-add="trip"><span class="add-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke-dasharray="2.6 2.4"/><circle cx="12" cy="12" r="4.6"/><path d="M12 10v4M10 12h4"/></svg></span><b>Add trip</b><small>Stamp a place by hand</small></button>
+  <button class="add-item" role="menuitem" data-add="search"><span class="add-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="13" height="11" rx="2"/><path d="M3 12.5l3.5-3 3 2.5 2-1.5L16 13.5"/><circle cx="16.5" cy="16.5" r="3.2"/><path d="M18.8 18.8L21 21"/></svg></span><b>Search trips</b><small>Find them in your photos</small></button>
   <button class="add-item" role="menuitem" data-add="book"><span class="add-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5"/><circle cx="12" cy="10" r="3"/><path d="M9 16.5h6"/></svg></span><b>New passport</b><small>A fresh book</small></button>
   <button class="add-item" role="menuitem" data-add="join"><span class="add-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="11" height="15" rx="2"/><path d="M8 2.5h10a2.5 2.5 0 0 1 2.5 2.5v12"/><circle cx="9" cy="11" r="2.2"/><path d="M6.4 16.2c.6-1.3 1.5-2 2.6-2s2 .7 2.6 2"/></svg></span><b>Shared passport</b><small>Join a friend's book</small></button>
 </div>
@@ -1509,7 +1540,59 @@ function themeOptionsHTML(){
 function bindThemeOptions(root){ $$('[data-theme-opt]', root).forEach(b => b.addEventListener('click', () => { applyTheme(b.dataset.themeOpt); $$('[data-theme-opt]', root).forEach(x => x.setAttribute('aria-pressed', x === b)); buzz(10); })); }
 $('#cloudBtn').addEventListener('click', () => NATIVE ? openSync() : backupToICloud());
 $('#arrangeBtn').addEventListener('click', () => { unlockAudio(); openArrange(); });
-$('#bookSwitch').addEventListener('click', () => { unlockAudio(); openBooks(); });
+$('#bookSwitch').addEventListener('click', () => { unlockAudio(); toggleBookMenu(); });
+// Passport menu: drops down from the book name.
+const ic = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+function bookMenuHTML(){
+  const cur = curBook();
+  const check = '<svg class="bm-check" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  let k = 0; const st = () => ` bm-stag" style="animation-delay:${(k++) * 28}ms`;
+  return `<div class="bm-label">Your passports</div>
+    ${state.books.map(b => `<button class="bm-book${st()}" role="menuitemradio" aria-checked="${b.id === state.current}" data-bm-book="${b.id}"><span class="mini-cover" aria-hidden="true">${coverEmblemHTML(b)}</span><span><b>${esc(b.name)}</b><small>${esc(bookSub(b))}</small></span>${b.id === state.current ? check : ''}</button>`).join('')}
+    <div class="bm-sep"></div>
+    <div class="bm-acts${st()}">
+      <button class="bm-act" role="menuitem" data-bm="share">${ic('<circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8l7.6-4.1M8.2 13.2l7.6 4.1"/>')}${cur.shared ? 'Sync' : 'Share'}</button>
+      <button class="bm-act" role="menuitem" data-bm="rename">${ic('<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>')}Rename</button>
+      <button class="bm-act" role="menuitem" data-bm="cover">${ic('<rect x="5" y="3" width="14" height="18" rx="2.5"/><circle cx="12" cy="10" r="3"/><path d="M9 16.5h6"/>')}Cover</button>
+    </div>
+    <div class="bm-sep"></div>
+    <div class="bm-pills${st()}"><button class="bm-pill" role="menuitem" data-bm="new">${ic('<path d="M12 5v14M5 12h14"/>')}New</button><button class="bm-pill" role="menuitem" data-bm="join">${ic('<path d="M15 3h4a2 2 0 0 1 2 2v4M21 3l-8 8"/><path d="M19 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/>')}Join shared</button></div>
+    <button class="bm-more${st()}" data-bm="manage">Manage passports…</button>`;
+}
+function placeBookMenu(){
+  const m = $('#bookMenu'), r = $('#bookSwitch').getBoundingClientRect();
+  const left = Math.max(16, Math.min(r.left - 8, window.innerWidth - m.offsetWidth - 16));
+  m.style.left = left + 'px'; m.style.top = (r.bottom + 10) + 'px';
+  const e = $('#bmEcho'); e.innerHTML = $('#bookSwitch').innerHTML.replace(/ id="[^"]*"/g, ''); e.style.left = r.left + 'px'; e.style.top = r.top + 'px'; e.style.height = r.height + 'px';
+  const tip = Math.max(16, Math.min(r.left + r.width - 13 - left, m.offsetWidth - 28));
+  m.style.setProperty('--tip', tip + 'px'); m.style.transformOrigin = `${tip + 6}px -6px`;
+}
+function setBookMenu(open){
+  const m = $('#bookMenu'), sw = $('#bookSwitch');
+  if (open === m.classList.contains('open')) return;
+  if (open){ m.innerHTML = bookMenuHTML(); placeBookMenu(); }
+  m.classList.toggle('open', open); $('#bmScrim').classList.toggle('open', open); $('#bmEcho').classList.toggle('open', open);
+  sw.setAttribute('aria-expanded', String(open)); feel(open ? 'light' : 'soft', open ? 0.8 : 0.5);
+}
+const toggleBookMenu = () => setBookMenu(!$('#bookMenu').classList.contains('open'));
+$('#bmScrim').addEventListener('click', () => setBookMenu(false));
+$('#bmEcho').addEventListener('click', () => setBookMenu(false));
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#bookMenu').classList.contains('open')) setBookMenu(false); });
+window.addEventListener('resize', () => { if ($('#bookMenu').classList.contains('open')) placeBookMenu(); });
+$('#bookMenu').addEventListener('click', e => {
+  const book = e.target.closest('[data-bm-book]');
+  if (book){ const id = book.dataset.bmBook; setBookMenu(false); if (id !== state.current) setTimeout(() => switchBook(id), 120); return; }
+  const act = e.target.closest('[data-bm]'); if (!act) return;
+  const what = act.dataset.bm, cur = curBook(); setBookMenu(false);
+  setTimeout(() => {
+    if (what === 'share') openShareBook();
+    else if (what === 'rename') openBookForm(cur);
+    else if (what === 'cover') openCoverPicker();
+    else if (what === 'new') openBookForm(null);
+    else if (what === 'join') openJoin();
+    else if (what === 'manage') openBooks();
+  }, 140);
+});
 
 /* ---------- Views ---------- */
 let currentView = 'book';
@@ -1541,8 +1624,8 @@ $('#addMenu').addEventListener('click', e => {
   const item = e.target.closest('[data-add]'); if (!item) return;
   const what = item.dataset.add; setAddMenu(false);
   setTimeout(() => {
-    if (what === 'new'){ if (currentView !== 'book') showView('book'); openPlan(); }
-    else if (what === 'past') openEditor();
+    if (what === 'trip') openEditor();
+    else if (what === 'search'){ if (NATIVE && NATIVE.photoTrips) openPhotoTrips(); else toast('Searching your photos works in the Stamped iPhone app.'); }
     else if (what === 'book') openBookForm(null);
     else if (what === 'join') openJoin();
   }, 140);
