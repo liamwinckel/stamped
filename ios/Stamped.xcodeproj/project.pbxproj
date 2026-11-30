@@ -274,7 +274,7 @@
 				INFOPLIST_KEY_NSCameraUsageDescription = "Stamped uses the camera so you can add a photo to a stamp.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Stamped uses your location to name the place you're in when you add a stamp, and to suggest a stamp when you arrive somewhere new.";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Stamped saves your stamp images to your photo library when you choose Save Image.";
-				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Stamped uses your photos so you can add a picture to a stamp or cover.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Stamped looks at where and when your photos were taken to find trips you haven't stamped yet, and adds the photos you pick to your stamps. Your photos stay on your iPhone.";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UIStatusBarStyle = UIStatusBarStyleLightContent;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
@@ -312,7 +312,7 @@
 				INFOPLIST_KEY_NSCameraUsageDescription = "Stamped uses the camera so you can add a photo to a stamp.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Stamped uses your location to name the place you're in when you add a stamp, and to suggest a stamp when you arrive somewhere new.";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Stamped saves your stamp images to your photo library when you choose Save Image.";
-				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Stamped uses your photos so you can add a picture to a stamp or cover.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Stamped looks at where and when your photos were taken to find trips you haven't stamped yet, and adds the photos you pick to your stamps. Your photos stay on your iPhone.";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UIStatusBarStyle = UIStatusBarStyleLightContent;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;

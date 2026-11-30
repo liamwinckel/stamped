@@ -1,5 +1,7 @@
 import UIKit
 import WebKit
+import Photos
+import CoreLocation
 
 final class WebViewController: UIViewController {
     private static let startURL = URL(string: "\(BundleSchemeHandler.scheme)://localhost/index.html")!
@@ -16,6 +18,7 @@ final class WebViewController: UIViewController {
     private let backups = AutoBackup()
     private lazy var haptics = Haptics(view: view)
     private let cloud = CloudSync()
+    private let photoTrips = PhotoTrips()
     private var pageLoaded = false
     /// Text waiting to reach the page: opened files and iCloud copies from other devices.
     private var pending: [(function: String, text: String, name: String)] = []
@@ -59,6 +62,9 @@ final class WebViewController: UIViewController {
             self?.pending.append(("__stampedSync", text, name))
             self?.deliver()
         }
+        NotificationCenter.default.addObserver(forName: PhotoTrips.openRequest, object: nil, queue: .main) { [weak self] _ in
+            self?.openFindTripsIfAsked()
+        }
         WKContentRuleListStore.default().compileContentRuleList(
             forIdentifier: "StampedBlockRemoteFonts",
             encodedContentRuleList: Self.blockRemoteFonts
@@ -78,6 +84,13 @@ final class WebViewController: UIViewController {
         // Copies iOS drops into Documents/Inbox aren't needed once read.
         if url.path.contains("/Documents/Inbox/") { try? FileManager.default.removeItem(at: url) }
         pending.append(("__stampedReceive", text, url.lastPathComponent))
+        deliver()
+    }
+
+    /// The Siri shortcut asked for the trip finder.
+    private func openFindTripsIfAsked() {
+        guard pageLoaded, PhotoTrips.takeOpenRequest() else { return }
+        pending.append(("__stampedFindTrips", "", "siri"))
         deliver()
     }
 
@@ -126,6 +139,21 @@ final class WebViewController: UIViewController {
             backups.save(text, stamps: stamps) { ok in reply(ok, ok ? nil : "Couldn't save") }
         case "cloudInfo":
             reply(["available": cloud.available, "lastWrite": cloud.lastWrite, "lastRemote": cloud.lastRemote, "devices": cloud.devices], nil)
+        case "photoTrips":
+            var home: CLLocationCoordinate2D?
+            if let lat = (body["homeLat"] as? NSNumber)?.doubleValue, let lon = (body["homeLon"] as? NSNumber)?.doubleValue {
+                home = CLLocationCoordinate2D(latitude: lat, longitude: lon)
+            }
+            photoTrips.scan(home: home) { result in reply(result, nil) }
+        case "photoAccess":
+            let status = PHPhotoLibrary.authorizationStatus(for: .readWrite)
+            reply(status == .authorized ? "ok" : status == .limited ? "limited" : status == .notDetermined ? "notDetermined" : "denied", nil)
+        case "photoImage":
+            let id = (body["id"] as? String) ?? ""
+            let max = CGFloat((body["max"] as? NSNumber)?.doubleValue ?? 1400)
+            photoTrips.image(id: id, max: max) { url in
+                if let url { reply(url, nil) } else { reply(nil, "Photo unavailable") }
+            }
         case "syncNow":
             cloud.check()
             reply(cloud.available, nil)
@@ -217,6 +245,10 @@ extension WebViewController: WKNavigationDelegate, WKUIDelegate {
         guard let url = action.request.url, let scheme = url.scheme?.lowercased() else {
             decisionHandler(.cancel); return
         }
+        if scheme == "app-settings", let settings = URL(string: UIApplication.openSettingsURLString) {
+            UIApplication.shared.open(settings)
+            decisionHandler(.cancel); return
+        }
         if ["http", "https", "mailto", "tel", "sms", "maps"].contains(scheme), action.targetFrame?.isMainFrame ?? true {
             UIApplication.shared.open(url)
             decisionHandler(.cancel); return
@@ -228,6 +260,7 @@ extension WebViewController: WKNavigationDelegate, WKUIDelegate {
         pageLoaded = true
         deliver()
         cloud.check()
+        openFindTripsIfAsked()
     }
 
     func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration,

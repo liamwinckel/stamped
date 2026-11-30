@@ -368,6 +368,19 @@ html[data-theme=night] .toast{background:#F2F5FB;color:#0A1428}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
+.pt-trip{margin:0 0 18px}
+.pt-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0 4px;border-bottom:1px solid var(--line)}
+.pt-head b{font-weight:700;font-size:15px}.pt-head small{display:block;color:var(--muted);font-size:12.5px}
+.pt-thumb{width:52px;height:52px;border-radius:10px;flex:none;background:var(--surface-2);overflow:hidden}
+.pt-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.pt-row.done{opacity:.6}
+.pt-row small .flag{display:inline-flex;width:18px;height:12px;border-radius:2px;vertical-align:-1px;margin-right:4px}
+.pt-done{font-size:13px;color:var(--muted);font-weight:600}
+.pt-x{border:0;background:none;color:var(--muted);font-size:22px;line-height:1;width:32px;height:40px;flex:none;cursor:pointer}
+.pt-wait{display:flex;align-items:center;gap:12px;color:var(--muted);padding:18px 0}
+.pt-spin{width:20px;height:20px;border-radius:50%;border:2.5px solid var(--line);border-top-color:currentColor;animation:spinSoft .9s linear infinite}
+.pt-old summary{cursor:pointer;margin:6px 0 10px}
+.pt-note a{color:inherit}
 .sync-status{display:flex;align-items:center;gap:10px;font-size:17px;margin-top:4px}
 .sync-dot{width:12px;height:12px;border-radius:50%;background:#9AA3B2;box-shadow:0 0 0 4px rgba(154,163,178,.2)}
 .sync-status.on .sync-dot{background:#2F9E6B;box-shadow:0 0 0 4px rgba(47,158,107,.18)}
@@ -1641,6 +1654,7 @@ function renderSettings(){
         <div class="field"><label for="sName">Your name (shown on shared passports)</label><input class="input" id="sName" value="${esc(s.name)}" placeholder="Your name"></div>
         <div class="field" style="margin-bottom:0"><label for="sHome">Home city (for distances)</label><input class="input" id="sHome" autocomplete="off" value="${esc(s.home)}"><div class="suggest" id="homeSuggest"></div></div>
       </div>
+      ${NATIVE ? `<div class="card"><h3>Trips in your photos</h3><p class="help">Stamped can look at where and when your photos were taken and find trips that aren't in your book yet. Or just say <b>"Hey Siri, find trips in Stamped."</b></p><button class="btn block" id="findTrips">Find trips in my photos</button></div>` : ''}
       <div class="card"><h3>Books</h3><p class="help">You have ${state.books.length} ${state.books.length===1?'book':'books'}. You can also tap the book name above your passport.</p><button class="btn block" id="manageBooks">Manage books & sharing</button></div>
       <div class="card"><h3>Style</h3>${themeOptionsHTML()}</div>
       <div class="card"><h3>Feel</h3>
@@ -1674,6 +1688,7 @@ function renderSettings(){
   $('#sHaptics').addEventListener('change', e => { state.settings.haptics = e.target.checked; save(); buzz(20); });
   const sa = $('#sArrivals'); if (sa) sa.addEventListener('change', e => { state.settings.arrivals = e.target.checked; save(); if (e.target.checked){ state.settings.lastArrival = ''; NATIVE.locate({prompt:true}).catch(() => toast('Location is off for Stamped. Turn it on in Settings › Stamped › Location.')); } });
   $('#bkICloud').addEventListener('click', backupToICloud);
+  { const ft = $('#findTrips'); if (ft) ft.addEventListener('click', openPhotoTrips); }
   if (NATIVE){ const el = $('#cloudState'); if (el) el.textContent = cloud.available ? 'iCloud sync is on.' : (cloud.checked ? 'iCloud sync is off: turn on iCloud Drive in Settings › your name › iCloud.' : 'iCloud sync.'); const bk = $('#bkICloud'); if (bk){ bk.lastChild.textContent = 'iCloud sync status'; bk.replaceWith(bk.cloneNode(true)); $('#bkICloud').addEventListener('click', openSync); } }
   $('#restoreFile').addEventListener('change', async e => { const f = e.target.files && e.target.files[0]; if (!f) return; try { await restoreBackup(await f.text()); } catch(err){ toast('That file isn\'t a Stamped backup.'); } e.target.value = ''; });
   $('#bkCopy').addEventListener('click', async () => { const txt = await buildBackup(); try { await navigator.clipboard.writeText(txt); markBackedUp(); toast('Backup copied. Paste it into Notes or an email to keep it safe.'); } catch(e){ $('#pasteBox').hidden = false; $('#pasteText').value = txt; toast('Couldn\'t copy automatically. The backup is in the box below.'); } });
@@ -2708,6 +2723,145 @@ async function checkArrival(){
     showBanner(svg, `You're in ${c.name}`, 'Tap to stamp it', () => stampHereAt(c, fix), 10000);
   } catch(e){} finally { arrivalBusy = false; }
 }
+// Trips found in your photos: the app reads where and when photos were taken,
+// groups the ones away from home into trips, and offers each place as a stamp.
+let photoScan = null, photoScanBusy = null, wantTrips = false;
+const ptThumbs = new Map();
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function addDaysISO(iso, n){ const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0,10); }
+function rangeLabel(a, b){
+  const [ya,ma,da] = a.split('-').map(Number), [yb,mb,db] = b.split('-').map(Number);
+  if (a === b) return `${da} ${MONTHS[ma-1]} ${ya}`;
+  if (ya === yb && ma === mb) return `${da}–${db} ${MONTHS[ma-1]} ${ya}`;
+  if (ya === yb) return `${da} ${MONTHS[ma-1]} – ${db} ${MONTHS[mb-1]} ${ya}`;
+  return `${da} ${MONTHS[ma-1]} ${ya} – ${db} ${MONTHS[mb-1]} ${yb}`;
+}
+function photoHidden(){ if (!Array.isArray(state.settings.photoHidden)) state.settings.photoHidden = []; return state.settings.photoHidden; }
+function stopKey(st){ return `${st.start}|${Math.round(st.lat*10)},${Math.round(st.lon*10)}`; }
+function stopPlace(st){
+  const r = placeFromFix({lat:st.lat, lon:st.lon, place:st.place, cc:st.cc});
+  if (r && (r.exact || r.dist < 60)) return r.c;
+  const cc = (st.cc || '').toUpperCase();
+  return {name: st.country || countryName(cc) || 'Somewhere new', cc, lat:st.lat, lon:st.lon, kind:'city', lm:null};
+}
+function stopStamped(st, c){
+  const a = addDaysISO(st.start, -2), b = addDaysISO(st.end, 2);
+  return state.stamps.some(s => isMine(s) && s.date >= a && s.date <= b && (norm(s.place) === norm(c.name) || (s.lat != null && km(s, {lat:st.lat, lon:st.lon}) < 15)));
+}
+function foundTrips(){
+  if (!photoScan || !Array.isArray(photoScan.trips)) return [];
+  const hidden = new Set(photoHidden());
+  return photoScan.trips.map((t, i) => {
+    const stops = t.stops.map(st => { const c = stopPlace(st); return Object.assign({}, st, {c, key:stopKey(st), done:stopStamped(st, c)}); }).filter(st => !hidden.has(st.key));
+    return {start:t.start, end:t.end, key:'t' + t.start + i, stops};
+  }).filter(t => t.stops.length);
+}
+const newStops = () => foundTrips().reduce((n, t) => n + t.stops.filter(st => !st.done).length, 0);
+async function scanPhotoTrips(){
+  if (photoScanBusy) return photoScanBusy;
+  const home = state.settings.home && cityByName(state.settings.home);
+  photoScanBusy = NATIVE.photoTrips(home ? {lat:home.lat, lon:home.lon} : null)
+    .then(r => { photoScan = r; if (r && r.trips){ state.settings.photoScanAt = Date.now(); save(); } return r; })
+    .finally(() => { photoScanBusy = null; });
+  return photoScanBusy;
+}
+function tripName(t){
+  const [y, m] = t.start.split('-').map(Number);
+  const ccs = [...new Set(t.stops.map(st => st.c.cc).filter(Boolean))];
+  const where = ccs.length === 1 ? countryName(ccs[0]) : (t.stops.length ? t.stops[0].c.name : '');
+  return `${where ? where + ', ' : ''}${MONTHS[m-1]} ${y}`.slice(0, 40);
+}
+async function stampStop(t, st){
+  if (st.done) return null;
+  const c = st.c;
+  const s = stampFromCity(c, st.start, {lat:st.lat, lon:st.lon, cc:(c.cc || st.cc || '').toUpperCase(), by:'', fromPhotos:true});
+  s.trip = s.id;
+  if (t.stops.length > 1){
+    const map = state.settings.photoJourneys || (state.settings.photoJourneys = {});
+    let j = map[t.start] && journeys().find(x => x.id === map[t.start]);
+    if (!j){ j = newJourney(tripName(t)); map[t.start] = j.id; }
+    s.jid = j.id;
+  }
+  try { const url = await NATIVE.photoImage(st.asset, 1400); if (url){ await putPhoto(s.id, url); s.hasPhoto = true; } } catch(e){}
+  state.stamps.push(s); st.done = true;
+  return s;
+}
+function ptRowHTML(st){
+  const c = st.c;
+  return `<div class="list-row pt-row${st.done ? ' done' : ''}" data-key="${esc(st.key)}">
+    <span class="pt-thumb" data-asset="${esc(st.asset)}"></span>
+    <div class="grow"><b>${esc(c.name)}</b><small>${c.cc ? flagHTML(c.cc) + ' ' + esc(countryName(c.cc) || '') + ' · ' : ''}${rangeLabel(st.start, st.end)} · ${st.photos} photos</small></div>
+    ${st.done ? '<span class="pt-done">Stamped</span>' : `<button class="btn small primary" data-stamp>Stamp</button><button class="pt-x" data-hide aria-label="Not a trip">×</button>`}
+  </div>`;
+}
+function ptBodyHTML(){
+  const r = photoScan;
+  if (!r) return `<div class="pt-wait"><span class="pt-spin"></span>Looking through your photos…</div>`;
+  if (r.status === 'denied') return `<p class="help">Stamped can't see your photos yet. Allow access in Settings › Apps › Stamped › Photos, then try again.</p><a class="btn block" href="app-settings:">Open Settings</a>`;
+  if (r.status === 'notDetermined') return `<p class="help">Allow photo access to find your trips.</p>`;
+  const trips = foundTrips();
+  const limited = r.status === 'limited' ? `<p class="help pt-note">You've shared only some photos with Stamped. To look through all of them, choose <b>Full Access</b> in Settings › Apps › Stamped › Photos. <a href="app-settings:">Open Settings</a></p>` : '';
+  if (!trips.length) return limited + `<p class="help">${r.scanned ? `Looked through ${r.scanned.toLocaleString('en-CA')} photos with a location and didn't find any trips away from home.` : `None of your photos have a location saved. Turn on Location for the Camera app and new trips will show up here.`}</p>`;
+  const fresh = trips.filter(t => t.stops.some(st => !st.done)), old = trips.filter(t => !t.stops.some(st => !st.done));
+  const tripHTML = t => { const left = t.stops.filter(st => !st.done).length; const days = isoDays(t.start, t.end) + 1;
+    return `<div class="pt-trip" data-trip="${esc(t.key)}"><div class="pt-head"><div><b>${rangeLabel(t.start, t.end)}</b><small>${days} ${days === 1 ? 'day' : 'days'} · ${t.stops.length} ${t.stops.length === 1 ? 'place' : 'places'}</small></div>${left > 1 ? `<button class="btn small" data-all>Stamp all ${left}</button>` : ''}</div>${t.stops.map(ptRowHTML).join('')}</div>`; };
+  return limited + (fresh.length ? fresh.map(tripHTML).join('') : `<p class="help">Every trip in your photos is already in your book.</p>`) +
+    (old.length ? `<details class="pt-old"><summary class="help">${old.length} ${old.length === 1 ? 'trip' : 'trips'} already in your book</summary>${old.map(tripHTML).join('')}</details>` : '');
+}
+async function loadPtThumbs(){
+  for (const el of $$('#ptBody .pt-thumb')){
+    const id = el.dataset.asset; if (!id || el.firstChild) continue;
+    let url = ptThumbs.get(id);
+    if (!url){ try { url = await NATIVE.photoImage(id, 220); } catch(e){} if (url) ptThumbs.set(id, url); }
+    if (!$('#ptBody')) return;
+    if (url && el.isConnected) el.innerHTML = `<img src="${url}" alt="">`;
+  }
+}
+function renderPt(){
+  const body = $('#ptBody'); if (!body) return;
+  body.innerHTML = ptBodyHTML();
+  for (const el of $$('.pt-thumb', body)){ const u = ptThumbs.get(el.dataset.asset); if (u) el.innerHTML = `<img src="${u}" alt="">`; }
+  loadPtThumbs();
+}
+function afterStamping(list){
+  if (!list.length) return;
+  save(); renderBook(); refreshOtherViews(); feel('rigid', 0.9);
+  toast(list.length === 1 ? `Stamped ${list[0].place}, ${rangeLabel(list[0].date, list[0].date)}.` : `Stamped ${list.length} places.`);
+}
+async function openPhotoTrips(){
+  if (!NATIVE || !NATIVE.photoTrips) return;
+  openSheet(`<h2 id="sheetTitle">Trips in your photos</h2><p class="sheet-sub">Found from where and when your photos were taken. Stamp the places you want in your book.</p><div id="ptBody"></div><button class="btn block" id="ptRescan" style="margin-top:14px">Look again</button>`);
+  const body = $('#ptBody');
+  body.addEventListener('click', async e => {
+    const row = e.target.closest('.pt-row'), tripEl = e.target.closest('.pt-trip');
+    const trips = foundTrips(), t = tripEl && trips.find(x => x.key === tripEl.dataset.trip);
+    if (e.target.closest('[data-hide]') && row){ photoHidden().push(row.dataset.key); if (photoHidden().length > 600) photoHidden().splice(0, 100); save(); feel('soft', 0.6); renderPt(); return; }
+    if (!t) return;
+    const btn = e.target.closest('[data-stamp],[data-all]'); if (!btn) return;
+    btn.disabled = true; btn.textContent = 'Stamping…';
+    const stops = btn.hasAttribute('data-all') ? t.stops.filter(st => !st.done) : t.stops.filter(st => row && st.key === row.dataset.key);
+    const made = []; for (const st of stops){ const s = await stampStop(t, st); if (s) made.push(s); }
+    afterStamping(made); renderPt();
+  });
+  $('#ptRescan').addEventListener('click', async e => { e.currentTarget.disabled = true; photoScan = null; renderPt(); await scanPhotoTrips().catch(() => {}); renderPt(); const b = $('#ptRescan'); if (b) b.disabled = false; });
+  if (!photoScan || Date.now() - (state.settings.photoScanAt || 0) > 10 * 60e3) { photoScan = null; renderPt(); try { await scanPhotoTrips(); } catch(e){ photoScan = {status:'error', trips:[]}; } }
+  renderPt();
+}
+// Siri: "Find trips in Stamped".
+window.__stampedFindTrips = () => { if (!appReady){ wantTrips = true; return true; } openPhotoTrips(); return true; };
+// Quietly look for new trips now and then, once photo access has been given.
+async function checkPhotoTrips(){
+  if (!NATIVE || !NATIVE.photoAccess || !state.settings.onboarded) return;
+  if (Date.now() - (state.settings.photoScanAt || 0) < 3 * 864e5) return;
+  try {
+    const access = await NATIVE.photoAccess(); if (access !== 'ok' && access !== 'limited') return;
+    await scanPhotoTrips();
+    const n = newStops(); if (!n || !$('#otd').hidden || sheet.classList.contains('open')) return;
+    const first = foundTrips().flatMap(t => t.stops).find(st => !st.done);
+    const svg = stampSVG({id:'photos-' + first.key, place:first.c.name, cc:first.c.cc, kind:first.c.kind || 'city', lm:first.c.lm || null, lmKind:first.c.kind || null, date:first.start}, null, {label:false}).svg;
+    showBanner(svg, `${n} ${n === 1 ? 'place' : 'places'} in your photos`, 'Not in your book yet. Tap to see them', openPhotoTrips, 10000);
+  } catch(e){}
+}
 // Files opened from Messages, AirDrop or Files arrive here.
 const openedFiles = [];
 let appReady = false;
@@ -2891,9 +3045,11 @@ function settleThenReveal(){
         (async () => {
           if (!openedFiles.length && !(NATIVE && await offerAutosaveRestore())) setTimeout(showWelcome, 80);
           appReady = true; drainOpened(); drainSync(); refreshCloud();
+          if (wantTrips){ wantTrips = false; setTimeout(openPhotoTrips, 400); }
         })();
       } else {
         appReady = true; drainOpened(); drainSync(); refreshCloud();
+        if (wantTrips){ wantTrips = false; setTimeout(openPhotoTrips, 400); } else setTimeout(checkPhotoTrips, 6000);
         const dep = runDepartures();
         setTimeout(() => { const shown = onThisDay(); setTimeout(checkArrival, shown ? 9500 : 500); }, dep ? 4800 : 900);
       }

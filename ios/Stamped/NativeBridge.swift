@@ -33,6 +33,9 @@ enum NativeBridge {
         autosaveInfo: () => call({ type: 'autosaveInfo' }),
         cloudInfo: () => call({ type: 'cloudInfo' }),
         syncNow: () => call({ type: 'syncNow' }),
+        photoTrips: (home) => call(Object.assign({ type: 'photoTrips' }, home ? { homeLat: home.lat, homeLon: home.lon } : {})),
+        photoAccess: () => call({ type: 'photoAccess' }),
+        photoImage: (id, max) => call({ type: 'photoImage', id, max: max || 1400 }),
         readAutosave: () => call({ type: 'readAutosave' })
       };
 

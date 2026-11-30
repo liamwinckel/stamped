@@ -1,0 +1,265 @@
+import Foundation
+import Photos
+import CoreLocation
+import UIKit
+
+/// Finds trips in the photo library from each photo's location and date.
+/// Only the metadata is read to find trips; a picture is loaded only when
+/// the page asks for one (a thumbnail in the list, or the photo for a stamp).
+final class PhotoTrips {
+    static let openRequest = Notification.Name("StampedOpenFindTrips")
+    private static let openKey = "photoTrips.open"
+
+    /// Called by the Siri shortcut: remember the request and tell the app.
+    static func requestOpen() {
+        UserDefaults.standard.set(true, forKey: openKey)
+        NotificationCenter.default.post(name: openRequest, object: nil)
+    }
+    /// True once if the Siri shortcut asked for the trip finder.
+    static func takeOpenRequest() -> Bool {
+        guard UserDefaults.standard.bool(forKey: openKey) else { return false }
+        UserDefaults.standard.set(false, forKey: openKey)
+        return true
+    }
+
+    private let queue = DispatchQueue(label: "stamped.phototrips", qos: .userInitiated)
+    private let geocoder = CLGeocoder()
+    private var names: [String: [String: String]]
+    private let imageManager = PHImageManager.default()
+
+    init() {
+        names = (UserDefaults.standard.dictionary(forKey: "photoTrips.names") as? [String: [String: String]]) ?? [:]
+    }
+
+    // MARK: Permission
+
+    func authorize(_ completion: @escaping (String) -> Void) {
+        let finish: (PHAuthorizationStatus) -> Void = { status in
+            DispatchQueue.main.async {
+                switch status {
+                case .authorized: completion("ok")
+                case .limited: completion("limited")
+                case .notDetermined: completion("notDetermined")
+                default: completion("denied")
+                }
+            }
+        }
+        let status = PHPhotoLibrary.authorizationStatus(for: .readWrite)
+        if status == .notDetermined {
+            PHPhotoLibrary.requestAuthorization(for: .readWrite, handler: finish)
+        } else {
+            finish(status)
+        }
+    }
+
+    // MARK: Scan
+
+    private struct Point {
+        let lat: Double, lon: Double, time: Date, id: String, favorite: Bool
+        var location: CLLocation { CLLocation(latitude: lat, longitude: lon) }
+    }
+
+    /// `home` is the person's home city from the page, if they set one.
+    func scan(home: CLLocationCoordinate2D?, _ completion: @escaping ([String: Any]) -> Void) {
+        authorize { [weak self] status in
+            guard let self else { return }
+            guard status == "ok" || status == "limited" else { completion(["status": status]); return }
+            self.queue.async {
+                let points = self.loadPoints()
+                let trips = self.findTrips(points, home: home)
+                self.nameStops(trips) { named in
+                    completion(["status": status, "scanned": points.count, "trips": named])
+                }
+            }
+        }
+    }
+
+    private func loadPoints() -> [Point] {
+        let options = PHFetchOptions()
+        options.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: true)]
+        options.predicate = NSPredicate(format: "mediaType == %d", PHAssetMediaType.image.rawValue)
+        let assets = PHAsset.fetchAssets(with: options)
+        var points: [Point] = []
+        points.reserveCapacity(assets.count)
+        assets.enumerateObjects { asset, _, _ in
+            guard let loc = asset.location, let date = asset.creationDate else { return }
+            let c = loc.coordinate
+            guard CLLocationCoordinate2DIsValid(c), !(c.latitude == 0 && c.longitude == 0) else { return }
+            // Screenshots and saved images carry no trip.
+            if asset.mediaSubtypes.contains(.photoScreenshot) { return }
+            points.append(Point(lat: c.latitude, lon: c.longitude, time: date, id: asset.localIdentifier, favorite: asset.isFavorite))
+        }
+        return points
+    }
+
+    private static let awayKm = 75.0
+    private static let stopKm = 40.0
+
+    private let dayFormat: DateFormatter = {
+        let f = DateFormatter()
+        f.calendar = Calendar(identifier: .gregorian)
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.timeZone = .current
+        f.dateFormat = "yyyy-MM-dd"
+        return f
+    }()
+    private func dayKey(_ d: Date) -> String { dayFormat.string(from: d) }
+
+    /// Home for each year: the ~25 km area with photos on the most days.
+    /// Handles moving house; a set home city wins when the photos agree it's nearby.
+    private struct Cell { var days = Set<String>(); var lat = 0.0; var lon = 0.0; var n = 0
+        mutating func add(_ p: Point, _ day: String) { days.insert(day); lat += p.lat; lon += p.lon; n += 1 }
+        var center: CLLocation { CLLocation(latitude: lat / Double(n), longitude: lon / Double(n)) }
+    }
+
+    /// Home for each year: the ~25 km area with photos on the most days.
+    /// Handles moving house. A home city set in the app is used for years
+    /// without a clear answer.
+    private func homes(_ points: [Point], fallback: CLLocationCoordinate2D?) -> (byYear: [Int: CLLocation], overall: CLLocation?) {
+        let cal = Calendar.current
+        var cells: [Int: [String: Cell]] = [:]
+        var all: [String: Cell] = [:]
+        for p in points {
+            let key = "\(Int((p.lat * 4).rounded())),\(Int((p.lon * 4).rounded()))"
+            let year = cal.component(.year, from: p.time)
+            let day = dayKey(p.time)
+            cells[year, default: [:]][key, default: Cell()].add(p, day)
+            all[key, default: Cell()].add(p, day)
+        }
+        var overall = all.values.max(by: { $0.days.count < $1.days.count })?.center
+        if let fallback { overall = CLLocation(latitude: fallback.latitude, longitude: fallback.longitude) }
+        var byYear: [Int: CLLocation] = [:]
+        for (year, yc) in cells {
+            if let best = yc.values.max(by: { $0.days.count < $1.days.count }), best.days.count >= 15 {
+                byYear[year] = best.center
+            }
+        }
+        return (byYear, overall)
+    }
+
+    private struct Stop { var points: [Point]; var lat: Double; var lon: Double }
+
+    private func findTrips(_ points: [Point], home: CLLocationCoordinate2D?) -> [[Stop]] {
+        guard !points.isEmpty else { return [] }
+        let h = homes(points, fallback: home)
+        let cal = Calendar.current
+        var trips: [[Point]] = []
+        var current: [Point] = []
+        for p in points {
+            let year = cal.component(.year, from: p.time)
+            let homeLoc = h.byYear[year] ?? h.overall
+            let km = homeLoc.map { p.location.distance(from: $0) / 1000 } ?? .infinity
+            if km < Self.awayKm {
+                if !current.isEmpty { trips.append(current); current = [] }
+                continue
+            }
+            if let last = current.last, p.time.timeIntervalSince(last.time) > 3 * 86400 {
+                trips.append(current); current = []
+            }
+            current.append(p)
+        }
+        if !current.isEmpty { trips.append(current) }
+
+        var out: [[Stop]] = []
+        for trip in trips where trip.count >= 3 {
+            var stops: [Stop] = []
+            for p in trip {
+                if let i = stops.firstIndex(where: { CLLocation(latitude: $0.lat, longitude: $0.lon).distance(from: p.location) / 1000 < Self.stopKm }) {
+                    stops[i].points.append(p)
+                    let n = Double(stops[i].points.count)
+                    stops[i].lat += (p.lat - stops[i].lat) / n
+                    stops[i].lon += (p.lon - stops[i].lon) / n
+                } else {
+                    stops.append(Stop(points: [p], lat: p.lat, lon: p.lon))
+                }
+            }
+            // Drop pass-through spots (a photo or two at an airport or on the road).
+            let kept = stops.filter { $0.points.count >= 2 }
+            if !kept.isEmpty { out.append(kept.sorted { $0.points[0].time < $1.points[0].time }) }
+        }
+        return Array(out.reversed()) // newest first
+    }
+
+    // MARK: Place names
+
+    private func cacheKey(_ lat: Double, _ lon: Double) -> String {
+        String(format: "%.1f,%.1f", lat, lon)
+    }
+
+    private func nameStops(_ trips: [[Stop]], _ completion: @escaping ([[String: Any]]) -> Void) {
+        // Apple's geocoder allows about 50 lookups a minute; the rest are named
+        // by the page from its own city list and looked up on a later scan.
+        var todo: [(Double, Double)] = []
+        var queued = Set<String>()
+        for trip in trips { for s in trip {
+            let k = cacheKey(s.lat, s.lon)
+            if names[k] == nil, !queued.contains(k), todo.count < 40 { queued.insert(k); todo.append((s.lat, s.lon)) }
+        } }
+        geocodeNext(todo) { [weak self] in
+            guard let self else { return }
+            let result: [[String: Any]] = trips.map { trip in
+                let stops: [[String: Any]] = trip.map { s in
+                    let pick = s.points.first(where: { $0.favorite }) ?? s.points[s.points.count / 2]
+                    var d: [String: Any] = [
+                        "lat": s.lat, "lon": s.lon,
+                        "start": self.dayKey(s.points.first!.time),
+                        "end": self.dayKey(s.points.last!.time),
+                        "photos": s.points.count,
+                        "asset": pick.id
+                    ]
+                    if let n = self.names[self.cacheKey(s.lat, s.lon)] {
+                        if let v = n["place"], !v.isEmpty { d["place"] = v }
+                        if let v = n["cc"], !v.isEmpty { d["cc"] = v }
+                        if let v = n["country"], !v.isEmpty { d["country"] = v }
+                    }
+                    return d
+                }
+                let all = trip.flatMap { $0.points }.sorted { $0.time < $1.time }
+                return ["start": self.dayKey(all.first!.time), "end": self.dayKey(all.last!.time), "stops": stops]
+            }
+            DispatchQueue.main.async { completion(result) }
+        }
+    }
+
+    private func geocodeNext(_ todo: [(Double, Double)], done: @escaping () -> Void) {
+        guard let first = todo.first else {
+            UserDefaults.standard.set(names, forKey: "photoTrips.names")
+            done(); return
+        }
+        let (lat, lon) = first
+        let rest = Array(todo.dropFirst())
+        geocoder.reverseGeocodeLocation(CLLocation(latitude: lat, longitude: lon)) { [weak self] marks, error in
+            guard let self else { return }
+            self.queue.async {
+                if let m = marks?.first {
+                    let place = m.locality ?? m.subAdministrativeArea ?? m.areasOfInterest?.first ?? m.administrativeArea ?? m.name ?? ""
+                    self.names[self.cacheKey(lat, lon)] = ["place": place, "cc": m.isoCountryCode ?? "", "country": m.country ?? ""]
+                }
+                // Throttled: stop now and name the rest next time.
+                if let e = error as? CLError, e.code == .network { UserDefaults.standard.set(self.names, forKey: "photoTrips.names"); done(); return }
+                self.geocodeNext(rest, done: done)
+            }
+        }
+    }
+
+    // MARK: Pictures
+
+    /// A JPEG data URL of one photo, at most `max` pixels on the long side.
+    func image(id: String, max: CGFloat, _ completion: @escaping (String?) -> Void) {
+        guard let asset = PHAsset.fetchAssets(withLocalIdentifiers: [id], options: nil).firstObject else { completion(nil); return }
+        let options = PHImageRequestOptions()
+        options.deliveryMode = .highQualityFormat
+        options.resizeMode = .fast
+        options.isNetworkAccessAllowed = true
+        let scale = min(1, max / CGFloat(Swift.max(asset.pixelWidth, asset.pixelHeight, 1)))
+        let size = CGSize(width: CGFloat(asset.pixelWidth) * scale, height: CGFloat(asset.pixelHeight) * scale)
+        imageManager.requestImage(for: asset, targetSize: size, contentMode: .aspectFit, options: options) { image, _ in
+            guard let image else { completion(nil); return }
+            DispatchQueue.global(qos: .userInitiated).async {
+                let data = image.jpegData(compressionQuality: max > 600 ? 0.82 : 0.7)
+                let url = data.map { "data:image/jpeg;base64," + $0.base64EncodedString() }
+                DispatchQueue.main.async { completion(url) }
+            }
+        }
+    }
+}
