@@ -127,9 +127,9 @@ html[data-theme=night] .btn.danger{color:#FFB4AB;border-color:#6B3A3A}
 .add-btn:active{transform:scale(.9) rotate(-8deg)}
 .add-btn svg{width:30px;height:30px;overflow:visible}
 .add-btn svg path{transition:transform .45s var(--spring),opacity .25s var(--ease);transform-origin:12px 12px}
-.add-btn .i-plane{fill:currentColor;fill-opacity:.18;transform:rotate(45deg)}
+.add-btn .i-plane{fill:currentColor;fill-opacity:.18}
 .add-btn .i-x{opacity:0;transform:rotate(-90deg) scale(.4)}
-.add-btn.open .i-plane{opacity:0;transform:rotate(45deg) translate(0,-14px) scale(.6)}
+.add-btn.open .i-plane{opacity:0;transform:translateY(-16px) scale(.7)}
 .add-btn.open .i-x{opacity:1;transform:none}
 .add-btn.open{transform:scale(.94)}
 .add-scrim{position:fixed;inset:0;z-index:18;background:rgba(3,8,20,.42);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;visibility:hidden;transition:opacity .3s var(--ease),visibility 0s .3s}
@@ -585,7 +585,7 @@ html.lockh .pick-list{max-height:calc(var(--H) * .52)}
 <nav class="tabs" aria-label="Main">
   <button class="tab active" data-view="book"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><circle cx="12" cy="9" r="2.5"/></svg>Book</button>
   <button class="tab" data-view="map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4L3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg>Map</button>
-  <button class="add-btn" id="addBtn" aria-label="Add" aria-haspopup="menu" aria-expanded="false" aria-controls="addMenu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="i-plane" d="M12 2.8c.8 0 1.4.9 1.4 2V9.6l6.8 4.1v1.9l-6.8-2v4.3l2.1 1.5v1.5L12 20.1l-3.5.8v-1.5l2.1-1.5v-4.3l-6.8 2v-1.9l6.8-4.1V4.8c0-1.1.6-2 1.4-2z"/><path class="i-x" d="M7 7l10 10M17 7L7 17"/></svg></button>
+  <button class="add-btn" id="addBtn" aria-label="Add" aria-haspopup="menu" aria-expanded="false" aria-controls="addMenu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="i-plane" d="M12 2.6c.85 0 1.45.9 1.45 2v5.5l7.3 1v2.2l-7.3-.5v5.1l2.3 1.5v1.5L12 20.2l-3.75.7v-1.5l2.3-1.5v-5.1l-7.3.5v-2.2l7.3-1V4.6c0-1.1.6-2 1.45-2z"/><path class="i-x" d="M7 7l10 10M17 7L7 17"/></svg></button>
   <button class="tab" data-view="year"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M9 15l2 2 4-4"/></svg>Year</button>
   <button class="tab" data-view="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg>Stats</button>
 </nav>
