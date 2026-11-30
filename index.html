@@ -368,6 +368,13 @@ html[data-theme=night] .toast{background:#F2F5FB;color:#0A1428}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
+.sync-status{display:flex;align-items:center;gap:10px;font-size:17px;margin-top:4px}
+.sync-dot{width:12px;height:12px;border-radius:50%;background:#9AA3B2;box-shadow:0 0 0 4px rgba(154,163,178,.2)}
+.sync-status.on .sync-dot{background:#2F9E6B;box-shadow:0 0 0 4px rgba(47,158,107,.18)}
+.sync-status.off .sync-dot{background:#D9822B;box-shadow:0 0 0 4px rgba(217,130,43,.2)}
+.icon-btn.synced{color:var(--eyebrow)}
+.spin-soft{animation:spinSoft 1.4s linear infinite;transform-origin:50% 55%}
+@keyframes spinSoft{to{transform:rotate(360deg)}}
 html[data-theme=classic]{--map-sea:#D9E5F4;--foil-a:#C3CCD9;--foil-b:#EEF2F7;--map-line:#F6F8FB;--route:#0F2A5C}
 html[data-theme=vintage]{--map-sea:#E4D6BC;--foil-a:#BBAA8C;--foil-b:#E8DCC5;--map-line:#F3EAD8;--route:#5A3E2B}
 html[data-theme=night]{--map-sea:#0C1830;--foil-a:#2B3C61;--foil-b:#44587F;--map-line:#0A1428;--route:#F2F5FB}
@@ -1197,7 +1204,23 @@ function landStamp(id){
 
 /* ---------- Backup nudge ---------- */
 function backupDue(){ const s = state.settings; return state.stamps.length > 0 && state.stamps.length - (s.stampsAtBackup||0) >= 3; }
-function renderNudge(){ const b = $('#cloudBtn'); if (b){ const due = backupDue(); b.classList.toggle('due', due); b.setAttribute('aria-label', due ? 'Back up to iCloud Drive (backup due)' : 'Back up to iCloud Drive'); } }
+const CLOUD_ICONS = {
+  on:'<path d="M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.6 1.5A3.5 3.5 0 0 0 7 18z"/><path d="M9.5 13.6l1.9 1.9 3.6-3.8"/>',
+  off:'<path d="M7 18h10a4 4 0 0 0 1.6-.33M20.6 13.4A4 4 0 0 0 17 10a6 6 0 0 0-9.3-4.5M5.6 8.4A6 6 0 0 0 5.4 11.5 3.5 3.5 0 0 0 7 18"/><path d="M3 3l18 18"/>',
+  sync:'<path d="M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.6 1.5A3.5 3.5 0 0 0 7 18z"/><path d="M9.6 12.8a2.6 2.6 0 0 1 4.6-1.2M14.4 14.2a2.6 2.6 0 0 1-4.6 1.2M14.4 10.6v1.2h-1.2M9.6 16.4v-1.2h1.2"/>'
+};
+let cloud = {available:false, checked:false}, cloudBusy = false;
+async function refreshCloud(){ if (!NATIVE || !NATIVE.cloudInfo) return; try { cloud = Object.assign({checked:true}, await NATIVE.cloudInfo()); } catch(e){} renderNudge(); const st = $('#syncSheetBody'); if (st) st.innerHTML = syncBodyHTML(); }
+function renderNudge(){ const b = $('#cloudBtn');
+  if (b && NATIVE){
+    const mode = !cloud.checked ? 'on' : (!cloud.available ? 'off' : (cloudBusy ? 'sync' : 'on'));
+    b.innerHTML = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="${mode === 'sync' ? 'spin-soft' : ''}">${CLOUD_ICONS[mode]}</svg>`;
+    b.classList.toggle('due', cloud.checked && !cloud.available);
+    b.classList.toggle('synced', cloud.checked && cloud.available);
+    b.setAttribute('aria-label', cloud.available ? 'iCloud sync is on' : (cloud.checked ? 'iCloud sync is off' : 'iCloud sync'));
+    return;
+  }
+  if (b){ const due = backupDue(); b.classList.toggle('due', due); b.setAttribute('aria-label', due ? 'Back up to iCloud Drive (backup due)' : 'Back up to iCloud Drive'); } }
 
 /* ---------- Sheet ---------- */
 const sheet = $('#sheet'), backdrop = $('#backdrop');
@@ -1437,7 +1460,7 @@ function themeOptionsHTML(){
     return `<button class="theme-opt" data-theme-opt="${k}" aria-pressed="${state.settings.theme===k}"><span class="sw" style="background:${bg}">${stampSVG(sample, k, {revisit:1, label:false}).svg}</span><b>${t.label}</b></button>`; }).join('')}</div>`;
 }
 function bindThemeOptions(root){ $$('[data-theme-opt]', root).forEach(b => b.addEventListener('click', () => { applyTheme(b.dataset.themeOpt); $$('[data-theme-opt]', root).forEach(x => x.setAttribute('aria-pressed', x === b)); buzz(10); })); }
-$('#cloudBtn').addEventListener('click', backupToICloud);
+$('#cloudBtn').addEventListener('click', () => NATIVE ? openSync() : backupToICloud());
 $('#arrangeBtn').addEventListener('click', () => { unlockAudio(); openArrange(); });
 $('#bookSwitch').addEventListener('click', () => { unlockAudio(); openBooks(); });
 
@@ -1651,7 +1674,7 @@ function renderSettings(){
   $('#sHaptics').addEventListener('change', e => { state.settings.haptics = e.target.checked; save(); buzz(20); });
   const sa = $('#sArrivals'); if (sa) sa.addEventListener('change', e => { state.settings.arrivals = e.target.checked; save(); if (e.target.checked){ state.settings.lastArrival = ''; NATIVE.locate({prompt:true}).catch(() => toast('Location is off for Stamped. Turn it on in Settings › Stamped › Location.')); } });
   $('#bkICloud').addEventListener('click', backupToICloud);
-  if (NATIVE && NATIVE.cloudInfo) NATIVE.cloudInfo().then(i => { const el = $('#cloudState'); if (el) el.textContent = i && i.available ? 'iCloud sync is on.' : 'iCloud is off for Stamped (Settings › your name › iCloud), so copies stay on this iPhone.'; }).catch(() => {});
+  if (NATIVE){ const el = $('#cloudState'); if (el) el.textContent = cloud.available ? 'iCloud sync is on.' : (cloud.checked ? 'iCloud sync is off: turn on iCloud Drive in Settings › your name › iCloud.' : 'iCloud sync.'); const bk = $('#bkICloud'); if (bk){ bk.lastChild.textContent = 'iCloud sync status'; bk.replaceWith(bk.cloneNode(true)); $('#bkICloud').addEventListener('click', openSync); } }
   $('#restoreFile').addEventListener('change', async e => { const f = e.target.files && e.target.files[0]; if (!f) return; try { await restoreBackup(await f.text()); } catch(err){ toast('That file isn\'t a Stamped backup.'); } e.target.value = ''; });
   $('#bkCopy').addEventListener('click', async () => { const txt = await buildBackup(); try { await navigator.clipboard.writeText(txt); markBackedUp(); toast('Backup copied. Paste it into Notes or an email to keep it safe.'); } catch(e){ $('#pasteBox').hidden = false; $('#pasteText').value = txt; toast('Couldn\'t copy automatically. The backup is in the box below.'); } });
   $('#bkPasteToggle').addEventListener('click', () => { $('#pasteBox').hidden = !$('#pasteBox').hidden; });
@@ -2701,8 +2724,8 @@ async function drainOpened(){
 let lastAutosave = '', autosaveTimer = 0;
 function queueAutosave(text){
   if (!NATIVE || !text || text === lastAutosave) return;
-  clearTimeout(autosaveTimer);
-  autosaveTimer = setTimeout(() => { lastAutosave = text; NATIVE.autosave(text, state.stamps.length).then(() => { state.settings.lastAutosave = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} }).catch(() => {}); }, 1500);
+  clearTimeout(autosaveTimer); cloudBusy = true; renderNudge();
+  autosaveTimer = setTimeout(() => { lastAutosave = text; NATIVE.autosave(text, state.stamps.length).then(() => { state.settings.lastAutosave = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} }).catch(() => {}).finally(() => setTimeout(() => { cloudBusy = false; refreshCloud(); }, 700)); }, 1500);
 }
 // iCloud sync: each device writes its own copy to the app's iCloud Drive folder;
 // copies from your other devices are merged in here, newest change wins.
@@ -2716,6 +2739,7 @@ async function drainSync(){
       if (!state.settings.onboarded){ const W = $('#welcome'); if (W.classList.contains('open')) closeWelcome(); else state.settings.onboarded = true; }
       save(); renderBook(); refreshOtherViews(); renderNudge();
       toast(`Synced ${n} ${n===1?'change':'changes'} from your other device.`);
+      refreshCloud();
     }
   }
 }
@@ -2767,6 +2791,36 @@ async function mergeFromCloud(text){
   if (!state.books.some(b => b.id === state.current)) state.current = state.books[0].id;
   initBooks();
   return n;
+}
+function relTime(t){
+  if (!t) return 'Not yet';
+  const s = (Date.now() - t) / 1000;
+  if (s < 50) return 'Just now';
+  if (s < 3600) return `${Math.round(s / 60)} min ago`;
+  if (s < 86400) return `${Math.round(s / 3600)} h ago`;
+  return new Date(t).toLocaleDateString('en-CA', {month:'short', day:'numeric'});
+}
+function syncBodyHTML(){
+  const c = cloud;
+  return `<div class="sync-status ${c.available ? 'on' : 'off'}"><span class="sync-dot"></span><b>${c.available ? 'Sync is on' : (c.checked ? 'Sync is off' : 'Checking iCloud…')}</b></div>
+    <p class="sheet-sub" style="margin-top:8px">${c.available ? 'Every change saves to iCloud Drive and syncs to Stamped on your other iPhone or iPad signed in to the same Apple ID.' : 'Turn on iCloud Drive on this iPhone: Settings › your name › iCloud › iCloud Drive. Your book is still saved on this iPhone in the meantime.'}</p>
+    ${c.available ? `<div class="facts" style="grid-template-columns:repeat(3,1fr)"><div class="fact"><b>${relTime(c.lastWrite)}</b><span>Saved</span></div><div class="fact"><b>${c.devices || 0}</b><span>${c.devices === 1 ? 'Other device' : 'Other devices'}</span></div><div class="fact"><b>${relTime(c.lastRemote)}</b><span>Received</span></div></div>` : ''}`;
+}
+function openSync(){
+  openSheet(`<h2 id="sheetTitle">iCloud sync</h2><div id="syncSheetBody">${syncBodyHTML()}</div>
+    <button class="btn primary block" id="syncNow" style="margin-top:6px">Sync now</button>
+    <details style="margin-top:14px"><summary class="help" style="cursor:pointer;margin:0">Backup files</summary>
+      <div class="btn-grid" style="margin-top:10px"><button class="btn small" id="syncExport">Save a backup file</button><label class="btn small file-label">Restore a file<input type="file" id="syncRestore" accept="application/json,.json,.stamped"></label></div>
+    </details>`);
+  refreshCloud();
+  const timer = setInterval(() => { if (!$('#syncSheetBody')) return clearInterval(timer); refreshCloud(); }, 5000);
+  $('#syncNow').addEventListener('click', async e => {
+    const btn = e.currentTarget; btn.disabled = true; btn.textContent = 'Syncing…'; cloudBusy = true; renderNudge();
+    try { const txt = await buildBackup(); lastAutosave = txt; await NATIVE.autosave(txt, state.stamps.length); await NATIVE.syncNow(); } catch(err){}
+    setTimeout(async () => { cloudBusy = false; await refreshCloud(); if (btn.isConnected){ btn.disabled = false; btn.textContent = 'Sync now'; } toast(cloud.available ? 'Synced with iCloud.' : 'iCloud is off, so this stays on this iPhone.'); }, 900);
+  });
+  $('#syncExport').addEventListener('click', backupToICloud);
+  $('#syncRestore').addEventListener('change', async e => { const f = e.target.files && e.target.files[0]; if (!f) return; try { await importBook(await f.text()); } catch(err){ toast('That file isn\'t a Stamped backup.'); } e.target.value = ''; });
 }
 async function offerAutosaveRestore(){
   if (!NATIVE || state.stamps.length) return false;
@@ -2836,10 +2890,10 @@ function settleThenReveal(){
       if (!state.settings.onboarded){
         (async () => {
           if (!openedFiles.length && !(NATIVE && await offerAutosaveRestore())) setTimeout(showWelcome, 80);
-          appReady = true; drainOpened(); drainSync();
+          appReady = true; drainOpened(); drainSync(); refreshCloud();
         })();
       } else {
-        appReady = true; drainOpened(); drainSync();
+        appReady = true; drainOpened(); drainSync(); refreshCloud();
         const dep = runDepartures();
         setTimeout(() => { const shown = onThisDay(); setTimeout(checkArrival, shown ? 9500 : 500); }, dep ? 4800 : 900);
       }
@@ -2848,7 +2902,7 @@ function settleThenReveal(){
   requestAnimationFrame(tick);
 }
 settleThenReveal();
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && state.settings.onboarded && !document.documentElement.classList.contains('booting')){ if (!runDepartures()){ if (track.querySelector('.countdown')) renderBook(); const shown = onThisDay(); setTimeout(checkArrival, shown ? 9500 : 700); } } });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refreshCloud(); if (document.visibilityState === 'visible' && state.settings.onboarded && !document.documentElement.classList.contains('booting')){ if (!runDepartures()){ if (track.querySelector('.countdown')) renderBook(); const shown = onThisDay(); setTimeout(checkArrival, shown ? 9500 : 700); } } });
 document.documentElement.dataset.theme = THEMES[state.settings.theme] ? state.settings.theme : 'classic';
 applyTheme(document.documentElement.dataset.theme, false);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => renderBook());

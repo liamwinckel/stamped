@@ -32,6 +32,7 @@ enum NativeBridge {
         autosave: (text, stamps) => call({ type: 'autosave', text, stamps: stamps || 0 }),
         autosaveInfo: () => call({ type: 'autosaveInfo' }),
         cloudInfo: () => call({ type: 'cloudInfo' }),
+        syncNow: () => call({ type: 'syncNow' }),
         readAutosave: () => call({ type: 'readAutosave' })
       };
 

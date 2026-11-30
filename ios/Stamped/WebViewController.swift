@@ -125,7 +125,10 @@ final class WebViewController: UIViewController {
             cloud.write(text)
             backups.save(text, stamps: stamps) { ok in reply(ok, ok ? nil : "Couldn't save") }
         case "cloudInfo":
-            reply(["available": cloud.available], nil)
+            reply(["available": cloud.available, "lastWrite": cloud.lastWrite, "lastRemote": cloud.lastRemote, "devices": cloud.devices], nil)
+        case "syncNow":
+            cloud.check()
+            reply(cloud.available, nil)
         case "autosaveInfo":
             reply(backups.info(), nil)
         case "readAutosave":

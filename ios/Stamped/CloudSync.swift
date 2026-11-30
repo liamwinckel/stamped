@@ -11,6 +11,12 @@ final class CloudSync {
     /// Called on the main thread with the text of a copy another device wrote.
     var onRemoteCopy: ((String, String) -> Void)?
     private(set) var available = false
+    /// When this device last saved its copy to iCloud (ms since 1970).
+    private(set) var lastWrite: Double = UserDefaults.standard.double(forKey: "cloud.lastWrite")
+    /// When a copy from another device was last picked up (ms since 1970).
+    private(set) var lastRemote: Double = UserDefaults.standard.double(forKey: "cloud.lastRemote")
+    /// How many other devices have a copy in the folder.
+    private(set) var devices = 0
 
     private let queue = DispatchQueue(label: "stamped.cloudsync", qos: .utility)
     private var folder: URL?
@@ -67,6 +73,13 @@ final class CloudSync {
             NSFileCoordinator().coordinate(writingItemAt: url, options: .forReplacing, error: &error) { target in
                 try? Data(text.utf8).write(to: target, options: .atomic)
             }
+            if error == nil {
+                let now = Date().timeIntervalSince1970 * 1000
+                DispatchQueue.main.async {
+                    self.lastWrite = now
+                    UserDefaults.standard.set(now, forKey: "cloud.lastWrite")
+                }
+            }
         }
     }
 
@@ -80,8 +93,11 @@ final class CloudSync {
             let keys: [URLResourceKey] = [.contentModificationDateKey, .ubiquitousItemDownloadingStatusKey]
             guard let items = try? fm.contentsOfDirectory(at: folder, includingPropertiesForKeys: keys, options: []) else { return }
             var found: [(name: String, text: String, modified: Double)] = []
+            var others = Set<String>()
             for url in items {
                 let name = url.lastPathComponent
+                let base = name.hasPrefix(".") && name.hasSuffix(".icloud") ? String(name.dropFirst().dropLast(7)) : name
+                if base.hasSuffix(".stamped"), base != mine { others.insert(base) }
                 // Not downloaded yet: ask iCloud for it and pick it up on the next check.
                 if name.hasPrefix(".") && name.hasSuffix(".icloud") {
                     try? fm.startDownloadingUbiquitousItem(at: url)
@@ -102,9 +118,13 @@ final class CloudSync {
                 }
                 if let text { found.append((name, text, modified)) }
             }
+            let count = others.count
+            DispatchQueue.main.async { self?.devices = count }
             guard !found.isEmpty else { return }
             DispatchQueue.main.async {
                 guard let self else { return }
+                self.lastRemote = Date().timeIntervalSince1970 * 1000
+                UserDefaults.standard.set(self.lastRemote, forKey: "cloud.lastRemote")
                 for copy in found.sorted(by: { $0.modified < $1.modified }) {
                     self.onRemoteCopy?(copy.text, copy.name)
                     self.seen[copy.name] = copy.modified
