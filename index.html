@@ -807,7 +807,7 @@ function curBook(){ return state.books.find(b => b.id === state.current) || stat
 function isMine(s){ return !s.uid || s.uid === state.settings.uid; }
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); storageOK = true; } catch(e){ storageOK = false; } scheduleBackupCache(); }
 let backupCache = null, cacheTimer = null;
-function scheduleBackupCache(){ backupCache = null; clearTimeout(cacheTimer); cacheTimer = setTimeout(() => { if (typeof buildBackup === 'function') buildBackup().then(t => { backupCache = t; }); }, 250); }
+function scheduleBackupCache(){ backupCache = null; clearTimeout(cacheTimer); cacheTimer = setTimeout(() => { if (typeof buildBackup === 'function') buildBackup().then(t => { backupCache = t; queueAutosave(t); }); }, 250); }
 
 const memPhotos = new Map();
 let dbp = null;
@@ -1280,6 +1280,16 @@ function updatePreview(){
 }
 function useLocation(){
   const btn = $('#locBtn');
+  if (NATIVE){
+    btn.disabled = true; btn.lastChild.textContent = 'Finding you…';
+    const done = () => { if (btn.isConnected){ btn.disabled = false; btn.lastChild.textContent = 'Use my location'; } };
+    NATIVE.locate({prompt:true}).then(fix => {
+      done(); const r = placeFromFix(fix); if (!r || !draft) return;
+      fillEditorPlace(r.c, fix);
+      toast(r.exact ? `Looks like you're in ${r.c.name}.` : `Closest place is ${r.c.name}. Edit it if that's not right.`);
+    }).catch(e => { done(); toast(String(e && e.message || e).includes('denied') ? 'Location is off for Stamped. Turn it on in Settings › Stamped › Location.' : 'Couldn\'t get your location. Type the place instead.'); });
+    return;
+  }
   if (!('geolocation' in navigator)){ toast('Location isn\'t available here. Type the place instead.'); return; }
   btn.disabled = true; btn.lastChild.textContent = 'Finding you…';
   const done = () => { if (btn.isConnected){ btn.disabled = false; btn.lastChild.textContent = 'Use my location'; } };
@@ -1583,12 +1593,13 @@ function renderSettings(){
       <div class="card"><h3>Feel</h3>
         <div class="switch-row"><span>Stamp sound</span><label class="switch"><input type="checkbox" id="sSound" ${s.sound ? 'checked' : ''} aria-label="Stamp sound"><span></span></label></div>
         <div class="switch-row"><span>Vibration</span><label class="switch"><input type="checkbox" id="sHaptics" ${s.haptics ? 'checked' : ''} aria-label="Vibration"><span></span></label></div>
+        ${NATIVE ? `<div class="switch-row"><span>Suggest a stamp when you arrive somewhere new</span><label class="switch"><input type="checkbox" id="sArrivals" ${s.arrivals !== false ? 'checked' : ''} aria-label="Suggest a stamp when you arrive somewhere new"><span></span></label></div>` : ''}
       </div>
       <div class="card"><h3>iCloud backup</h3>
-        <p class="help">Your book lives on this phone. Back it up to iCloud Drive so it's safe if you lose or replace your phone. ${last ? `Last backup: <b>${last}</b>.` : 'No backup yet.'}</p>
+        <p class="help">${NATIVE ? `Stamped keeps a copy on this iPhone automatically, in Files › On My iPhone › Stamped.${s.lastAutosave ? ` Last saved <b>${new Date(s.lastAutosave).toLocaleString('en-CA', {month:'short', day:'numeric', hour:'numeric', minute:'2-digit'})}</b>.` : ''} Back it up to iCloud Drive too, so it's safe if you lose or replace your phone.` : 'Your book lives on this phone. Back it up to iCloud Drive so it\'s safe if you lose or replace your phone.'} ${last ? `Last iCloud backup: <b>${last}</b>.` : 'No iCloud backup yet.'}</p>
         <button class="btn primary block" id="bkICloud"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.6 1.5A3.5 3.5 0 0 0 7 18z"/><path d="M12 15V10M9.5 12.5L12 10l2.5 2.5"/></svg>Back up to iCloud Drive</button>
         <p class="help" style="margin:10px 0 12px">Tap <b>Save to Files</b>, then choose <b>iCloud Drive</b>. Saving into the same folder each time keeps your latest copy there. The cloud button at the top of your book does the same thing, and shows a dot when a backup is due.</p>
-        <label class="btn block file-label"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.6 1.5A3.5 3.5 0 0 0 7 18z"/><path d="M12 10v5M9.5 12.5L12 15l2.5-2.5"/></svg>Restore from iCloud Drive<input type="file" id="restoreFile" accept="application/json,.json"></label>
+        <label class="btn block file-label"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.6 1.5A3.5 3.5 0 0 0 7 18z"/><path d="M12 10v5M9.5 12.5L12 15l2.5-2.5"/></svg>Restore from iCloud Drive<input type="file" id="restoreFile" accept="application/json,.json,.stamped"></label>
         <details style="margin-top:12px"><summary class="help" style="cursor:pointer;margin:0">Other ways to back up</summary>
           <div class="btn-grid" style="margin-top:10px"><button class="btn small" id="bkCopy">Copy backup text</button><button class="btn small" id="bkPasteToggle">Paste a backup</button></div>
           <div id="pasteBox" hidden style="margin-top:10px"><textarea class="input" id="pasteText" placeholder="Paste backup text here" aria-label="Backup text"></textarea><button class="btn small primary" id="pasteRestore" style="margin-top:8px">Restore from text</button></div>
@@ -1597,7 +1608,7 @@ function renderSettings(){
       <div class="card"><h3>Sample & reset</h3>
         <div class="btn-grid"><button class="btn small" id="replayTour">Welcome tour</button><button class="btn small" id="addSamples">Add sample trips</button><button class="btn small danger" id="eraseAll">Erase everything</button></div>
       </div>
-      <p class="help" style="text-align:center;color:var(--frame-muted)">Stamped works offline. Location uses a built-in list of ${CITIES.length} places.</p>
+      <p class="help" style="text-align:center;color:var(--frame-muted)">${NATIVE ? `Stamped for iPhone ${esc(NATIVE.version || '')}. Works offline; location finds the town you're in.` : `Stamped works offline. Location uses a built-in list of ${CITIES.length} places.`}</p>
     </div>`;
   $('#sName').addEventListener('input', e => { state.settings.name = e.target.value; save(); });
   const home = $('#sHome'), hs = $('#homeSuggest');
@@ -1608,6 +1619,7 @@ function renderSettings(){
   bindThemeOptions(root);
   $('#sSound').addEventListener('change', e => { state.settings.sound = e.target.checked; save(); if (e.target.checked){ unlockAudio(); thunk(.6); } });
   $('#sHaptics').addEventListener('change', e => { state.settings.haptics = e.target.checked; save(); buzz(20); });
+  const sa = $('#sArrivals'); if (sa) sa.addEventListener('change', e => { state.settings.arrivals = e.target.checked; save(); if (e.target.checked){ state.settings.lastArrival = ''; NATIVE.locate({prompt:true}).catch(() => toast('Location is off for Stamped. Turn it on in Settings › Stamped › Location.')); } });
   $('#bkICloud').addEventListener('click', backupToICloud);
   $('#restoreFile').addEventListener('change', async e => { const f = e.target.files && e.target.files[0]; if (!f) return; try { await restoreBackup(await f.text()); } catch(err){ toast('That file isn\'t a Stamped backup.'); } e.target.value = ''; });
   $('#bkCopy').addEventListener('click', async () => { const txt = await buildBackup(); try { await navigator.clipboard.writeText(txt); markBackedUp(); toast('Backup copied. Paste it into Notes or an email to keep it safe.'); } catch(e){ $('#pasteBox').hidden = false; $('#pasteText').value = txt; toast('Couldn\'t copy automatically. The backup is in the box below.'); } });
@@ -1633,7 +1645,7 @@ async function buildBackup(){
 function markBackedUp(){ state.settings.lastBackup = Date.now(); state.settings.stampsAtBackup = state.stamps.length; save(); renderNudge(); if (currentView === 'settings') renderSettings(); }
 async function backupToICloud(){
   const txt = backupCache || await buildBackup();
-  const name = `Stamped-backup-${todayISO()}.json`;
+  const name = `Stamped-backup-${todayISO()}${NATIVE ? '.stamped' : '.json'}`;
   let file = null; try { file = new File([txt], name, {type:'application/json'}); } catch(e){}
   if (file && navigator.canShare && navigator.canShare({files:[file]})){
     try { await navigator.share({files:[file], title:'Stamped backup'}); markBackedUp(); toast('Saved. Your book is backed up.'); return; }
@@ -1997,7 +2009,7 @@ function openShareBook(){
     <p class="sheet-sub">No accounts needed. Friends link up by swapping a passport file.</p>
     <div class="sub-card" style="margin-top:0">
       <div class="wl-tip" style="--i:0"><div class="ic">1</div><div><b>Send it</b><span>By Messages or AirDrop, or save it to a shared iCloud folder.</span></div></div>
-      <div class="wl-tip" style="--i:1"><div class="ic">2</div><div><b>They join</b><span>In Stamped, they tap the book name, then <b>Join a shared passport</b>, and choose the file.</span></div></div>
+      <div class="wl-tip" style="--i:1"><div class="ic">2</div><div><b>They join</b><span>${NATIVE ? 'They tap the file and it opens in Stamped. That\'s it.' : 'In Stamped, they tap the book name, then <b>Join a shared passport</b>, and choose the file.'}</span></div></div>
       <div class="wl-tip" style="--i:2"><div class="ic">3</div><div><b>Sync any time</b><span>Either of you sends it again. New trips merge in and nothing doubles up. Trips you both stamped within a week get linked.</span></div></div>
     </div>
     <div class="switch-row" style="margin:6px 0 0"><span>Include photos <small style="color:var(--muted)">(only ones not sent yet)</small></span><label class="switch"><input type="checkbox" id="pkgPhotos" aria-label="Include photos"><span></span></label></div>
@@ -2010,12 +2022,12 @@ function openShareBook(){
   $('#pkgPhotos').addEventListener('change', e => { withPhotos = e.target.checked; prep(); });
   const pa = $('#pkgAll'); if (pa) pa.addEventListener('change', e => { all = e.target.checked; prep(); });
   const markShared = () => { b.shared = true; for (const [id, list] of Object.entries(pkg.newlySent || {})){ const bk = state.books.find(x => x.id === id); if (bk) markPhotosSent(bk, list); } save(); renderBook(); };
-  $('#sendPkg').addEventListener('click', async () => { if (!pkg) return; const ok = await sendTextFile(pkg.text, all ? 'Stamped-shared-books.stamped.json' : `${b.name.replace(/[^a-z0-9]+/gi,'-') || 'Passport'}.stamped.json`, 'Stamped passport'); if (ok){ markShared(); toast('Sent. They join by choosing the file in Stamped.'); } });
+  $('#sendPkg').addEventListener('click', async () => { if (!pkg) return; const ok = await sendTextFile(pkg.text, all ? 'Stamped-shared-books' + FILE_EXT : `${b.name.replace(/[^a-z0-9]+/gi,'-') || 'Passport'}${FILE_EXT}`, 'Stamped passport'); if (ok){ markShared(); toast(NATIVE ? 'Sent. They tap the file to open it in Stamped.' : 'Sent. They join by choosing the file in Stamped.'); } });
   $('#copyPkg').addEventListener('click', async () => { if (!pkg) return; try { await navigator.clipboard.writeText(pkg.text); markShared(); toast('Copied. Paste it to your friend in a message.'); } catch(e){ toast('Couldn\'t copy here.'); } });
 }
 function openJoin(){
   openSheet(`<h2 id="sheetTitle">Join a shared passport</h2><p class="sheet-sub">Choose the passport file a friend sent you. Already in that book? Their new trips merge in.</p>
-    <label class="btn primary block file-label">Choose passport file<input type="file" id="joinFile" accept="application/json,.json,text/plain"></label>
+    <label class="btn primary block file-label">Choose passport file<input type="file" id="joinFile" accept="application/json,.json,.stamped,text/plain"></label>
     <details style="margin-top:14px"><summary class="help" style="cursor:pointer;margin:0">They sent it as text?</summary><textarea class="input" id="joinText" style="margin-top:10px" placeholder="Paste it here" aria-label="Passport text"></textarea><button class="btn small primary" id="joinPaste" style="margin-top:8px">Join</button></details>`);
   $('#joinFile').addEventListener('change', async e => { const f = e.target.files && e.target.files[0]; if (!f) return; try { await importBook(await f.text()); } catch(err){ toast('That file isn\'t a Stamped passport.'); } e.target.value = ''; });
   $('#joinPaste').addEventListener('click', async () => { try { await importBook($('#joinText').value); } catch(err){ toast('That text isn\'t a Stamped passport.'); } });
@@ -2566,10 +2578,10 @@ window.addEventListener('resize', () => { const s = $('#worldMap'); if (s) apply
 
 /* ---------- On this day ---------- */
 function onThisDay(){
-  const t = todayISO(); if (state.settings.otdDay === t) return;
+  const t = todayISO(); if (state.settings.otdDay === t) return false;
   const T = parts(t);
   const hits = state.stamps.filter(s => { if (!isMine(s)) return false; const p = parts(s.date); return p.m === T.m && p.d === T.d && p.y < T.y; });
-  if (!hits.length) return;
+  if (!hits.length) return false;
   const uniq = []; const keys = new Set(); hits.sort(byDate).reverse().forEach(s => { const k = norm(s.place) + s.date; if (!keys.has(k)){ keys.add(k); uniq.push(s); } });
   const s = uniq[hash(t) % uniq.length], yrs = T.y - parts(s.date).y;
   state.settings.otdDay = t; save();
@@ -2582,6 +2594,99 @@ function onThisDay(){
   setTimeout(() => document.addEventListener('pointerdown', away, true), 400);
   $('.otd-main', el).addEventListener('click', () => { clearTimeout(timer); hide(); openDetail(s.id); });
   $('.otd-x', el).addEventListener('click', () => { clearTimeout(timer); hide(); });
+  return true;
+}
+
+/* ---------- iPhone app (native shell) ---------- */
+const NATIVE = window.StampedNative && window.StampedNative.isApp ? window.StampedNative : null;
+const FILE_EXT = NATIVE ? '.stamped' : '.stamped.json';
+function showBanner(svg, small, big, onTap, ms=8000){
+  const el = $('#otd');
+  el.innerHTML = `<button class="otd-main" type="button"><span class="otd-stamp">${svg}</span><span class="otd-text"><small>${esc(small)}</small><b>${esc(big)}</b></span></button><button class="otd-x" type="button" aria-label="Dismiss">×</button>`;
+  el.hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('show')));
+  const hide = () => { el.classList.remove('show'); setTimeout(() => { el.hidden = true; }, 500); };
+  const timer = setTimeout(hide, ms);
+  const away = e => { if (!el.contains(e.target)){ clearTimeout(timer); hide(); document.removeEventListener('pointerdown', away, true); } };
+  setTimeout(() => document.addEventListener('pointerdown', away, true), 400);
+  $('.otd-main', el).addEventListener('click', () => { clearTimeout(timer); hide(); onTap(); });
+  $('.otd-x', el).addEventListener('click', () => { clearTimeout(timer); hide(); });
+}
+// Turns a native location fix into the best place: a listed place when it's close, else the real town name.
+function placeFromFix(fix){
+  const {city, dist} = nearestCity(fix.lat, fix.lon);
+  const named = fix.place ? cityByName(fix.place) : null;
+  if (named && km(named, fix) < 40) return {c:named, exact:true};
+  if (!fix.place && city && dist < 12) return {c:city, exact:true};
+  if (fix.place) return {c:{name:fix.place, cc:(fix.cc || '').toUpperCase(), lat:fix.lat, lon:fix.lon, kind:'city', lm:null}, exact:true};
+  return city ? {c:city, exact:false, dist} : null;
+}
+function fillEditorPlace(c, fix){
+  if (!draft) return;
+  $('#fPlace').value = c.name; draft.place = c.name; applyCity(c, true);
+  if (fix){ draft.lat = fix.lat; draft.lon = fix.lon; }
+  const sel = $('#fCountry'); if (sel && c.cc && !sel.value) sel.value = c.cc;
+  updatePreview();
+}
+function stampHereAt(c, fix){
+  if (currentView !== 'book') showView('book');
+  openEditor();
+  setTimeout(() => fillEditorPlace(c, fix), 60);
+}
+// "You're in Lisbon. Stamp it?" when you open the app somewhere new.
+let arrivalBusy = false;
+async function checkArrival(){
+  if (!NATIVE || arrivalBusy || state.settings.arrivals === false || !state.settings.onboarded) return;
+  if (!$('#otd').hidden || sheet.classList.contains('open')) return;
+  arrivalBusy = true;
+  try {
+    const fix = await NATIVE.locate({prompt:false});
+    const r = fix && placeFromFix(fix); if (!r || !r.exact) return;
+    const c = r.c, key = norm(c.name);
+    const home = state.settings.home && cityByName(state.settings.home);
+    if (home && (norm(home.name) === key || km(home, fix) < 25)) { state.settings.lastArrival = key; save(); return; }
+    if (state.settings.lastArrival === key) return;
+    const weekAgo = new Date(Date.now() - 7*864e5).toISOString().slice(0,10);
+    if (state.stamps.some(s => isMine(s) && norm(s.place) === key && s.date >= weekAgo)){ state.settings.lastArrival = key; save(); return; }
+    state.settings.lastArrival = key; save();
+    const svg = stampSVG({id:'arrive-' + key, place:c.name, cc:c.cc, kind:c.kind || 'city', lm:c.lm || null, lmKind:c.kind || null, date:todayISO()}, null, {label:false}).svg;
+    showBanner(svg, `You're in ${c.name}`, 'Tap to stamp it', () => stampHereAt(c, fix), 10000);
+  } catch(e){} finally { arrivalBusy = false; }
+}
+// Files opened from Messages, AirDrop or Files arrive here.
+const openedFiles = [];
+let appReady = false;
+window.__stampedReceive = (text, name) => { openedFiles.push({text, name}); if (appReady) drainOpened(); return true; };
+async function drainOpened(){
+  while (openedFiles.length){
+    const f = openedFiles.shift();
+    if (!state.settings.onboarded){ const W = $('#welcome'); if (W.classList.contains('open')) closeWelcome(); else { state.settings.onboarded = true; save(); } }
+    try { await importBook(f.text); buzz(18); }
+    catch(e){ toast(`"${f.name || 'That file'}" isn't a Stamped passport or backup.`); }
+  }
+}
+// Automatic copy on this iPhone (Files › On My iPhone › Stamped), refreshed after every change.
+let lastAutosave = '', autosaveTimer = 0;
+function queueAutosave(text){
+  if (!NATIVE || !text || text === lastAutosave) return;
+  clearTimeout(autosaveTimer);
+  autosaveTimer = setTimeout(() => { lastAutosave = text; NATIVE.autosave(text, state.stamps.length).then(() => { state.settings.lastAutosave = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} }).catch(() => {}); }, 1500);
+}
+async function offerAutosaveRestore(){
+  if (!NATIVE || state.stamps.length) return false;
+  let info = null; try { info = await NATIVE.autosaveInfo(); } catch(e){}
+  if (!info || !info.exists || !info.stamps) return false;
+  let resolve = () => {};
+  const when = new Date(info.date).toLocaleDateString('en-CA', {month:'long', day:'numeric', year:'numeric'});
+  openSheet(`<h2 id="sheetTitle">Welcome back</h2><p class="sheet-sub">Stamped found a copy of your book saved on this iPhone on ${esc(when)}, with ${fmtNum(info.stamps)} ${info.stamps===1?'stamp':'stamps'}.</p>
+    <button class="btn primary block" id="arRestore">Restore my book</button><button class="btn ghost block small" id="arSkip" style="margin-top:8px">Start fresh</button>`, () => resolve(false));
+  return new Promise(r => { resolve = r;
+    $('#arRestore').addEventListener('click', async () => {
+      resolve(true);
+      try { const txt = await NATIVE.readAutosave(); state.settings.onboarded = true; await restoreBackup(txt); closeSheet(); }
+      catch(e){ toast('Couldn\'t read that copy. Try Settings › Restore from iCloud Drive.'); }
+    });
+    $('#arSkip').addEventListener('click', () => { closeSheet(); resolve(false); });
+  });
 }
 
 /* ---------- Samples ---------- */
@@ -2631,14 +2736,22 @@ function settleThenReveal(){
     if (stable >= 8 || performance.now() - t0 > 1000){
       probe.remove(); measureGap(); window.scrollTo(0, 0);
       document.documentElement.classList.remove('booting');
-      if (!state.settings.onboarded) setTimeout(showWelcome, 80);
-      else { const dep = runDepartures(); setTimeout(onThisDay, dep ? 4800 : 900); }
+      if (!state.settings.onboarded){
+        (async () => {
+          if (!openedFiles.length && !(NATIVE && await offerAutosaveRestore())) setTimeout(showWelcome, 80);
+          appReady = true; drainOpened();
+        })();
+      } else {
+        appReady = true; drainOpened();
+        const dep = runDepartures();
+        setTimeout(() => { const shown = onThisDay(); setTimeout(checkArrival, shown ? 9500 : 500); }, dep ? 4800 : 900);
+      }
     } else requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
 }
 settleThenReveal();
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && state.settings.onboarded && !document.documentElement.classList.contains('booting')){ if (!runDepartures()){ if (track.querySelector('.countdown')) renderBook(); onThisDay(); } } });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && state.settings.onboarded && !document.documentElement.classList.contains('booting')){ if (!runDepartures()){ if (track.querySelector('.countdown')) renderBook(); const shown = onThisDay(); setTimeout(checkArrival, shown ? 9500 : 700); } } });
 document.documentElement.dataset.theme = THEMES[state.settings.theme] ? state.settings.theme : 'classic';
 applyTheme(document.documentElement.dataset.theme, false);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => renderBook());
