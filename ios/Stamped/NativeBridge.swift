@@ -54,6 +54,10 @@ enum NativeBridge {
         @font-face{font-family:'Courier Prime';src:url('CourierPrime-Regular.woff') format('woff');font-weight:400;font-display:block}
         @font-face{font-family:'Courier Prime';src:url('CourierPrime-Bold.woff') format('woff');font-weight:700;font-display:block}
         @font-face{font-family:'Special Elite';src:url('SpecialElite.woff') format('woff');font-weight:400;font-display:block}
+        @font-face{font-family:'Bricolage Grotesque';src:url('BricolageGrotesque.woff2') format('woff2');font-weight:200 800;font-display:block}
+        @font-face{font-family:'Space Mono';src:url('SpaceMono-Regular.woff') format('woff');font-weight:400;font-display:block}
+        @font-face{font-family:'Space Mono';src:url('SpaceMono-Bold.woff') format('woff');font-weight:700;font-display:block}
+        @font-face{font-family:'Caveat';src:url('Caveat-Bold.woff') format('woff');font-weight:400 700;font-display:block}
         html{-webkit-touch-callout:none}
       `;
       const addFonts = () => {
