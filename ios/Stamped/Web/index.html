@@ -1641,7 +1641,7 @@ function showView(v){
   window.scrollTo(0, 0);
   $$('.view').forEach(el => el.classList.remove('calm'));
 }
-$$('.tab').forEach(t => t.addEventListener('click', () => showView(t.dataset.view)));
+$$('.tab').forEach(t => t.addEventListener('click', () => { if (t.dataset.view === 'map' && NATIVE && NATIVE.openMap) return openNativeMap(); showView(t.dataset.view); }));
 $('#gearBtn').addEventListener('click', () => showView(currentView === 'settings' ? 'book' : 'settings'));
 // Add menu: new trip, previous trip, new passport, shared passport.
 function setAddMenu(open){
@@ -3294,6 +3294,89 @@ function bindPlusCard(){
   const rs = $('#plusRestore2'); if (rs && !rs.dataset.b){ rs.dataset.b = 1; rs.addEventListener('click', async () => { rs.textContent = 'Checking…'; let ok = false; try { ok = await NATIVE.restorePlus(); } catch(e){} await refreshPlus(); toast(ok ? 'Plus restored. Welcome back.' : 'No Plus purchase found for this Apple ID.'); }); }
 }
 
+/* ---------- Full-screen map (iPhone app) ---------- */
+// The app shows your stamps on Apple's map. Stamps are drawn here and handed over as pictures.
+const STAMP_FONTS = {classic:[['Courier Prime','CourierPrime-Regular.woff',400],['Courier Prime','CourierPrime-Bold.woff',700],['DM Serif Display','DMSerifDisplay.woff',400]],
+  vintage:[['Special Elite','SpecialElite.woff',400],['DM Serif Display','DMSerifDisplay.woff',400]],
+  night:[['DM Mono','DMMono-Regular.woff',400],['DM Mono','DMMono-Medium.woff',500],['Space Grotesk','SpaceGrotesk.woff','300 700']]};
+const fontCSSCache = {}, stampPngCache = new Map();
+async function stampFontCSS(theme){
+  if (fontCSSCache[theme] != null) return fontCSSCache[theme];
+  let css = '';
+  for (const [fam, file, weight] of STAMP_FONTS[theme] || []){
+    try {
+      const res = await fetch(file); if (!res.ok) continue;
+      const u = new Uint8Array(await res.arrayBuffer()); let bin = '';
+      for (let i = 0; i < u.length; i += 0x8000) bin += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+      css += `@font-face{font-family:'${fam}';src:url(data:font/woff;base64,${btoa(bin)}) format('woff');font-weight:${weight}}`;
+    } catch(e){}
+  }
+  return fontCSSCache[theme] = css;
+}
+function svgToPng(svg, css, px){
+  return new Promise(resolve => {
+    const doc = svg.replace('<svg ', `<svg xmlns="http://www.w3.org/2000/svg" width="${px}" height="${px}" `).replace(/(<svg[^>]*>)/, `$1<defs><style>${css}</style></defs>`);
+    const url = URL.createObjectURL(new Blob([doc], {type:'image/svg+xml'}));
+    const img = new Image();
+    img.onload = () => { try { const c = document.createElement('canvas'); c.width = c.height = px; c.getContext('2d').drawImage(img, 0, 0, px, px); resolve(c.toDataURL('image/png')); } catch(e){ resolve(null); } URL.revokeObjectURL(url); };
+    img.onerror = () => { URL.revokeObjectURL(url); resolve(null); };
+    img.src = url;
+  });
+}
+async function stampPng(s){
+  const theme = state.settings.theme || 'classic', key = `${s.id}|${s.updated || 0}|${theme}`;
+  if (stampPngCache.has(key)) return stampPngCache.get(key);
+  const css = await stampFontCSS(theme);
+  const png = await svgToPng(stampSVG(s, theme, {label:false}).svg, css, 168);
+  if (png) stampPngCache.set(key, png);
+  return png;
+}
+function coordsOf(x){
+  if (x.lat != null && x.lon != null) return {lat:x.lat, lon:x.lon};
+  const c = cityByName(x.place); return c ? {lat:c.lat, lon:c.lon} : null;
+}
+async function mapPayload(){
+  const list = sorted(scopeKey());
+  const stamps = [];
+  for (const s of list){ const p = coordsOf(s); if (!p) continue; stamps.push({id:s.id, place:s.place, cc:s.cc || '', date:s.date, label:fmtLong(s.date), lat:p.lat, lon:p.lon, img: await stampPng(s)}); }
+  const ws = wishes().filter(w => !wishDone(w)).map(w => { const p = coordsOf(w); return p ? {id:w.id, place:w.place, cc:w.cc || '', lat:p.lat, lon:p.lon} : null; }).filter(Boolean);
+  const visited = [...new Set(list.map(s => (s.cc || '').toUpperCase()).filter(Boolean))];
+  const countryNames = {}; for (const cc of new Set([...visited, ...ws.map(w => w.cc)])) if (cc) countryNames[cc] = countryName(cc);
+  const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#E3A72F';
+  return {stamps, wishes:ws, visited, countryNames, accent, dark: state.settings.theme === 'night'};
+}
+let mapOpening = false;
+async function openNativeMap(){
+  if (mapOpening) return; mapOpening = true; feel('light', 0.7);
+  try { await NATIVE.openMap(await mapPayload()); } catch(e){ showView('map'); } finally { mapOpening = false; }
+}
+window.__stampedMapAction = async (type, d) => {
+  d = d || {};
+  if (type === 'stamp'){
+    const fix = {lat:d.lat, lon:d.lon, place:d.place, cc:d.cc};
+    const r = placeFromFix(fix);
+    const c = r && r.exact ? r.c : {name:d.place || 'Somewhere new', cc:(d.cc || '').toUpperCase(), lat:d.lat, lon:d.lon, kind:'city', lm:null};
+    setTimeout(() => stampHereAt(c, fix), 250);
+    return true;
+  }
+  if (type === 'wish'){
+    const ex = wishes().find(w => norm(w.place) === norm(d.place) && !wishDone(w));
+    if (ex) return {id:ex.id};
+    const c = cityByName(d.place);
+    const w = {id:'w' + makeId().slice(1), added:Date.now(), since:todayISO(), place:d.place, cc:(d.cc || (c && c.cc) || '').toUpperCase(), lat:d.lat, lon:d.lon, kind:c ? c.kind : 'city', lm:c ? c.lm : null, lmKind:c ? c.kind : null};
+    wishes().push(w); save(); if (currentView === 'map') renderMap();
+    return {id:w.id};
+  }
+  if (type === 'unwish'){ state.wishes = wishes().filter(w => w.id !== d.id); save(); if (currentView === 'map') renderMap(); return true; }
+  if (type === 'open'){
+    const s = state.stamps.find(x => x.id === d.id); if (!s) return false;
+    if (s.bookId !== state.current){ state.current = s.bookId; page = 0; save(); }
+    showView('book'); setTimeout(() => landStamp(s.id), 300);
+    return true;
+  }
+  return null;
+};
+
 /* ---------- Samples ---------- */
 function loadSamples(){
   const rows = [['Montreal','2024-06-14',''],['Quebec City','2024-06-16','Walked the old city walls at sunset.'],['Niagara Falls','2024-08-03',''],['New York','2024-12-07','Christmas windows and way too much walking.'],['Cancún','2025-02-15',''],['Banff','2025-07-09','Lake Louise at sunrise.'],['Vancouver','2025-07-13',''],['Paris','2025-10-04',''],['Pisa','2025-10-08','The obligatory tower-holding photo.'],['Rome','2025-10-10',''],['Lisbon','2026-03-15','Rode the 28 tram twice.'],['Sintra','2026-03-17',''],['Porto','2026-03-19',''],['Halifax','2026-08-21','']];
@@ -3349,6 +3432,7 @@ function settleThenReveal(){
         })();
       } else {
         appReady = true; drainOpened(); drainSync(); refreshCloud(); refreshPlus();
+        if (NATIVE && NATIVE.openMap) setTimeout(() => { mapPayload().catch(() => {}); }, 5000);
         if (wantTrips){ wantTrips = false; setTimeout(openPhotoTrips, 400); } else setTimeout(checkPhotoTrips, 6000);
         const dep = runDepartures();
         setTimeout(() => { const shown = onThisDay(); setTimeout(checkArrival, shown ? 9500 : 500); }, dep ? 4800 : 900);

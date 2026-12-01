@@ -33,6 +33,7 @@ enum NativeBridge {
         autosaveInfo: () => call({ type: 'autosaveInfo' }),
         cloudInfo: () => call({ type: 'cloudInfo' }),
         syncNow: () => call({ type: 'syncNow' }),
+        openMap: (payload) => call({ type: 'openMap', payload }),
         plusInfo: () => call({ type: 'plusInfo' }),
         buyPlus: (id) => call({ type: 'buyPlus', id }),
         restorePlus: () => call({ type: 'restorePlus' }),

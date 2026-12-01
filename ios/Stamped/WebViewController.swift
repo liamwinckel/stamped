@@ -99,6 +99,16 @@ final class WebViewController: UIViewController {
         deliver()
     }
 
+    /// Calls a page function and passes its (awaited) result back.
+    private func callPage(_ function: String, type: String, data: [String: Any], _ done: @escaping (Any?) -> Void) {
+        webView.callAsyncJavaScript(
+            "return window.\(function) ? await window.\(function)(type, data) : null;",
+            arguments: ["type": type, "data": data], in: nil, in: .page
+        ) { result in
+            if case .success(let value) = result { done(value) } else { done(nil) }
+        }
+    }
+
     private func deliver(attempt: Int = 0) {
         guard pageLoaded, !pending.isEmpty else { return }
         let item = pending[0]
@@ -159,6 +169,11 @@ final class WebViewController: UIViewController {
             photoTrips.image(id: id, max: max) { url in
                 if let url { reply(url, nil) } else { reply(nil, "Photo unavailable") }
             }
+        case "openMap":
+            let map = MapViewController(payload: MapPayload((body["payload"] as? [String: Any]) ?? [:]))
+            map.onAction = { [weak self] type, data, done in self?.callPage("__stampedMapAction", type: type, data: data, done) }
+            topPresenter().present(map, animated: true)
+            reply(true, nil)
         case "plusInfo":
             Task { reply(await store.info(), nil) }
         case "buyPlus":
