@@ -903,6 +903,30 @@ html[data-home=bento] .tiles>.tile:nth-child(6n){background:#F4845F}
 html[data-home=bento] .hero{background:linear-gradient(150deg,#8B7CF6,#6C5CE7 60%,#4F3FD1);color:#fff}
 html[data-home=bento] .hero .big,html[data-home=bento] .hero .eyebrow,html[data-home=bento] .hero p{color:#fff}
 html[data-home=bento] .tile .num,html[data-home=bento] .hero .big{font-weight:800}
+
+/* Theme switcher */
+.top-actions{gap:8px}
+.theme-btn .tb-dot{width:22px;height:22px;border-radius:50%;background:conic-gradient(var(--h-bg,var(--frame)) 0 50%,var(--nav-acc) 50% 75%,var(--nav-bg) 75%);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--frame-ink) 40%,transparent);transition:transform .5s var(--spring)}
+.theme-btn[aria-expanded=true] .tb-dot{transform:rotate(180deg) scale(.9)}
+.theme-bar{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);width:min(calc(100% - 20px),460px);z-index:45;padding:12px 0 10px;border-radius:24px;background:color-mix(in srgb,var(--surface) 88%,transparent);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);border:1px solid var(--line);box-shadow:0 22px 50px rgba(5,12,30,.28);color:var(--ink);transform:translate(-50%,-14px) scale(.97);transform-origin:80% 0;opacity:0;pointer-events:none;transition:transform .45s var(--spring),opacity .25s var(--ease)}
+.theme-bar.open{transform:translate(-50%,0) scale(1);opacity:1;pointer-events:auto}
+.theme-bar .tb-head{display:flex;justify-content:space-between;align-items:center;padding:0 16px 10px;font-size:13px;font-weight:700}
+.theme-bar .tb-head span{font-weight:500;color:var(--muted);font-size:12px}
+.tb-row{display:flex;gap:10px;overflow-x:auto;padding:4px 16px 6px;scroll-snap-type:x mandatory;scrollbar-width:none;scroll-padding:16px}
+.tb-row::-webkit-scrollbar{display:none}
+.tb-opt{flex:none;width:78px;display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;padding:0;color:inherit;font:600 11px var(--body,Inter,sans-serif);scroll-snap-align:start;cursor:pointer}
+.tb-opt .ph{position:relative;width:78px;height:118px;border-radius:16px;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.08),0 6px 14px rgba(0,0,0,.12);transition:transform .35s var(--spring),box-shadow .3s}
+.tb-opt.on .ph{transform:translateY(-3px);box-shadow:0 0 0 2.5px var(--accent),0 10px 18px rgba(0,0,0,.18)}
+.tb-opt:active .ph{transform:scale(.94)}
+.tb-opt .ph b{position:absolute;left:9px;top:12px;font:400 26px/1 'DM Serif Display',serif}
+.tb-opt .ph em{position:absolute;left:9px;right:9px;top:46px;height:34px;border-radius:7px;opacity:.9}
+.tb-opt .ph i{position:absolute;left:7px;right:7px;bottom:7px;height:14px;border-radius:5px}
+.tb-opt .ph s{position:absolute;left:50%;bottom:10px;width:9px;height:9px;margin-left:-4.5px;transform:rotate(45deg);border-radius:2px;text-decoration:none}
+.tb-nav{display:flex;justify-content:space-between;gap:8px;padding:8px 16px 0}
+.tb-nav button{flex:1;min-height:40px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);font-weight:650;font-size:13px}
+.tb-scrim{position:fixed;inset:0;z-index:44;display:none}
+.tb-scrim.open{display:block}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.42s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
 /* Home style picker */
 .home-opts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .home-opt{display:flex;flex-direction:column;align-items:center;gap:7px;padding:0;border:0;background:none;font-size:12px;font-weight:600;color:var(--ink)}
@@ -931,12 +955,13 @@ html[data-home=bento] .tile .num,html[data-home=bento] .hero .big{font-weight:80
 </svg>
 
 <div class="app">
+  <div class="tb-scrim" id="tbScrim"></div><div class="theme-bar" id="themeBar" role="dialog" aria-label="Themes"><div class="tb-head">Theme <span id="tbName"></span></div><div class="tb-row" id="tbRow" role="radiogroup"></div><div class="tb-nav"><button id="tbPrev">‹ Previous</button><button id="tbNext">Next ›</button></div></div>
   <header class="top">
     <div style="display:flex;align-items:center"><button class="icon-btn home-back" id="homeBack" aria-label="Back to home"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><div class="brand">
       <svg viewBox="0 0 40 40" aria-hidden="true"><defs><mask id="brandPerf"><rect width="40" height="40" fill="#fff"/><g fill="#000"><circle cx="6.0" cy="4.5" r="1.5"/><circle cx="6.0" cy="35.5" r="1.5"/><circle cx="4.5" cy="6.0" r="1.5"/><circle cx="35.5" cy="6.0" r="1.5"/><circle cx="10.7" cy="4.5" r="1.5"/><circle cx="10.7" cy="35.5" r="1.5"/><circle cx="4.5" cy="10.7" r="1.5"/><circle cx="35.5" cy="10.7" r="1.5"/><circle cx="15.3" cy="4.5" r="1.5"/><circle cx="15.3" cy="35.5" r="1.5"/><circle cx="4.5" cy="15.3" r="1.5"/><circle cx="35.5" cy="15.3" r="1.5"/><circle cx="20.0" cy="4.5" r="1.5"/><circle cx="20.0" cy="35.5" r="1.5"/><circle cx="4.5" cy="20.0" r="1.5"/><circle cx="35.5" cy="20.0" r="1.5"/><circle cx="24.7" cy="4.5" r="1.5"/><circle cx="24.7" cy="35.5" r="1.5"/><circle cx="4.5" cy="24.7" r="1.5"/><circle cx="35.5" cy="24.7" r="1.5"/><circle cx="29.3" cy="4.5" r="1.5"/><circle cx="29.3" cy="35.5" r="1.5"/><circle cx="4.5" cy="29.3" r="1.5"/><circle cx="35.5" cy="29.3" r="1.5"/><circle cx="34.0" cy="4.5" r="1.5"/><circle cx="34.0" cy="35.5" r="1.5"/><circle cx="4.5" cy="34.0" r="1.5"/><circle cx="35.5" cy="34.0" r="1.5"/></g></mask></defs><g transform="rotate(-7 20 20)"><rect x="4.5" y="4.5" width="31" height="31" fill="#F4EBDC" mask="url(#brandPerf)"/><rect x="8.5" y="8.5" width="23" height="23" fill="none" stroke="#0F2A5C" stroke-width=".9"/><path d="M14.6 24.5a5.4 5.4 0 0 1 10.8 0z" fill="#E9A92B"/><g stroke="#E9A92B" stroke-width="1.3" stroke-linecap="round"><path d="M26.4 20.8L28.5 19.6"/><path d="M23.7 18.1L24.9 16.0"/><path d="M20.0 17.1L20.0 14.7"/><path d="M16.3 18.1L15.1 16.0"/><path d="M13.6 20.8L11.5 19.6"/></g><path d="M11.5 24.5h17" stroke="#0F2A5C" stroke-width="1.5" stroke-linecap="round"/><path d="M24.2 12.6l5-1.7-2 4.7-.9-1.9z" fill="#0F2A5C"/></g></svg>
       Stamped
     </div></div>
-    <div class="top-actions"><button class="icon-btn" id="gearBtn" aria-label="Settings" aria-pressed="false"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button class="icon-btn" id="cloudBtn" aria-label="Back up to iCloud Drive"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.6 1.5A3.5 3.5 0 0 0 7 18z"/><path d="M12 15V10M9.5 12.5L12 10l2.5 2.5"/></svg></button></div>
+    <div class="top-actions"><button class="icon-btn theme-btn" id="themeBtn" aria-label="Switch theme" aria-expanded="false" aria-controls="themeBar"><span class="tb-dot" aria-hidden="true"></span></button><button class="icon-btn" id="gearBtn" aria-label="Settings" aria-pressed="false"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button class="icon-btn" id="cloudBtn" aria-label="Back up to iCloud Drive"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.6 1.5A3.5 3.5 0 0 0 7 18z"/><path d="M12 15V10M9.5 12.5L12 10l2.5 2.5"/></svg></button></div>
   </header>
 
   <main>
@@ -1947,7 +1972,9 @@ function homeEmpty(){
   return `<div class="hm-empty hm-in"><b>Your passport is empty</b><p>Add the places you've been, or let Stamped look through your photos for trips.</p><div class="row"><button class="hm-pill tap" data-h="add">Add a stamp</button>${NATIVE && NATIVE.photoTrips ? '<button class="hm-pill alt tap" data-h="trips">Search photos</button>' : '<button class="hm-pill alt tap" data-h="samples">Sample trips</button>'}</div></div>`;
 }
 const flap = (text, cls, n) => { const s = String(text).toUpperCase().slice(0, n || 99); return `<span class="flap ${cls || ''}" aria-label="${esc(s)}">${[...s].map((c, i) => `<i style="--i:${Math.min(i, 14)}">${c === ' ' ? '&nbsp;' : esc(c)}</i>`).join('')}</span>`; };
-const openBtn = (d, txt) => `<button class="hm-open tap hm-in" style="--d:${d}ms" data-h="book">${txt || 'Open passport →'}</button>`;
+const BOOK_ICO = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><circle cx="12" cy="9" r="2.5"/></svg>';
+const openBtn = (d, txt) => `<button class="hm-open tap hm-in" style="--d:${d}ms" data-h="book">${BOOK_ICO}${txt || 'Open passport'}</button>`;
+const bookFoot = (d, txt) => `<div class="hm-foot">${openBtn(d, txt)}</div>`;
 const HOME_CAP = 40;
 
 function homePaper(D){
@@ -1955,7 +1982,7 @@ function homePaper(D){
   let h = `<button class="hp-top tap hm-in" data-h="book">${esc(b.name || 'My passport')} ${CARET}</button>`;
   h += `<div class="hp-head hm-in" style="--d:60ms"><div class="hp-big">${st.countries.size}</div><div class="hp-sub">${st.countries.size === 1 ? 'country' : 'countries'},<br>so far.</div></div>`;
   h += `<div class="hp-meta hm-in" style="--d:100ms">${fmtNum(st.n)} ${st.n === 1 ? 'stamp' : 'stamps'} · ${st.continents.size} ${st.continents.size === 1 ? 'continent' : 'continents'} · since ${D.firstY}</div>`;
-  if (!recent.length) return h + homeEmpty();
+  if (!recent.length) return h + homeEmpty() + bookFoot(200);
   const show = recent.slice(0, HOME_CAP);
   h += `<div class="hp-car h-scroll hm-in" style="--d:160ms">${show.map(s => { const p = parts(s.date); return `<div class="hp-slide"><button class="hp-hero tap" data-s="${s.id}" aria-label="${esc(s.place)}, ${esc(fmtLong(s.date))}">${postHTML(s)}${postmarkSVG(`${placeName(s.place).toUpperCase()} · ${String(p.d).padStart(2, '0')} ${MONTHS[p.m - 1].toUpperCase()} ${p.y} · `)}</button><div class="hp-cap"><b>${esc(placeName(s.place))}</b> · ${agoText(s.date)}</div></div>`; }).join('')}${recent.length > HOME_CAP ? `<div class="hp-slide"><button class="hp-end tap" data-h="book">${recent.length - HOME_CAP} more in your passport →</button></div>` : ''}</div>`;
   const nd = Math.min(show.length + (recent.length > HOME_CAP ? 1 : 0), 9);
@@ -1971,10 +1998,10 @@ function homeMono(D){
   if (up) h += `<button class="tap" data-h="plan" style="display:block;width:100%"><span class="hs-big hm-in" style="--d:60ms">${days}</span><div class="hs-cap hm-in" style="--d:100ms"><div class="l">${days === 1 ? 'day' : 'days'} until<br><b>${esc(placeName(up.place))}</b> <em>→</em></div><div class="r">${esc(fmtLong(up.date))}<br>${st.countries.size} countries so far</div></div></button>`;
   else h += `<span class="hs-big hm-in" style="--d:60ms">${st.countries.size}</span><div class="hs-cap hm-in" style="--d:100ms"><div class="l">${st.countries.size === 1 ? 'country' : 'countries'}<br><b>stamped</b> <em>✓</em></div><div class="r"><button class="tap" data-h="plan" style="text-decoration:underline">Plan the next one</button></div></div>`;
   h += `<div class="hs-grid hm-in" style="--d:140ms"><button class="tap" data-h="stats"><b>${st.countries.size}</b><small>countries</small></button><button class="tap" data-h="stats"><b>${fmtNum(st.n)}</b><small>stamps</small></button><button class="tap" data-h="stats"><b>${kmShort(st.combinedKm)}</b><small>km from home</small></button></div>`;
-  if (!recent.length) return h + homeEmpty();
+  if (!recent.length) return h + homeEmpty() + bookFoot(200);
   h += `<div class="hs-row hm-in" style="--d:180ms"><span>Recent stamps</span><span>swipe →</span></div>`;
-  h += `<div class="hs-strip h-scroll hm-in" style="--d:220ms">${recent.slice(0, HOME_CAP).map(s => `<figure><button class="tap" data-s="${s.id}">${postHTML(s, {shadow:false})}</button><figcaption>${esc(placeName(s.place))}<small>${monY(s)}</small></figcaption></figure>`).join('')}<button class="hs-all tap" data-h="book">Open<br>passport<br>→</button></div>`;
-  return h;
+  h += `<div class="hs-strip h-scroll hm-in" style="--d:220ms">${recent.slice(0, HOME_CAP).map(s => `<figure><button class="tap" data-s="${s.id}">${postHTML(s, {shadow:false})}</button><figcaption>${esc(placeName(s.place))}<small>${monY(s)}</small></figcaption></figure>`).join('')}<button class="hs-all tap" data-h="book">See all<br>in passport<br>→</button></div>`;
+  return h + bookFoot(260);
 }
 const SCRAP_TAPES = ['#F28E8E', '#8EC5E8', '#F5D06F', '#A7D89E', '#C9B6FF'];
 const SCRAP_SPOTS = [[80, 44, 9], [18, 72, -8], [50, 68, 4], [83, 78, -6], [40, 87, 7]];
@@ -1982,7 +2009,7 @@ function scrapLayout(){ const L = state.settings.scrapLayout; return (L && typeo
 function homeScrap(D){
   const {st, b, up, days, recent, latest} = D;
   let h = `<div class="hc-title hm-in">${esc(b.name || 'My passport')}</div><div class="hc-line"></div><div class="hc-sub hm-in" style="--d:60ms"><span>${fmtNum(st.n)} stamps &amp; counting</span>${latest ? '<span>drag to arrange ✎</span>' : ''}</div>`;
-  if (!latest) return h + homeEmpty();
+  if (!latest) return h + homeEmpty() + bookFoot(200);
   const L = scrapLayout(), items = [];
   const pos = (key, dx, dy, dr) => { const p = L[key]; return p ? p : {x: dx, y: dy, r: dr, z: 0}; };
   items.push({key:'pol', html:`<div class="hc-pol" data-s="${latest.id}"><div class="ph" data-photo="${latest.hasPhoto ? latest.id : ''}">${latest.hasPhoto ? '' : postHTML(latest)}</div><figcaption>${esc(placeName(latest.place))}, ${esc(monY(latest).toLowerCase())}</figcaption></div>`, p: pos('pol', 29, 26, 4)});
@@ -1991,7 +2018,7 @@ function homeScrap(D){
   h += `<div class="hc-board" id="hcBoard">${items.map((it, i) => { const w = it.key === 'pol' ? '' : ''; return `<div class="hc-it hm-in" data-k="${esc(it.key)}" style="--x:${it.p.x}%;--y:${it.p.y}%;--r:${it.p.r}deg;--z:${(it.p.z || 0) + i + 1};--d:${80 + i * 40}ms;width:${it.key === 'pol' ? '46%' : it.key === 'stick' ? '24%' : '26%'}">${it.html.replace(/class="hc-(pol|stick|st)"/, 'class="hc-$1" style="width:100%"')}</div>`; }).join('')}</div>`;
   h += `<div class="hm-foot">`;
   if (up) h += `<button class="hc-next tap hm-in" data-h="plan" style="--d:360ms"><span class="n">${days}</span><span style="min-width:0"><small>${days === 1 ? 'day' : 'days'} until</small><b>${esc(placeName(up.place))}</b></span></button>`;
-  return h + openBtn(400, up ? 'Open passport' : 'Open passport →') + `</div>`;
+  return h + openBtn(400) + `</div>`;
 }
 function homeBoard(D){
   const {st, up, days, recent} = D;
@@ -2003,11 +2030,11 @@ function homeBoard(D){
   } else {
     h += `<button class="hb-flight tap hm-in" data-h="plan" style="--d:60ms"><div class="hb-lbl"><span>NEXT FLIGHT</span><span>—</span></div><div class="hb-dest">${flap('NO FLIGHTS', 'big')}</div><div class="hb-row2"><div class="hb-lbl">TAP TO PLAN A TRIP</div><span class="hb-ok" style="color:var(--h-acc)">● OPEN</span></div></button>`;
   }
-  if (!recent.length) return h + homeEmpty();
+  if (!recent.length) return h + homeEmpty() + bookFoot(200, 'OPEN PASSPORT');
   h += `<div class="hb-head hm-in" style="--d:120ms"><span>ARRIVALS · YOUR STAMPS</span><span>${fmtNum(st.n)}</span></div>`;
   h += `<div class="hb-list v-scroll hm-in" style="--d:160ms">${recent.slice(0, 300).map(s => { const p = parts(s.date); return `<button class="hb-arr tap" data-s="${s.id}"><span class="d">${String(p.d).padStart(2, '0')} ${MONTHS[p.m - 1].toUpperCase()}${p.y !== D.T.y ? `<br><span style="opacity:.6">${p.y}</span>` : ''}</span>${flap(placeName(s.place).padEnd(10, ' '), 'sm', 10)}<span class="c">${esc(s.cc || '')}</span><span class="s">● STAMPED</span></button>`; }).join('')}</div>`;
   h += `<div class="hb-tiles hm-in" style="--d:220ms"><button class="tap" data-h="stats"><b>${st.countries.size}</b><small>COUNTRIES</small></button><button class="tap" data-h="stats"><b>${st.continents.size}</b><small>CONTINENTS</small></button><button class="tap" data-h="stats"><b>${kmShort(st.combinedKm).toUpperCase()}</b><small>KM FROM HOME</small></button></div>`;
-  return h + `<div class="hm-foot">${openBtn(260, 'OPEN PASSPORT →')}</div>`;
+  return h + `<div class="hm-foot">${openBtn(260, 'OPEN PASSPORT')}</div>`;
 }
 const BENTO_KEYS = ['latest', 'count', 'wish', 'mem', 'map', 'trip', 'year'];
 const BENTO_SHAPE = ['tall', 'small', 'small', 'wide', 'tall', 'small', 'small'];
@@ -2033,7 +2060,7 @@ function homeBento(D){
   const {b, latest} = D;
   const hr = new Date().getHours(), hi = hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening';
   let h = `<div class="he-top hm-in"><b>${hi}</b><span>${latest ? 'hold a tile to move it' : esc(b.name || 'My passport')}</span></div>`;
-  if (!latest) return h + homeEmpty();
+  if (!latest) return h + homeEmpty() + bookFoot(200);
   const order = bentoOrder();
   h += `<div class="he-grid" id="heGrid">${order.map((k, i) => `<div class="he-slot ${BENTO_SHAPE[i]} hm-in" data-slot="${i}" data-k="${k}" style="--d:${40 + i * 40}ms">${bentoTile(k, D)}</div>`).join('')}</div>`;
   return h + `<div class="hm-foot">${openBtn(320)}</div>`;
@@ -2158,11 +2185,8 @@ function homeOptionsHTML(){
 }
 function bindHomeOptions(root){
   $$('[data-home-opt]', root).forEach(b => b.addEventListener('click', () => {
-    const k = b.dataset.homeOpt;
-    applyHomeStyle(k);
-    if (HOME_STYLES[k].stamps && state.settings.theme !== HOME_STYLES[k].stamps) applyTheme(HOME_STYLES[k].stamps); else { save(); renderBook({fade:true}); refreshOtherViews(); }
-    feel('soft', 0.7);
-    toast(k === 'classic' ? 'Passport opens straight to your book.' : `Theme: ${HOME_STYLES[k].name}.`);
+    setThemeAll(b.dataset.homeOpt, {instant:true});
+    toast(b.dataset.homeOpt === 'classic' ? 'Passport opens straight to your book.' : `Theme: ${HOME_STYLES[b.dataset.homeOpt].name}.`);
   }));
 }
 
@@ -4898,6 +4922,54 @@ document.documentElement.dataset.theme = THEMES[state.settings.theme] ? state.se
 applyTheme(document.documentElement.dataset.theme, false);
 applyHomeStyle(state.settings.homeStyle);
 if (hasHome()) showView('home');
+
+const THEME_PREVIEW = {
+  classic:{bg:'#0F2A5C', ink:'#E9A92B', card:'#16336E', nav:'#16336E', acc:'#E9A92B', g:'✦'},
+  paper:{bg:'#F6F1E7', ink:'#0F2A5C', card:'#FFFDF8', nav:'#FFFDF8', acc:'#E9A92B', g:'14'},
+  mono:{bg:'#FFFFFF', ink:'#111111', card:'#F3F2EF', nav:'#111111', acc:'#E9A92B', g:'23'},
+  scrap:{bg:'#E3D3B4', ink:'#2E2418', card:'#FFFBF2', nav:'#FBF6EC', acc:'#D9583B', g:'✂'},
+  board:{bg:'#0A1120', ink:'#E9A92B', card:'#1E2C52', nav:'#16213D', acc:'#E9A92B', g:'✈'},
+  bento:{bg:'#EEF1F8', ink:'#0F2A5C', card:'#6C5CE7', nav:'#FFFFFF', acc:'#E9A92B', g:'▦'}
+};
+function setThemeAll(k, opts={}){
+  const go = () => {
+    applyHomeStyle(k);
+    if (HOME_STYLES[k].stamps && state.settings.theme !== HOME_STYLES[k].stamps) applyTheme(HOME_STYLES[k].stamps, false);
+    else { save(); renderBook({fade:false}); refreshOtherViews(); }
+    if (currentView === 'home') renderHome();
+    syncThemeBar();
+  };
+  feel('soft', 0.6);
+  if (document.startViewTransition && !opts.instant && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(go); else go();
+}
+function themeBarHTML(){
+  const cur = homeStyle();
+  return Object.keys(HOME_STYLES).map(k => { const p = THEME_PREVIEW[k]; return `<button class="tb-opt${k === cur ? ' on' : ''}" role="radio" aria-checked="${k === cur}" data-tb="${k}"><span class="ph" style="background:${p.bg};color:${p.ink}"><b>${p.g}</b><em style="background:${p.card}"></em><i style="background:${p.nav};box-shadow:0 2px 5px rgba(0,0,0,.2)"></i><s style="background:${p.acc}"></s></span>${HOME_STYLES[k].name}</button>`; }).join('');
+}
+function syncThemeBar(){
+  const row = $('#tbRow'); if (!row) return;
+  const cur = homeStyle();
+  $$('.tb-opt', row).forEach(b => { const on = b.dataset.tb === cur; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
+  $('#tbName').textContent = HOME_STYLES[cur].name;
+  const on = $('.tb-opt.on', row); if (on) on.scrollIntoView({inline:'center', block:'nearest', behavior:'smooth'});
+}
+function setThemeBar(open){
+  const bar = $('#themeBar'); if (!bar) return;
+  if (open && !$('#tbRow').children.length) $('#tbRow').innerHTML = themeBarHTML();
+  bar.classList.toggle('open', open); $('#tbScrim').classList.toggle('open', open);
+  $('#themeBtn').setAttribute('aria-expanded', open);
+  if (open){ syncThemeBar(); feel('light', 0.5); }
+}
+function cycleTheme(dir){
+  const keys = Object.keys(HOME_STYLES), i = keys.indexOf(homeStyle());
+  setThemeAll(keys[(i + dir + keys.length) % keys.length]);
+}
+$('#themeBtn').addEventListener('click', () => setThemeBar(!$('#themeBar').classList.contains('open')));
+$('#tbScrim').addEventListener('click', () => setThemeBar(false));
+$('#tbRow').addEventListener('click', e => { const b = e.target.closest('[data-tb]'); if (b) setThemeAll(b.dataset.tb); });
+$('#tbPrev').addEventListener('click', () => cycleTheme(-1));
+$('#tbNext').addEventListener('click', () => cycleTheme(1));
+addEventListener('keydown', e => { if (e.key === 'Escape' && $('#themeBar').classList.contains('open')) setThemeBar(false); });
 window.StampedHome = {style: k => { applyHomeStyle(k); save(); showView('home'); }, show: v => showView(v)};
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => renderBook());
 })();
