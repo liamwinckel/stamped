@@ -58,6 +58,11 @@ enum NativeBridge {
         @font-face{font-family:'Space Mono';src:url('SpaceMono-Regular.woff') format('woff');font-weight:400;font-display:block}
         @font-face{font-family:'Space Mono';src:url('SpaceMono-Bold.woff') format('woff');font-weight:700;font-display:block}
         @font-face{font-family:'Caveat';src:url('Caveat-Bold.woff') format('woff');font-weight:400 700;font-display:block}
+        @font-face{font-family:'Pacifico';src:url('Pacifico.woff') format('woff');font-weight:400;font-display:block}
+        @font-face{font-family:'Silkscreen';src:url('Silkscreen-Regular.woff') format('woff');font-weight:400;font-display:block}
+        @font-face{font-family:'Silkscreen';src:url('Silkscreen-Bold.woff') format('woff');font-weight:700;font-display:block}
+        @font-face{font-family:'IM Fell English';src:url('IMFellEnglish.woff') format('woff');font-weight:400;font-style:normal;font-display:block}
+        @font-face{font-family:'IM Fell English';src:url('IMFellEnglish-Italic.woff') format('woff');font-weight:400;font-style:italic;font-display:block}
         html{-webkit-touch-callout:none}
       `;
       const addFonts = () => {
