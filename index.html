@@ -119,16 +119,16 @@ html[data-theme=night] .btn.danger{color:#FFB4AB;border-color:#6B3A3A}
 /* Nav */
 .tabs{position:fixed;left:0;right:0;bottom:calc(var(--gap,0px) * -1);z-index:20;max-width:480px;margin:0 auto;padding:0 12px calc(env(safe-area-inset-bottom) + 6px + var(--gap,0px));transition:opacity .35s ease;pointer-events:none}
 .tabs .ticket{position:relative;display:grid;grid-template-columns:repeat(5,1fr);align-items:center;height:72px;pointer-events:auto}
-.tabs .ticket::before{content:'';position:absolute;inset:0;border-radius:18px;background:color-mix(in srgb,var(--frame) 90%,var(--frame-ink));box-shadow:0 12px 30px rgba(5,12,30,.32),inset 0 1px 0 color-mix(in srgb,var(--frame-ink) 10%,transparent);-webkit-mask:radial-gradient(circle 11px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 11px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 11px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 11px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat;transition:background-color .6s var(--ease)}
-.tabs .ticket::after{content:'';position:absolute;left:18px;right:18px;top:9px;border-top:1.5px dashed color-mix(in srgb,var(--frame-ink) 16%,transparent);pointer-events:none}
-.tabs .gate{position:absolute;top:-3px;left:0;width:34px;height:4px;margin-left:-17px;border-radius:2px;background:var(--eyebrow);box-shadow:0 0 14px var(--eyebrow),0 0 4px var(--eyebrow);transform:translateX(var(--gx,0px));transition:transform .55s cubic-bezier(.7,0,.2,1),width .55s;z-index:1}
+.tabs .ticket::before{content:'';position:absolute;inset:0;border-radius:18px;background:var(--nav-tex,none),var(--nav-bg);box-shadow:0 12px 30px rgba(5,12,30,.32),inset 0 1px 0 color-mix(in srgb,var(--nav-ink) 10%,transparent);-webkit-mask:radial-gradient(circle 11px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 11px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 11px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 11px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat;transition:background-color .6s var(--ease)}
+.tabs .ticket::after{content:'';position:absolute;left:18px;right:18px;top:9px;border-top:1.5px dashed color-mix(in srgb,var(--nav-ink) 18%,transparent);pointer-events:none}
+.tabs .gate{position:absolute;top:-3px;left:0;width:34px;height:4px;margin-left:-17px;border-radius:2px;background:var(--nav-acc);box-shadow:0 0 14px var(--nav-acc),0 0 4px var(--nav-acc);transform:translateX(var(--gx,0px));transition:transform .55s cubic-bezier(.7,0,.2,1),width .55s;z-index:1}
 .tabs .gate.moving{animation:gateStretch .55s cubic-bezier(.7,0,.2,1)}
 @keyframes gateStretch{50%{width:58px;margin-left:-29px}}
-.tab{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;background:none;border:0;padding:0;color:var(--frame-ink);opacity:.45;font:700 9px/1 'Courier Prime','Courier New',monospace;letter-spacing:1.3px;text-transform:uppercase;min-height:56px;justify-content:center;transition:color .35s,opacity .35s,transform .45s var(--spring)}
+.tab{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;background:none;border:0;padding:0;color:var(--nav-ink);opacity:.45;font:700 9px/1 'Courier Prime','Courier New',monospace;letter-spacing:1.3px;text-transform:uppercase;min-height:56px;justify-content:center;transition:color .35s,opacity .35s,transform .45s var(--spring)}
 .tab svg{width:22px;height:22px;transition:transform .45s var(--spring)}
-.tab.active{color:var(--eyebrow);opacity:1;transform:translateY(-2px)}
+.tab.active{color:var(--nav-acc);opacity:1;transform:translateY(-2px)}
 .tab.active svg{transform:scale(1.08)}
-.add-btn{position:relative;justify-self:center;width:52px;height:52px;border:0;border-radius:15px;background:var(--eyebrow);color:var(--frame);display:grid;place-items:center;transform:rotate(45deg);box-shadow:0 8px 20px color-mix(in srgb,var(--eyebrow) 45%,transparent);transition:transform .4s var(--spring)}
+.add-btn{position:relative;justify-self:center;width:52px;height:52px;border:0;border-radius:15px;background:var(--nav-acc);color:var(--nav-acc-ink);display:grid;place-items:center;transform:rotate(45deg);box-shadow:0 8px 20px color-mix(in srgb,var(--nav-acc) 45%,transparent);transition:transform .4s var(--spring)}
 .add-btn>svg{transform:rotate(-45deg)}
 .add-btn:active{transform:rotate(45deg) scale(.9)}
 .add-btn svg{width:30px;height:30px;overflow:visible}
@@ -652,6 +652,171 @@ html.lockh .toast.show{transform:translate(-50%,-100%)}
 html.lockh .viewport{height:min(calc(var(--H) * .66),590px)}
 html.lockh.book-mode .viewport{height:auto}
 html.lockh .pick-list{max-height:calc(var(--H) * .52)}
+/* ---------- Home styles ---------- */
+html{--nav-bg:color-mix(in srgb,var(--frame) 90%,var(--frame-ink));--nav-ink:var(--frame-ink);--nav-acc:var(--eyebrow);--nav-acc-ink:var(--frame);--nav-tex:none}
+html[data-home=paper]{--nav-bg:#FFFDF8;--nav-ink:#0F2A5C;--nav-acc:#E9A92B;--nav-acc-ink:#0F2A5C;--h-bg:#F6F1E7;--h-ink:#0F2A5C;--h-muted:rgba(15,42,92,.55);--h-acc:#E9A92B;--h-line:rgba(15,42,92,.14);--h-paper:#FFFDF8;--h-tex:none}
+html[data-home=mono]{--nav-bg:#111111;--nav-ink:#FFFFFF;--nav-acc:#E9A92B;--nav-acc-ink:#111111;--h-bg:#FFFFFF;--h-ink:#111111;--h-muted:rgba(17,17,17,.5);--h-acc:#E9A92B;--h-line:rgba(17,17,17,.12);--h-paper:#F3F2EF;--h-tex:none}
+html[data-home=scrap]{--nav-bg:#FBF6EC;--nav-ink:#0F2A5C;--nav-acc:#D9583B;--nav-acc-ink:#FFF8EE;--nav-tex:radial-gradient(rgba(120,90,40,.10) 1px,transparent 1.3px) 0 0/6px 6px;--h-bg:#E3D3B4;--h-ink:#0F2A5C;--h-muted:rgba(70,50,25,.7);--h-acc:#D9583B;--h-line:rgba(70,50,25,.2);--h-paper:#FFFBF2;--h-tex:radial-gradient(rgba(120,90,40,.10) 1px,transparent 1.2px) 0 0/7px 7px,radial-gradient(rgba(255,255,255,.2) 1px,transparent 1.4px) 3px 5px/11px 11px}
+html[data-home=board]{--nav-bg:#16213D;--nav-ink:#F4EBDC;--nav-acc:#E9A92B;--nav-acc-ink:#0A1120;--h-bg:#0A1120;--h-ink:#F4EBDC;--h-muted:rgba(244,235,220,.5);--h-acc:#E9A92B;--h-line:rgba(255,255,255,.07);--h-paper:#F4EBDC;--h-tex:radial-gradient(120% 55% at 50% 0%,#18264A 0%,transparent 70%)}
+html[data-home=bento]{--nav-bg:#FFFFFF;--nav-ink:#0F2A5C;--nav-acc:#E9A92B;--nav-acc-ink:#0F2A5C;--h-bg:#EEF1F8;--h-ink:#0F2A5C;--h-muted:rgba(15,42,92,.55);--h-acc:#E9A92B;--h-line:rgba(15,42,92,.1);--h-paper:#FFFDF8;--h-tex:none}
+html.home-mode,html.home-mode body{background:var(--h-tex,none),var(--h-bg);background-attachment:fixed}
+html.home-mode body{color:var(--h-ink)}
+html.home-mode header.top{--frame-ink:var(--h-ink);color:var(--h-ink)}
+.home-back{display:none;margin-right:6px}
+html.has-home.book-mode .home-back{display:grid}
+html.has-home.book-mode .brand{display:none}
+#view-home{padding:2px 4px 8px;color:var(--h-ink)}
+:where(.hm) button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:inherit}
+.hm .tap{cursor:pointer;transition:transform .25s var(--spring)}
+.hm .tap:active{transform:scale(.97)}
+.hm-in{animation:hmIn .6s var(--ease) both;animation-delay:var(--d,0ms)}
+@keyframes hmIn{from{opacity:0;translate:0 14px}to{opacity:1;translate:0 0}}
+@media (prefers-reduced-motion:reduce){.hm-in{animation:none}}
+.post{position:relative;display:block;aspect-ratio:100/120;width:var(--w,120px)}
+.post>svg.pp{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.post .pa{position:absolute;left:9%;right:9%;top:8%;bottom:9%;display:grid;place-items:center}
+.post .pa svg{width:100%;height:100%;display:block}
+.post.sh>svg.pp{filter:drop-shadow(0 6px 10px rgba(10,20,40,.25)) drop-shadow(0 1px 1px rgba(10,20,40,.2))}
+.hm-open{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;border-radius:16px!important;border:1.5px solid var(--h-line)!important;font-weight:700!important;font-size:15px}
+.hm-empty{padding:22px;border-radius:22px;background:color-mix(in srgb,var(--h-ink) 6%,transparent);text-align:center}
+.hm-empty b{display:block;font-size:18px;margin-bottom:6px}
+.hm-empty p{margin:0 0 14px;opacity:.7;font-size:14px;line-height:1.5}
+.hm-empty .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.hm-pill{display:inline-flex;align-items:center;gap:6px;padding:11px 18px!important;border-radius:999px!important;background:var(--h-ink)!important;color:var(--h-bg)!important;font-weight:700!important;font-size:14px}
+.hm-pill.alt{background:transparent!important;color:var(--h-ink)!important;border:1.5px solid var(--h-line)!important}
+/* 1 · Quiet paper */
+.hm-paper{font-family:'Sora',sans-serif}
+.hp-top{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;opacity:.8}
+.hp-big{font:400 112px/0.9 'DM Serif Display',serif;letter-spacing:-3px;margin-top:22px}
+.hp-sub{font:italic 400 30px/1.1 'DM Serif Display',serif;margin-top:4px}
+.hp-meta{font-size:12px;color:var(--h-muted);margin-top:10px;letter-spacing:.3px}
+.hp-hero{position:relative;display:flex;justify-content:center;margin:30px auto 8px;width:max-content}
+.hp-hero .post{--w:190px;transform:rotate(-4deg)}
+.hp-hero .pm{position:absolute;right:-50px;bottom:-14px;width:104px;height:104px;transform:rotate(-16deg);opacity:.9;color:var(--h-acc)}
+.hp-cap{text-align:center;font-size:12px;color:var(--h-muted);margin-top:14px}
+.hp-next{display:block;width:100%;margin-top:30px}
+.hp-next .r{display:flex;justify-content:space-between;font-size:12px;color:var(--h-muted)}
+.hp-next .bar{position:relative;height:2px;background:var(--h-line);margin:12px 0 4px}
+.hp-next .bar i{position:absolute;left:0;top:0;height:2px;background:var(--h-ink);width:var(--p)}
+.hp-next .bar svg{position:absolute;left:var(--p);top:-9px;width:18px;height:18px;margin-left:-9px;transform:rotate(90deg)}
+.hm-paper .hm-open{margin-top:22px}
+/* 2 · Swiss mono */
+.hm-mono{font-family:'Space Grotesk','Sora',sans-serif}
+.hs-top{display:flex;justify-content:space-between;font:700 13px 'Space Grotesk',sans-serif;letter-spacing:.5px}
+.hs-top span:last-child{font-weight:500;opacity:.5}
+.hs-big{font:700 200px/0.82 'Space Grotesk',sans-serif;letter-spacing:-14px;margin:18px 0 0 -8px}
+.hs-cap{display:flex;justify-content:space-between;align-items:flex-end;margin-top:14px}
+.hs-cap .l{font:500 22px/1.15 'Space Grotesk',sans-serif}
+.hs-cap .l b{font-weight:700}.hs-cap .l em{font-style:normal;color:var(--h-acc)}
+.hs-cap .r{text-align:right;font-size:11px;opacity:.5;line-height:1.5}
+.hs-grid{display:grid;grid-template-columns:repeat(3,1fr);border-top:1.5px solid var(--h-ink);border-bottom:1px solid var(--h-line);margin-top:24px}
+.hs-grid>*{padding:14px 0 16px}
+.hs-grid>*+*{border-left:1px solid var(--h-line);padding-left:14px}
+.hs-grid b{display:block;font:700 32px/1 'Space Grotesk',sans-serif;letter-spacing:-1px}
+.hs-grid small{display:block;font-size:11px;opacity:.5;margin-top:6px}
+.hs-row{display:flex;justify-content:space-between;font-size:12px;font-weight:600;margin:26px 0 12px}
+.hs-row button{opacity:.45}
+.hs-strip{display:flex;gap:14px;overflow-x:auto;margin:0 -20px;padding:2px 20px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.hs-strip::-webkit-scrollbar{display:none}
+.hs-strip .post{--w:96px;flex:none}
+.hs-strip figure{margin:0;flex:none}
+.hs-strip figcaption{font-size:11px;font-weight:600;margin-top:6px;max-width:96px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hs-strip figcaption small{display:block;font-weight:400;opacity:.5}
+/* 3 · Scrapbook */
+.hm-scrap{position:relative}
+.hc-title{font:italic 400 40px/1 'DM Serif Display',serif;transform:rotate(-2deg);margin-top:6px}
+.hc-line{width:150px;height:3px;border-radius:2px;background:var(--h-acc);transform:rotate(-2deg);margin:8px 0 0 4px}
+.hc-sub{font:400 14px 'Special Elite',monospace;color:var(--h-muted);margin-top:10px}
+.hc-board{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:4px 0;margin-top:18px;padding-bottom:10px}
+.hc-item{position:relative;justify-self:center;transform:rotate(var(--r));margin-top:var(--y,0)}
+.hc-item .post{--w:108px}
+.hc-item .tape{position:absolute;left:50%;top:-8px;width:64px;height:22px;margin-left:-32px;background:var(--tc);opacity:.7;transform:rotate(var(--tr));clip-path:polygon(3% 0,97% 4%,100% 50%,97% 100%,2% 96%,0 50%);z-index:2}
+.hc-pol{grid-column:span 2;justify-self:center;background:#fff;padding:10px 10px 0;width:196px;box-shadow:0 10px 22px rgba(60,40,10,.3);transform:rotate(4deg)}
+.hc-pol .ph{height:170px;background:linear-gradient(180deg,#F7B267 0%,#F4845F 38%,#7A4E8C 72%,#1F2D55 100%);background-size:cover;background-position:center;display:grid;place-items:center}
+.hc-pol .ph .post{--w:96px}
+.hc-pol figcaption{font:400 15px 'Special Elite',monospace;color:#3b3328;text-align:center;padding:9px 4px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hc-stick{width:98px;height:98px;border-radius:50%;background:var(--h-acc);color:#FFF8EE;display:grid;place-items:center;text-align:center;box-shadow:0 6px 14px rgba(120,60,0,.35);transform:rotate(-14deg);border:3px dashed rgba(255,255,255,.55);justify-self:center;align-self:center}
+.hc-stick b{display:block;font:800 30px/0.9 'Sora',sans-serif}.hc-stick small{display:block;font:700 9px 'Sora',sans-serif;letter-spacing:1px;margin-top:4px}
+.hc-note{grid-column:1/-1;font:400 15px 'Special Elite',monospace;color:var(--h-muted);text-align:center;transform:rotate(-1.5deg);margin-top:14px}
+.hc-next{display:flex;align-items:center;gap:12px;width:100%;margin-top:14px;padding:14px 16px!important;background:var(--h-paper)!important;box-shadow:0 8px 18px rgba(60,40,10,.18);transform:rotate(-1deg)}
+.hc-next b{font:400 22px 'DM Serif Display',serif;display:block}
+.hc-next small{font:400 12px 'Special Elite',monospace;color:var(--h-muted)}
+.hc-next .n{font:400 34px/1 'DM Serif Display',serif;color:var(--h-acc);min-width:52px;text-align:center}
+.hm-scrap .hm-open{margin-top:18px;background:var(--h-paper)!important;border-color:transparent!important;box-shadow:0 6px 14px rgba(60,40,10,.15)}
+/* 4 · Departures */
+.hm-board{font-family:'DM Mono',monospace}
+.hb-top{display:flex;justify-content:space-between;align-items:center;color:var(--h-acc);font:500 15px 'DM Mono',monospace;letter-spacing:3px}
+.hb-top span{display:flex;align-items:center;gap:10px}
+.hb-top svg{width:22px;height:22px;transform:rotate(45deg)}
+.hb-top time{color:var(--h-muted);letter-spacing:1px;font-size:13px}
+.hb-flight{display:block;width:100%;margin-top:18px;padding:18px 16px!important;border-radius:18px!important;background:linear-gradient(160deg,#1E2C52,#121B33)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 20px 40px rgba(0,0,0,.4)}
+.hb-lbl{display:flex;justify-content:space-between;font-size:10px;letter-spacing:1.5px;color:var(--h-muted)}
+.hb-dest{margin-top:12px}
+.hb-row2{display:flex;justify-content:space-between;align-items:flex-end;margin-top:14px}
+.hb-ok{font-size:11px;letter-spacing:1.5px;color:#5BD38A}
+.flap{display:inline-flex;gap:2px;flex-wrap:nowrap;max-width:100%;overflow:hidden}
+.flap i{font-style:normal;display:grid;place-items:center;width:var(--fw,17px);height:calc(var(--fs,19px) + 9px);border-radius:3px;background:linear-gradient(#1A2440 49%,#0B1222 49%,#0B1222 52%,#1A2440 52%);font:500 var(--fs,19px)/1 'DM Mono',monospace;color:var(--fc,#F4EBDC);flex:none;animation:flapIn .5s var(--ease) both;animation-delay:calc(var(--i) * 35ms)}
+@keyframes flapIn{0%{transform:rotateX(90deg);opacity:.3}100%{transform:none;opacity:1}}
+.flap.big{--fs:28px;--fw:25px;--fc:var(--h-acc)}
+.flap.mid{--fs:16px;--fw:14px;--fc:#fff}
+.flap.sm{--fs:11px;--fw:10.5px}
+.hb-head{display:flex;justify-content:space-between;font-size:10px;letter-spacing:2px;color:var(--h-muted);margin:26px 0 4px}
+.hb-arr{display:flex;align-items:center;gap:9px;width:100%;padding:9px 0!important;border-bottom:1px solid var(--h-line)!important}
+.hb-arr .d{width:50px;font-size:10.5px;color:var(--h-muted);flex:none}
+.hb-arr .c{width:22px;font-size:10.5px;color:var(--h-muted);flex:none}
+.hb-arr .s{margin-left:auto;font-size:9.5px;letter-spacing:1px;color:#5BD38A;flex:none}
+.hb-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:20px}
+.hb-tiles button{padding:12px!important;border-radius:12px!important;background:rgba(255,255,255,.05)!important;border:1px solid rgba(255,255,255,.07)!important;text-align:left}
+.hb-tiles b{display:block;font:500 22px 'DM Mono',monospace;color:#fff}
+.hb-tiles small{display:block;font-size:8.5px;letter-spacing:1.4px;color:var(--h-muted);margin-top:4px}
+.hm-board .hm-open{margin-top:16px;border-color:rgba(255,255,255,.12)!important;font-family:'DM Mono',monospace;letter-spacing:2px;font-size:12px}
+/* 6 · Bento */
+.hm-bento{font-family:'Sora',sans-serif}
+.he-top{display:flex;justify-content:space-between;align-items:baseline;margin:4px 2px 14px}
+.he-top b{font:700 26px 'Space Grotesk',sans-serif;letter-spacing:-.5px}
+.he-top span{font-size:12px;color:var(--h-muted)}
+.he-grid{display:grid;grid-template-columns:1.35fr 1fr;grid-auto-rows:112px;gap:8px}
+.he-t{position:relative;border-radius:26px!important;overflow:hidden;padding:16px!important;text-align:left;display:block;width:100%;height:100%}
+.he-t small{display:block;font-size:10.5px;font-weight:600;letter-spacing:.6px;opacity:.75}
+.he-latest{grid-row:span 2;background:#0F2A5C!important;color:#fff}
+.he-latest .post{--w:96px;position:absolute;right:12px;top:12px;transform:rotate(8deg)}
+.he-latest .tx{position:absolute;left:16px;bottom:16px;right:16px}
+.he-latest b{display:block;font:400 27px/1.05 'DM Serif Display',serif;margin-top:4px}
+.he-latest .tx>span{font-size:12px;opacity:.6}
+.he-count{background:#E9A92B!important;color:#0F2A5C}
+.he-count b{display:block;font:700 46px/0.9 'Space Grotesk',sans-serif}
+.he-count svg{position:absolute;right:-14px;bottom:-16px;width:64px;height:64px;opacity:.9}
+.he-wish{background:#2F8F5B!important;color:#fff}
+.he-wish svg{position:absolute;left:12px;top:18px;width:76px;height:76px}
+.he-wish .lb{position:absolute;right:14px;top:20px;text-align:right;font-weight:700;font-size:12px;line-height:1.25}
+.he-mem{grid-column:1/-1;background:linear-gradient(180deg,#F7B267 0%,#F4845F 45%,#7A4E8C 100%)!important;color:#fff}
+.he-mem.photo{background-size:cover!important;background-position:center!important}
+.he-mem.photo::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.45),rgba(0,0,0,0) 60%)}
+.he-mem .tx{position:relative;z-index:1}
+.he-mem b{display:block;font:400 25px/1.1 'DM Serif Display',serif;margin-top:4px}
+.he-mem .sun{position:absolute;right:30px;top:30px;width:58px;height:58px;border-radius:50%;background:#FFE3A3;opacity:.85}
+.he-mem .hills{position:absolute;left:0;right:0;bottom:0;height:52px;background:#2B2552;clip-path:polygon(0 55%,10% 35%,22% 52%,36% 15%,46% 42%,60% 26%,72% 48%,85% 20%,100% 45%,100% 100%,0 100%)}
+.he-mem .post{--w:70px;position:absolute;right:18px;top:14px;transform:rotate(7deg);z-index:1}
+.he-map{grid-row:span 2;background:#DDE9FB!important}
+.he-map img{position:absolute;left:50%;top:44%;width:170%;transform:translate(-50%,-50%)}
+.he-map .chip{position:absolute;left:12px;bottom:12px;padding:5px 10px;border-radius:12px;background:#fff;font-size:11px;font-weight:700;color:#0F2A5C}
+.he-trip{background:#B8325A!important;color:#fff;display:flex!important;align-items:center;gap:10px}
+.he-trip svg{width:28px;height:28px;flex:none;transform:rotate(45deg)}
+.he-trip b{display:block;font:700 21px/1.05 'Space Grotesk',sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.he-trip span span{font-size:11px;opacity:.85}
+.he-year{background:#6C5CE7!important;color:#fff}
+.he-year .r{display:flex;justify-content:space-between;font-size:11px;font-weight:700}
+.he-year .bars{display:flex;align-items:flex-end;gap:4px;height:40px;margin-top:12px}
+.he-year .bars i{flex:1;border-radius:3px;background:rgba(255,255,255,.45);min-height:3px}
+.he-year .bars i.now{background:#fff}
+.hm-bento .hm-open{margin-top:10px;background:#fff!important;border-color:transparent!important}
+/* Home style picker */
+.home-opts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.home-opt{display:flex;flex-direction:column;align-items:center;gap:7px;padding:0;border:0;background:none;font-size:12px;font-weight:600;color:var(--ink)}
+.home-opt .sw{width:100%;aspect-ratio:3/4;border-radius:14px;border:2px solid var(--line);position:relative;overflow:hidden;transition:border-color .25s,transform .25s var(--spring)}
+.home-opt.on .sw{border-color:var(--accent);transform:scale(1.03)}
+.home-opt .sw i{position:absolute;left:12%;right:12%;bottom:8%;height:13%;border-radius:6px}
+.home-opt .sw b{position:absolute;left:12%;top:14%;font-size:22px;line-height:1}
 </style>
 </head>
 <body>
@@ -674,14 +839,15 @@ html.lockh .pick-list{max-height:calc(var(--H) * .52)}
 
 <div class="app">
   <header class="top">
-    <div class="brand">
+    <div style="display:flex;align-items:center"><button class="icon-btn home-back" id="homeBack" aria-label="Back to home"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><div class="brand">
       <svg viewBox="0 0 40 40" aria-hidden="true"><defs><mask id="brandPerf"><rect width="40" height="40" fill="#fff"/><g fill="#000"><circle cx="6.0" cy="4.5" r="1.5"/><circle cx="6.0" cy="35.5" r="1.5"/><circle cx="4.5" cy="6.0" r="1.5"/><circle cx="35.5" cy="6.0" r="1.5"/><circle cx="10.7" cy="4.5" r="1.5"/><circle cx="10.7" cy="35.5" r="1.5"/><circle cx="4.5" cy="10.7" r="1.5"/><circle cx="35.5" cy="10.7" r="1.5"/><circle cx="15.3" cy="4.5" r="1.5"/><circle cx="15.3" cy="35.5" r="1.5"/><circle cx="4.5" cy="15.3" r="1.5"/><circle cx="35.5" cy="15.3" r="1.5"/><circle cx="20.0" cy="4.5" r="1.5"/><circle cx="20.0" cy="35.5" r="1.5"/><circle cx="4.5" cy="20.0" r="1.5"/><circle cx="35.5" cy="20.0" r="1.5"/><circle cx="24.7" cy="4.5" r="1.5"/><circle cx="24.7" cy="35.5" r="1.5"/><circle cx="4.5" cy="24.7" r="1.5"/><circle cx="35.5" cy="24.7" r="1.5"/><circle cx="29.3" cy="4.5" r="1.5"/><circle cx="29.3" cy="35.5" r="1.5"/><circle cx="4.5" cy="29.3" r="1.5"/><circle cx="35.5" cy="29.3" r="1.5"/><circle cx="34.0" cy="4.5" r="1.5"/><circle cx="34.0" cy="35.5" r="1.5"/><circle cx="4.5" cy="34.0" r="1.5"/><circle cx="35.5" cy="34.0" r="1.5"/></g></mask></defs><g transform="rotate(-7 20 20)"><rect x="4.5" y="4.5" width="31" height="31" fill="#F4EBDC" mask="url(#brandPerf)"/><rect x="8.5" y="8.5" width="23" height="23" fill="none" stroke="#0F2A5C" stroke-width=".9"/><path d="M14.6 24.5a5.4 5.4 0 0 1 10.8 0z" fill="#E9A92B"/><g stroke="#E9A92B" stroke-width="1.3" stroke-linecap="round"><path d="M26.4 20.8L28.5 19.6"/><path d="M23.7 18.1L24.9 16.0"/><path d="M20.0 17.1L20.0 14.7"/><path d="M16.3 18.1L15.1 16.0"/><path d="M13.6 20.8L11.5 19.6"/></g><path d="M11.5 24.5h17" stroke="#0F2A5C" stroke-width="1.5" stroke-linecap="round"/><path d="M24.2 12.6l5-1.7-2 4.7-.9-1.9z" fill="#0F2A5C"/></g></svg>
       Stamped
-    </div>
+    </div></div>
     <div class="top-actions"><button class="icon-btn" id="gearBtn" aria-label="Settings" aria-pressed="false"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button class="icon-btn" id="cloudBtn" aria-label="Back up to iCloud Drive"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.6 1.5A3.5 3.5 0 0 0 7 18z"/><path d="M12 15V10M9.5 12.5L12 10l2.5 2.5"/></svg></button></div>
   </header>
 
   <main>
+    <section class="view" id="view-home" aria-label="Home"></section>
     <section class="view active" id="view-book" aria-label="Passport book">
       <div class="book-meta">
         <div><button class="book-switch" id="bookSwitch" aria-haspopup="menu" aria-expanded="false"><span class="eyebrow" id="bookName">My passport</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><h1 class="h1" id="bookTitle">Cover</h1></div>
@@ -1626,12 +1792,203 @@ function openDetail(id){
   });
 }
 
+/* ---------- Home styles ---------- */
+const HOME_STYLES = {
+  classic: {name:'Classic', bg:'#0F2A5C', ink:'#E9A92B', nav:'#16336E', glyph:'✦'},
+  paper:   {name:'Quiet paper', bg:'#F6F1E7', ink:'#0F2A5C', nav:'#FFFDF8', glyph:'14'},
+  mono:    {name:'Swiss mono', bg:'#FFFFFF', ink:'#111111', nav:'#111111', glyph:'23'},
+  scrap:   {name:'Scrapbook', bg:'#E3D3B4', ink:'#D9583B', nav:'#FBF6EC', glyph:'✂'},
+  board:   {name:'Departures', bg:'#0A1120', ink:'#E9A92B', nav:'#16213D', glyph:'✈'},
+  bento:   {name:'Bento', bg:'#EEF1F8', ink:'#6C5CE7', nav:'#FFFFFF', glyph:'▦'}
+};
+function homeStyle(){ const k = state.settings.homeStyle; return HOME_STYLES[k] ? k : 'paper'; }
+function hasHome(){ return homeStyle() !== 'classic'; }
+function applyHomeStyle(key){
+  if (!HOME_STYLES[key]) key = 'paper';
+  state.settings.homeStyle = key;
+  const root = document.documentElement;
+  root.dataset.home = key; root.classList.toggle('has-home', key !== 'classic');
+  if (key === 'classic' && currentView === 'home') showView('book');
+  else if (currentView === 'home') renderHome();
+  setStatusColour();
+}
+function setStatusColour(){
+  const meta = document.querySelector('meta[name=theme-color]'); if (!meta) return;
+  const cs = getComputedStyle(document.documentElement);
+  meta.content = (currentView === 'home' ? cs.getPropertyValue('--h-bg') : cs.getPropertyValue('--frame')).trim() || '#0F2A5C';
+}
+const POST_HOLES = (() => { let h = ''; for (let i = 0; i < 11; i++){ const x = (4 + i * 9.2).toFixed(1); h += `<circle cx="${x}" cy="0" r="3"/><circle cx="${x}" cy="120" r="3"/>`; } for (let i = 0; i < 13; i++){ const y = (4 + i * 9.33).toFixed(1); h += `<circle cx="0" cy="${y}" r="3"/><circle cx="100" cy="${y}" r="3"/>`; } return h; })();
+let postN = 0;
+function postHTML(s, opts={}){
+  const id = 'pp' + (++postN), paper = opts.paper || 'var(--h-paper)';
+  return `<span class="post${opts.shadow === false ? '' : ' sh'}"${opts.style ? ` style="${opts.style}"` : ''}><svg class="pp" viewBox="0 0 100 120" preserveAspectRatio="none" aria-hidden="true"><defs><mask id="${id}"><rect x="-2" y="-2" width="104" height="124" fill="#fff"/><g fill="#000">${POST_HOLES}</g></mask></defs><rect width="100" height="120" fill="${paper}" mask="url(#${id})"/><rect x="6" y="6" width="88" height="108" fill="none" stroke="currentColor" stroke-opacity=".18" stroke-width=".8"/></svg><span class="pa">${s ? stampSVG(s, null, {label:false}).svg : ''}</span></span>`;
+}
+function postmarkSVG(text){
+  const id = 'pmk' + (++postN);
+  return `<svg class="pm" viewBox="0 0 100 100" aria-hidden="true"><defs><path id="${id}" d="M50 50m-34 0a34 34 0 1 1 68 0a34 34 0 1 1-68 0"/></defs><circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="50" cy="50" r="26" fill="none" stroke="currentColor" stroke-width="1.4"/><text font-family="Courier Prime,monospace" font-weight="700" font-size="9" letter-spacing="2" fill="currentColor"><textPath href="#${id}">${esc(text)}</textPath></text><text x="50" y="55" text-anchor="middle" font-family="Courier Prime,monospace" font-weight="700" font-size="13" fill="currentColor">★</text></svg>`;
+}
+const PLANE_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.6c.85 0 1.45.9 1.45 2v5.5l7.3 1v2.2l-7.3-.5v5.1l2.3 1.5v1.5L12 20.2l-3.75.7v-1.5l2.3-1.5v-5.1l-7.3.5v-2.2l7.3-1V4.6c0-1.1.6-2 1.45-2z"/></svg>';
+const CARET = '<svg width="10" height="6" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>';
+function homeData(){
+  const list = sorted(), st = computeStats(list), b = curBook(), t = todayISO(), T = parts(t);
+  const up = b.upcoming || null;
+  let days = null, prog = 0;
+  if (up){ days = Math.max(0, isoDays(t, up.date)); const total = Math.max(1, isoDays(up.set || t, up.date)); prog = Math.max(0.04, Math.min(1, 1 - days / total)); }
+  const yList = list.filter(s => parts(s.date).y === T.y), months = Array(12).fill(0); yList.forEach(s => months[parts(s.date).m - 1]++);
+  const W = wishes(), wDone = W.filter(w => wishDone(w)).length;
+  const otd = list.filter(s => { const p = parts(s.date); return p.m === T.m && p.d === T.d && p.y < T.y; });
+  const older = list.filter(s => isoDays(s.date, t) > 60);
+  const mem = otd.length ? {s: otd[hash(t) % otd.length], otd: true} : older.length ? {s: older[hash(t) % older.length], otd: false} : null;
+  return {list, st, b, up, days, prog, yList, months, W, wDone, mem, latest: list[list.length - 1] || null, recent: list.slice(-10).reverse(), firstY: list.length ? parts(list[0].date).y : T.y, T};
+}
+const monY = s => { const p = parts(s.date); return `${MONTHS[p.m - 1]} ${p.y}`; };
+const kmShort = n => n >= 10000 ? Math.round(n / 1000) + 'k' : fmtNum(Math.round(n));
+const placeName = p => String(p || '').split(',')[0];
+function agoText(iso){ const d = isoDays(iso, todayISO()); if (d < 1) return 'today'; if (d < 2) return 'yesterday'; if (d < 45) return `${d} days ago`; const m = Math.round(d / 30.4); if (m < 18) return `${m} months ago`; const y = Math.round(d / 365); return `${y} ${y === 1 ? 'year' : 'years'} ago`; }
+function homeEmpty(){
+  return `<div class="hm-empty hm-in"><b>Your passport is empty</b><p>Add the places you've been, or let Stamped look through your photos for trips.</p><div class="row"><button class="hm-pill tap" data-h="add">Add a stamp</button>${NATIVE && NATIVE.photoTrips ? '<button class="hm-pill alt tap" data-h="trips">Search photos</button>' : '<button class="hm-pill alt tap" data-h="samples">Sample trips</button>'}</div></div>`;
+}
+const flap = (text, cls, n) => { const s = String(text).toUpperCase().slice(0, n || 99); return `<span class="flap ${cls || ''}" aria-label="${esc(s)}">${[...s].map((c, i) => `<i style="--i:${i}">${c === ' ' ? '&nbsp;' : esc(c)}</i>`).join('')}</span>`; };
+
+function homePaper(D){
+  const {st, b, up, days, prog, latest} = D;
+  let h = `<button class="hp-top tap hm-in" data-h="book">${esc(b.name || 'My passport')} ${CARET}</button>`;
+  h += `<div class="hp-big hm-in" style="--d:60ms">${st.countries.size}</div><div class="hp-sub hm-in" style="--d:100ms">${st.countries.size === 1 ? 'country' : 'countries'}, so far.</div>`;
+  h += `<div class="hp-meta hm-in" style="--d:140ms">${fmtNum(st.n)} ${st.n === 1 ? 'stamp' : 'stamps'} · ${st.continents.size} ${st.continents.size === 1 ? 'continent' : 'continents'} · since ${D.firstY}</div>`;
+  if (!latest) return h + `<div style="margin-top:30px">${homeEmpty()}</div>`;
+  const p = parts(latest.date);
+  h += `<button class="hp-hero tap hm-in" style="--d:200ms" data-s="${latest.id}" aria-label="Latest stamp, ${esc(latest.place)}">${postHTML(latest)}${postmarkSVG(`${placeName(latest.place).toUpperCase()} · ${String(p.d).padStart(2, '0')} ${MONTHS[p.m - 1].toUpperCase()} ${p.y} · `)}</button>`;
+  h += `<div class="hp-cap hm-in" style="--d:240ms">Latest stamp · ${esc(placeName(latest.place))}, ${agoText(latest.date)}</div>`;
+  h += up ? `<button class="hp-next tap hm-in" style="--d:280ms" data-h="plan"><div class="r"><span>Next stamp</span><span>${esc(placeName(up.place))} · ${days === 0 ? 'today' : days + (days === 1 ? ' day' : ' days')}</span></div><div class="bar" style="--p:${Math.round(prog * 100)}%"><i></i>${PLANE_SVG}</div></button>`
+          : `<button class="hp-next tap hm-in" style="--d:280ms" data-h="plan"><div class="r"><span>Next stamp</span><span>Plan a trip →</span></div><div class="bar" style="--p:4%"><i></i>${PLANE_SVG}</div></button>`;
+  return h + `<button class="hm-open tap hm-in" style="--d:320ms" data-h="book">Open passport →</button>`;
+}
+function homeMono(D){
+  const {st, b, up, days, recent} = D, T = D.T;
+  const now = new Date(), dateTxt = now.toLocaleDateString(undefined, {weekday:'short', day:'numeric', month:'short'});
+  let h = `<div class="hs-top hm-in"><span>${esc((b.name || 'My passport').toUpperCase())}</span><span>${esc(dateTxt)}</span></div>`;
+  if (up){
+    h += `<button class="tap" data-h="plan" style="display:block;width:100%"><div class="hs-big hm-in" style="--d:60ms">${days}</div><div class="hs-cap hm-in" style="--d:100ms"><div class="l">${days === 1 ? 'day' : 'days'} until<br><b>${esc(placeName(up.place))}</b> <em>→</em></div><div class="r">${esc(fmtLong(up.date))}<br>${st.countries.size} countries so far</div></div></button>`;
+  } else {
+    h += `<div class="hs-big hm-in" style="--d:60ms">${st.countries.size}</div><div class="hs-cap hm-in" style="--d:100ms"><div class="l">${st.countries.size === 1 ? 'country' : 'countries'}<br><b>stamped</b> <em>✓</em></div><div class="r"><button class="tap" data-h="plan" style="text-decoration:underline">Plan the next one</button></div></div>`;
+  }
+  h += `<div class="hs-grid hm-in" style="--d:140ms"><button class="tap" data-h="stats"><b>${st.countries.size}</b><small>countries</small></button><button class="tap" data-h="stats"><b>${fmtNum(st.n)}</b><small>stamps</small></button><button class="tap" data-h="stats"><b>${kmShort(st.combinedKm)}</b><small>km from home</small></button></div>`;
+  if (!recent.length) return h + `<div style="margin-top:24px">${homeEmpty()}</div>`;
+  h += `<div class="hs-row hm-in" style="--d:180ms"><span>Recent stamps</span><button class="tap" data-h="book">See all</button></div>`;
+  h += `<div class="hs-strip hm-in" style="--d:220ms">${recent.map(s => `<figure><button class="tap" data-s="${s.id}">${postHTML(s, {shadow:false})}</button><figcaption>${esc(placeName(s.place))}<small>${monY(s)}</small></figcaption></figure>`).join('')}</div>`;
+  return h;
+}
+function homeScrap(D){
+  const {st, b, up, days, recent, latest} = D;
+  let h = `<div class="hc-title hm-in">${esc(b.name || 'My passport')}</div><div class="hc-line"></div><div class="hc-sub hm-in" style="--d:60ms">${fmtNum(st.n)} stamps &amp; counting</div>`;
+  if (!latest) return h + `<div style="margin-top:24px">${homeEmpty()}</div>`;
+  const tapes = ['#F28E8E', '#8EC5E8', '#F5D06F', '#A7D89E', '#C9B6FF'], rots = [-8, 6, -5, 9, -3, 7, -10, 4];
+  const items = recent.slice(1, 7);
+  const it = (s, i) => `<button class="hc-item tap hm-in" data-s="${s.id}" style="--r:${rots[i % rots.length]}deg;--y:${(hash(s.id) % 3) * 6}px;--d:${120 + i * 50}ms"><span class="tape" style="--tc:${tapes[i % tapes.length]};--tr:${(hash(s.id + 't') % 24) - 12}deg"></span>${postHTML(s)}</button>`;
+  h += `<div class="hc-board">`;
+  h += `<button class="hc-pol tap hm-in" data-s="${latest.id}" style="--d:80ms"><div class="ph" data-photo="${latest.hasPhoto ? latest.id : ''}">${latest.hasPhoto ? '' : postHTML(latest)}</div><figcaption>${esc(placeName(latest.place))}, ${esc(monY(latest).toLowerCase())}</figcaption></button>`;
+  h += `<div class="hc-stick hm-in" style="--d:140ms"><div><b>${st.countries.size}</b><small>${st.countries.size === 1 ? 'COUNTRY!' : 'COUNTRIES!'}</small></div></div>`;
+  h += items.map(it).join('');
+  h += `</div>`;
+  if (up) h += `<button class="hc-next tap hm-in" data-h="plan" style="--d:420ms"><span class="n">${days}</span><span><small>${days === 1 ? 'day' : 'days'} until</small><b>${esc(placeName(up.place))}</b></span></button>`;
+  return h + `<button class="hm-open tap hm-in" style="--d:460ms" data-h="book">Open passport →</button>`;
+}
+function homeBoard(D){
+  const {st, up, days, recent} = D;
+  const now = new Date(), hh = String(now.getHours()).padStart(2, '0'), mm = String(now.getMinutes()).padStart(2, '0');
+  let h = `<div class="hb-top hm-in"><span>${PLANE_SVG}DEPARTURES</span><time id="hbClock">${hh}:${mm}</time></div>`;
+  if (up){
+    const hrs = Math.max(0, Math.round((Date.parse(up.date + 'T09:00') - Date.now()) / 36e5)) % 24;
+    h += `<button class="hb-flight tap hm-in" data-h="plan" style="--d:60ms"><div class="hb-lbl"><span>NEXT FLIGHT</span><span>${esc(fmtLong(up.date).toUpperCase())}</span></div><div class="hb-dest">${flap(placeName(up.place), 'big', 11)}</div><div class="hb-row2"><div><div class="hb-lbl">BOARDS IN</div><div style="margin-top:6px">${flap(days === 0 ? 'TODAY' : `${days}D ${String(hrs).padStart(2, '0')}H`, 'mid')}</div></div><span class="hb-ok">● ON TIME</span></div></button>`;
+  } else {
+    h += `<button class="hb-flight tap hm-in" data-h="plan" style="--d:60ms"><div class="hb-lbl"><span>NEXT FLIGHT</span><span>—</span></div><div class="hb-dest">${flap('NO FLIGHTS', 'big')}</div><div class="hb-row2"><div class="hb-lbl">TAP TO PLAN A TRIP</div><span class="hb-ok" style="color:var(--h-acc)">● OPEN</span></div></button>`;
+  }
+  if (!recent.length) return h + `<div style="margin-top:20px">${homeEmpty()}</div>`;
+  h += `<div class="hb-head hm-in" style="--d:120ms"><span>ARRIVALS · YOUR STAMPS</span><span>${fmtNum(st.n)}</span></div>`;
+  h += recent.slice(0, 6).map((s, i) => { const p = parts(s.date); return `<button class="hb-arr tap hm-in" data-s="${s.id}" style="--d:${160 + i * 40}ms"><span class="d">${String(p.d).padStart(2, '0')} ${MONTHS[p.m - 1].toUpperCase()}</span>${flap(placeName(s.place).padEnd(10, ' '), 'sm', 10)}<span class="c">${esc(s.cc || '')}</span><span class="s">● STAMPED</span></button>`; }).join('');
+  h += `<div class="hb-tiles hm-in" style="--d:420ms"><button class="tap" data-h="stats"><b>${st.countries.size}</b><small>COUNTRIES</small></button><button class="tap" data-h="stats"><b>${st.continents.size}</b><small>CONTINENTS</small></button><button class="tap" data-h="stats"><b>${kmShort(st.combinedKm).toUpperCase()}</b><small>KM FROM HOME</small></button></div>`;
+  return h + `<button class="hm-open tap hm-in" style="--d:460ms" data-h="book">OPEN PASSPORT →</button>`;
+}
+function homeBento(D){
+  const {st, b, up, days, latest, W, wDone, mem, months, yList, T} = D;
+  const hr = new Date().getHours(), hi = hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening';
+  let h = `<div class="he-top hm-in"><b>${hi}</b><span>${esc(b.name || 'My passport')}</span></div>`;
+  if (!latest) return h + homeEmpty();
+  const r = 30, C = 2 * Math.PI * r, frac = W.length ? wDone / W.length : 0;
+  h += `<div class="he-grid">`;
+  h += `<button class="he-t he-latest tap hm-in" data-s="${latest.id}" style="--d:40ms">${postHTML(latest)}<div class="tx"><small>LATEST STAMP</small><b>${esc(placeName(latest.place))}</b><span>${agoText(latest.date)}</span></div></button>`;
+  h += `<button class="he-t he-count tap hm-in" data-h="stats" style="--d:80ms"><b>${st.countries.size}</b><small style="margin-top:6px;opacity:1">${st.countries.size === 1 ? 'country' : 'countries'}</small><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg></button>`;
+  h += `<button class="he-t he-wish tap hm-in" data-h="bucket" style="--d:120ms"><svg viewBox="0 0 76 76" aria-hidden="true"><circle cx="38" cy="38" r="${r}" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="9"/>${frac > 0 ? '' : '<!--'}<circle cx="38" cy="38" r="${r}" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-dasharray="${(C * frac).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 38 38)"/>${frac > 0 ? '' : '-->'}<text x="38" y="44" text-anchor="middle" font-family="Sora" font-weight="700" font-size="${W.length > 9 ? 14 : 16}" fill="#fff">${W.length ? wDone + '/' + W.length : '+'}</text></svg><span class="lb">Bucket<br>list${W.length ? '' : '<br><small style="font-weight:500;opacity:.8">add a dream</small>'}</span></button>`;
+  if (mem){
+    const yrs = T.y - parts(mem.s.date).y;
+    h += `<button class="he-t he-mem tap hm-in" data-s="${mem.s.id}" data-photo-bg="${mem.s.hasPhoto ? mem.s.id : ''}" style="--d:160ms"><span class="sun"></span><span class="hills"></span>${mem.s.hasPhoto ? '' : postHTML(mem.s)}<div class="tx"><small>${mem.otd ? `ON THIS DAY · ${yrs} ${yrs === 1 ? 'YEAR' : 'YEARS'} AGO` : 'FROM YOUR PASSPORT'}</small><b>${esc(placeName(mem.s.place))}</b></div></button>`;
+  }
+  h += `<button class="he-t he-map tap hm-in" data-h="globe" style="--d:200ms"><img alt="" id="heMap"><span class="chip">${Math.max(1, Math.round(st.countries.size / 195 * 100))}% of the world</span></button>`;
+  h += up ? `<button class="he-t he-trip tap hm-in" data-h="plan" style="--d:240ms">${PLANE_SVG}<span style="min-width:0"><b>${esc(placeName(up.place))}</b><span>${days === 0 ? 'today!' : `in ${days} ${days === 1 ? 'day' : 'days'}`}</span></span></button>`
+          : `<button class="he-t he-trip tap hm-in" data-h="plan" style="--d:240ms">${PLANE_SVG}<span><b>Plan a trip</b><span>add a countdown</span></span></button>`;
+  const max = Math.max(1, ...months), m0 = new Date().getMonth();
+  h += `<button class="he-t he-year tap hm-in" data-h="year" style="--d:280ms"><div class="r"><span>${T.y}</span><span style="opacity:.75">${yList.length} ${yList.length === 1 ? 'stamp' : 'stamps'}</span></div><div class="bars">${months.map((n, i) => `<i class="${i === m0 ? 'now' : ''}" style="height:${Math.round(n / max * 100)}%"></i>`).join('')}</div></button>`;
+  h += `</div><button class="hm-open tap hm-in" style="--d:320ms" data-h="book">Open passport →</button>`;
+  return h;
+}
+let heMapCache = {sig:'', url:null};
+async function fillHomeMedia(root, D){
+  for (const el of $$('[data-photo]', root)){ const id = el.dataset.photo; if (!id) continue; const p = await getPhoto(id); if (p && el.isConnected){ el.style.backgroundImage = `url(${p})`; } else if (el.isConnected){ const s = state.stamps.find(x => x.id === id); if (s) el.innerHTML = postHTML(s); } }
+  for (const el of $$('[data-photo-bg]', root)){ const id = el.dataset.photoBg; if (!id) continue; const p = await getPhoto(id); if (p && el.isConnected){ el.classList.add('photo'); el.style.backgroundImage = `url(${p})`; $$('.sun,.hills', el).forEach(x => x.remove()); } }
+  const img = $('#heMap', root);
+  if (img){
+    const sig = [...D.st.countries].sort().join(',');
+    if (heMapCache.sig !== sig || !heMapCache.url){ heMapCache = {sig, url: await worldMapPng(D.st.countries, {sea:'#9CC3F2', land:'#FFFFFF', visited:'#0F2A5C', border:'#9CC3F2', grid:'rgba(255,255,255,.25)'})}; }
+    if (heMapCache.url && img.isConnected) img.src = heMapCache.url;
+  }
+}
+let hbClockT = 0;
+function renderHome(){
+  const root = $('#view-home'); if (!root) return;
+  const D = homeData(), k = homeStyle();
+  const fn = {paper: homePaper, mono: homeMono, scrap: homeScrap, board: homeBoard, bento: homeBento}[k] || homePaper;
+  root.innerHTML = `<div class="hm hm-${k}">${fn(D)}</div>`;
+  fillHomeMedia(root, D);
+  clearInterval(hbClockT);
+  if (k === 'board') hbClockT = setInterval(() => { const c = $('#hbClock'); if (!c){ clearInterval(hbClockT); return; } const n = new Date(); c.textContent = `${String(n.getHours()).padStart(2, '0')}:${String(n.getMinutes()).padStart(2, '0')}`; }, 15000);
+}
+document.addEventListener('click', e => {
+  const root = $('#view-home'); if (!root || !root.contains(e.target)) return;
+  const s = e.target.closest('[data-s]'); const a = e.target.closest('[data-h]');
+  if (a && (!s || s.contains(a))){
+    feel('light', 0.5);
+    const h = a.dataset.h;
+    if (h === 'book') showView('book');
+    else if (h === 'plan') openPlan();
+    else if (h === 'stats') showView('stats');
+    else if (h === 'year') showView('year');
+    else if (h === 'globe') openGlobe();
+    else if (h === 'bucket'){ openSheet(`<h2 id="sheetTitle" class="sr-only">Bucket list</h2>${bucketHTML()}`); bindBucket($('#sheet')); }
+    else if (h === 'add') openEditor();
+    else if (h === 'trips') openPhotoTrips();
+    else if (h === 'samples') loadSamples();
+    return;
+  }
+  if (s){ feel('light', 0.5); openDetail(s.dataset.s); }
+});
+function homeOptionsHTML(){
+  const cur = homeStyle();
+  return `<div class="home-opts" role="radiogroup" aria-label="Home screen">${Object.entries(HOME_STYLES).map(([k, o]) => `<button class="home-opt${k === cur ? ' on' : ''}" role="radio" aria-checked="${k === cur}" data-home-opt="${k}"><span class="sw" style="background:${o.bg};color:${o.ink}"><b>${o.glyph}</b><i style="background:${o.nav};box-shadow:0 2px 6px rgba(0,0,0,.18)"></i></span>${o.name}</button>`).join('')}</div>`;
+}
+function bindHomeOptions(root){
+  $$('[data-home-opt]', root).forEach(b => b.addEventListener('click', () => {
+    applyHomeStyle(b.dataset.homeOpt); save(); feel('soft', 0.7);
+    $$('[data-home-opt]', root).forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-checked', on); });
+    toast(b.dataset.homeOpt === 'classic' ? 'Passport opens straight to your book.' : `Home style: ${HOME_STYLES[b.dataset.homeOpt].name}.`);
+  }));
+}
+
 /* ---------- Theme ---------- */
 function applyTheme(key, animate=true){
   if (!THEMES[key]) key = 'classic';
   state.settings.theme = key; save();
   document.documentElement.dataset.theme = key;
-  const meta = document.querySelector('meta[name=theme-color]'); if (meta) meta.content = getComputedStyle(document.documentElement).getPropertyValue('--frame').trim() || '#0F2A5C';
+  setStatusColour();
   renderBook({fade: animate});
   refreshOtherViews();
 }
@@ -1711,16 +2068,21 @@ addEventListener('resize', () => placeGate());
 requestAnimationFrame(() => requestAnimationFrame(placeGate));
 function showView(v){
   currentView = v;
+  if (v === 'home' && !hasHome()) v = 'book';
+  currentView = v;
   document.documentElement.classList.toggle('book-mode', v === 'book');
+  document.documentElement.classList.toggle('home-mode', v === 'home');
   $$('.view').forEach(el => el.classList.toggle('active', el.id === 'view-' + v));
-  $$('.tab').forEach(t => t.classList.toggle('active', t.dataset.view === v));
+  $$('.tab').forEach(t => t.classList.toggle('active', t.dataset.view === v || (v === 'home' && t.dataset.view === 'book')));
+  setStatusColour();
   placeGate();
   $('#gearBtn').setAttribute('aria-pressed', v === 'settings');
-  if (v === 'map') renderMap(); else if (v === 'year') renderYear(); else if (v === 'stats') renderStats(); else if (v === 'settings') renderSettings();
+  if (v === 'home') renderHome(); else if (v === 'map') renderMap(); else if (v === 'year') renderYear(); else if (v === 'stats') renderStats(); else if (v === 'settings') renderSettings();
   window.scrollTo(0, 0);
   $$('.view').forEach(el => el.classList.remove('calm'));
 }
-$$('.tab').forEach(t => t.addEventListener('click', () => { if (t.dataset.view === 'map') return openGlobe(); showView(t.dataset.view); }));
+$$('.tab').forEach(t => t.addEventListener('click', () => { if (t.dataset.view === 'map') return openGlobe(); showView(t.dataset.view === 'book' && hasHome() ? 'home' : t.dataset.view); }));
+$('#homeBack').addEventListener('click', () => showView('home'));
 $('#gearBtn').addEventListener('click', () => showView(currentView === 'settings' ? 'book' : 'settings'));
 // Add menu: new trip, previous trip, new passport, shared passport.
 function setAddMenu(open){
@@ -1744,7 +2106,7 @@ $('#addMenu').addEventListener('click', e => {
     else if (what === 'join') openJoin();
   }, 140);
 });
-function refreshOtherViews(){ if (currentView === 'map') renderMap(); else if (currentView === 'year') renderYear(); else if (currentView === 'stats') renderStats(); else if (currentView === 'settings') renderSettings(); }
+function refreshOtherViews(){ if (currentView === 'home') renderHome(); else if (currentView === 'map') renderMap(); else if (currentView === 'year') renderYear(); else if (currentView === 'stats') renderStats(); else if (currentView === 'settings') renderSettings(); }
 function countUp(root){ $$('[data-count]', root).forEach(el => { el.textContent = fmtNum(+el.dataset.count) + (el.dataset.suffix || ''); }); }
 function flagHTML(cc){ const c = countryCols(cc); return c.length ? `<span class="flag" aria-hidden="true">${c.map(x => `<i style="background:${x}"></i>`).join('')}</span>` : `<span class="flag" aria-hidden="true"><i style="background:var(--surface-2)"></i></span>`; }
 function emptyCard(title, text){ return `<div class="card hero"><div class="eyebrow">${title}</div><p style="margin-top:10px">${text}</p><button class="btn primary" data-go-add>Add a stamp</button> <button class="btn ghost small" data-go-sample>Load sample trips</button></div>`; }
@@ -1909,7 +2271,8 @@ function renderSettings(){
       ${sellsPlus() ? `<div class="card plus-card" id="plusCard">${plusCardHTML()}</div>` : ''}
       ${NATIVE ? `<div class="card"><h3>Trips in your photos</h3><p class="help">Stamped can look at where and when your photos were taken and find trips that aren't in your book yet. Or just say <b>"Hey Siri, find trips in Stamped."</b></p><button class="btn block" id="findTrips">Find trips in my photos</button></div>` : ''}
       <div class="card"><h3>Books</h3><p class="help">You have ${state.books.length} ${state.books.length===1?'book':'books'}. You can also tap the book name above your passport.</p><button class="btn block" id="manageBooks">Manage books & sharing</button></div>
-      <div class="card"><h3>Style</h3>${themeOptionsHTML()}</div>
+      <div class="card"><h3>Home screen</h3><p class="help">How the Passport tab opens. Your book is always one tap away.</p>${homeOptionsHTML()}</div>
+      <div class="card"><h3>Stamp style</h3>${themeOptionsHTML()}</div>
       <div class="card"><h3>Feel</h3>
         <div class="switch-row"><span>Stamp sound</span><label class="switch"><input type="checkbox" id="sSound" ${s.sound ? 'checked' : ''} aria-label="Stamp sound"><span></span></label></div>
         <div class="switch-row"><span>Vibration</span><label class="switch"><input type="checkbox" id="sHaptics" ${s.haptics ? 'checked' : ''} aria-label="Vibration"><span></span></label></div>
@@ -1936,7 +2299,7 @@ function renderSettings(){
   home.addEventListener('blur', () => setTimeout(() => { hs.classList.remove('open'); const m = cityByName(home.value); if (m){ state.settings.home = m.name; save(); } else { home.value = state.settings.home; } }, 160));
   hs.addEventListener('mousedown', e => e.preventDefault());
   hs.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (!b) return; const c = hs._res[+b.dataset.i]; home.value = c.name; state.settings.home = c.name; save(); hs.classList.remove('open'); toast(`Home set to ${c.name}.`); });
-  bindThemeOptions(root);
+  bindThemeOptions(root); bindHomeOptions(root);
   $('#sSound').addEventListener('change', e => { state.settings.sound = e.target.checked; save(); if (e.target.checked){ unlockAudio(); thunk(.6); } });
   $('#sHaptics').addEventListener('change', e => { state.settings.haptics = e.target.checked; save(); buzz(20); });
   const sa = $('#sArrivals'); if (sa) sa.addEventListener('change', e => { state.settings.arrivals = e.target.checked; save(); if (e.target.checked){ state.settings.lastArrival = ''; NATIVE.locate({prompt:true}).catch(() => toast('Location is off for Stamped. Turn it on in Settings › Stamped › Location.')); } });
@@ -4078,7 +4441,8 @@ async function globeRefresh(){ if (!globeOpen) return; globeData = await globePi
 function globeRefreshSoon(){ clearTimeout(globeRefreshT); globeRefreshT = setTimeout(globeRefresh, 120); }
 function setGlobeChrome(on){
   const meta = document.querySelector('meta[name=theme-color]');
-  if (meta) meta.content = on ? (GLOBE_THEMES[state.settings.theme] || GLOBE_THEMES.classic).bg[0] : (getComputedStyle(document.documentElement).getPropertyValue('--frame').trim() || '#0F2A5C');
+  if (!on) return setStatusColour();
+  if (meta) meta.content = (GLOBE_THEMES[state.settings.theme] || GLOBE_THEMES.classic).bg[0];
 }
 function mountGlobe(){
   if (globeMounted) return; globeMounted = true;
@@ -4323,6 +4687,9 @@ settleThenReveal();
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') widgetsSoon(0); if (document.visibilityState === 'visible') refreshCloud(); if (document.visibilityState === 'visible' && state.settings.onboarded && !document.documentElement.classList.contains('booting')){ if (!runDepartures()){ if (track.querySelector('.countdown')) renderBook(); const shown = onThisDay(); setTimeout(checkArrival, shown ? 9500 : 700); } } });
 document.documentElement.dataset.theme = THEMES[state.settings.theme] ? state.settings.theme : 'classic';
 applyTheme(document.documentElement.dataset.theme, false);
+applyHomeStyle(state.settings.homeStyle);
+if (hasHome()) showView('home');
+window.StampedHome = {style: k => { applyHomeStyle(k); save(); showView('home'); }, show: v => showView(v)};
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => renderBook());
 })();
 </script>
