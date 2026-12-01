@@ -3436,6 +3436,23 @@ const Globe = (() => {
   function viewAngle(){ const r = R(), diag = Math.hypot(W, H) / 2; return diag >= r ? Math.PI / 2 : Math.asin(diag / r) + 0.05; }
 
   // --- drawing
+  // Colour helpers and a fine noise texture: gradients on a canvas band into visible stripes,
+  // and a faint grain over them breaks the stripes up.
+  function hexRgb(h){ h = h.replace('#', ''); return [0, 2, 4].map(i => parseInt(h.substr(i, 2), 16)); }
+  function mix(a, b, t){ const x = hexRgb(a), y = hexRgb(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join(''); }
+  let noise = null;
+  function grain(){
+    if (!noise){
+      const n = document.createElement('canvas'); n.width = n.height = 96;
+      const c = n.getContext('2d'), img = c.createImageData(96, 96);
+      for (let i = 0; i < img.data.length; i += 4){ const v = Math.random() * 255; img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 255; }
+      c.putImageData(img, 0, 0); noise = ctx.createPattern(n, 'repeat');
+    }
+    ctx.save(); ctx.globalAlpha = 0.045; ctx.globalCompositeOperation = 'overlay';
+    ctx.beginPath(); path({type:'Sphere'}); ctx.clip();
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = noise; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.restore();
+  }
   function makeStars(){ stars = []; let s = 7; const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280; for (let i = 0; i < 140; i++) stars.push([rnd(), rnd(), rnd() * 1.3 + 0.3, rnd()]); }
   function fontFor(size, weight, kind){ return `${weight} ${size}px ${kind === 'head' ? fonts.head : fonts.body}`; }
   let drawMs = 0;
@@ -3447,10 +3464,6 @@ const Globe = (() => {
   }
   function draw(){
     const t0 = performance.now(); try { drawInner(); } finally { drawMs = performance.now() - t0; }
-    if (interacting()){
-      if (drawMs > 22 && !lowRes && (window.devicePixelRatio || 1) > 1){ setRes(true); dirty = true; }
-      clearTimeout(sharpenT);
-    } else if (lowRes){ clearTimeout(sharpenT); sharpenT = setTimeout(() => { setRes(false); kick(); }, 180); }
   }
   const prof = {};
   function drawInner(){
@@ -3460,6 +3473,9 @@ const Globe = (() => {
     // space
     const bg = ctx.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, t.bg[0]); bg.addColorStop(1, t.bg[1]);
     ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    ctx.save(); ctx.globalAlpha = 0.035; ctx.globalCompositeOperation = 'overlay'; ctx.setTransform(1, 0, 0, 1, 0, 0);
+    if (noise){ ctx.fillStyle = noise; ctx.fillRect(0, 0, canvas.width, canvas.height); }
+    ctx.restore(); ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     if (r < Math.max(W, H)){
       ctx.fillStyle = t.star;
       for (const [x, y, s, a] of stars){ ctx.globalAlpha = 0.35 + a * 0.65; ctx.beginPath(); ctx.arc(x * W, y * H, s, 0, 6.283); ctx.fill(); }
@@ -3471,8 +3487,10 @@ const Globe = (() => {
     setProj();
     // ocean
     const sea = ctx.createRadialGradient(cx - r * 0.35, cy - r * 0.4, r * 0.1, cx, cy, r);
-    sea.addColorStop(0, t.sea[0]); sea.addColorStop(0.65, t.sea[1]); sea.addColorStop(1, t.sea[2]);
+    sea.addColorStop(0, t.sea[0]); sea.addColorStop(0.35, mix(t.sea[0], t.sea[1], 0.55)); sea.addColorStop(0.65, t.sea[1]);
+    sea.addColorStop(0.85, mix(t.sea[1], t.sea[2], 0.6)); sea.addColorStop(1, t.sea[2]);
     ctx.fillStyle = sea; ctx.beginPath(); path({type:'Sphere'}); ctx.fill();
+    grain();
     ctx.lineWidth = 0.6; ctx.strokeStyle = t.grat; ctx.beginPath(); path(d3g.geoGraticule10()); ctx.stroke();
     if (!data) return;
     const fine = zoom >= 3.2 || (zoom >= 2.2 && !interacting());
@@ -3499,8 +3517,10 @@ const Globe = (() => {
     // shading: light from the top left, a soft shadow at the rim
     if (r < Math.max(W, H) * 1.5){
       const shade = ctx.createRadialGradient(cx - r * 0.4, cy - r * 0.45, r * 0.05, cx, cy, r * 1.02);
-      shade.addColorStop(0, 'rgba(255,255,255,.22)'); shade.addColorStop(0.5, 'rgba(255,255,255,0)'); shade.addColorStop(0.88, 'rgba(0,10,30,.08)'); shade.addColorStop(1, 'rgba(0,10,30,.32)');
+      shade.addColorStop(0, 'rgba(255,255,255,.22)'); shade.addColorStop(0.25, 'rgba(255,255,255,.1)'); shade.addColorStop(0.5, 'rgba(255,255,255,0)');
+      shade.addColorStop(0.75, 'rgba(0,10,30,.03)'); shade.addColorStop(0.88, 'rgba(0,10,30,.09)'); shade.addColorStop(1, 'rgba(0,10,30,.32)');
       ctx.fillStyle = shade; ctx.beginPath(); path({type:'Sphere'}); ctx.fill();
+      grain();
     }
     // routes
     for (const a of arcs){
