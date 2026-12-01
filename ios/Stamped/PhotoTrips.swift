@@ -60,13 +60,14 @@ final class PhotoTrips {
     }
 
     /// `home` is the person's home city from the page, if they set one.
-    func scan(home: CLLocationCoordinate2D?, _ completion: @escaping ([String: Any]) -> Void) {
+    /// `deep` looks harder: single-photo places and short trips count too.
+    func scan(home: CLLocationCoordinate2D?, deep: Bool = false, _ completion: @escaping ([String: Any]) -> Void) {
         authorize { [weak self] status in
             guard let self else { return }
             guard status == "ok" || status == "limited" else { completion(["status": status]); return }
             self.queue.async {
                 let points = self.loadPoints()
-                let trips = self.findTrips(points, home: home)
+                let trips = self.findTrips(points, home: home, deep: deep)
                 self.nameStops(trips) { named in
                     completion(["status": status, "scanned": points.count, "trips": named])
                 }
@@ -107,55 +108,74 @@ final class PhotoTrips {
     }()
     private func dayKey(_ d: Date) -> String { dayFormat.string(from: d) }
 
-    /// Home for each year: the ~25 km area with photos on the most days.
-    /// Handles moving house; a set home city wins when the photos agree it's nearby.
     private struct Cell { var days = Set<String>(); var lat = 0.0; var lon = 0.0; var n = 0
         mutating func add(_ p: Point, _ day: String) { days.insert(day); lat += p.lat; lon += p.lon; n += 1 }
         var center: CLLocation { CLLocation(latitude: lat / Double(n), longitude: lon / Double(n)) }
     }
 
-    /// Home for each year: the ~25 km area with photos on the most days.
-    /// Handles moving house. A home city set in the app is used for years
-    /// without a clear answer.
-    private func homes(_ points: [Point], fallback: CLLocationCoordinate2D?) -> (byYear: [Int: CLLocation], overall: CLLocation?) {
+    /// Where the person lives, estimated from their photos:
+    /// - for each year, the ~25 km area with photos on the most days;
+    /// - right now, the busiest area of the last four months;
+    /// - over all time, the busiest area (only if no year has a clear home);
+    /// - plus the home city set in the app.
+    /// Anything within 100 km of any of these is home turf, not a trip, so
+    /// regular spots near home (the gym, the in-laws, the cottage up the road)
+    /// stop showing up in favour of real trips.
+    private struct Homes { var byYear: [Int: CLLocation] = [:]; var always: [CLLocation] = [] }
+    private func homes(_ points: [Point], fallback: CLLocationCoordinate2D?) -> Homes {
         let cal = Calendar.current
         var cells: [Int: [String: Cell]] = [:]
         var all: [String: Cell] = [:]
+        var recent: [String: Cell] = [:]
+        let recentFrom = Date().addingTimeInterval(-120 * 86400)
         for p in points {
             let key = "\(Int((p.lat * 4).rounded())),\(Int((p.lon * 4).rounded()))"
             let year = cal.component(.year, from: p.time)
             let day = dayKey(p.time)
             cells[year, default: [:]][key, default: Cell()].add(p, day)
             all[key, default: Cell()].add(p, day)
+            if p.time > recentFrom { recent[key, default: Cell()].add(p, day) }
         }
-        var overall = all.values.max(by: { $0.days.count < $1.days.count })?.center
-        if let fallback { overall = CLLocation(latitude: fallback.latitude, longitude: fallback.longitude) }
-        var byYear: [Int: CLLocation] = [:]
+        var h = Homes()
         for (year, yc) in cells {
-            if let best = yc.values.max(by: { $0.days.count < $1.days.count }), best.days.count >= 15 {
-                byYear[year] = best.center
+            if let best = yc.values.max(by: { $0.days.count < $1.days.count }), best.days.count >= 8 {
+                h.byYear[year] = best.center
             }
         }
-        return (byYear, overall)
+        if let now = recent.values.max(by: { $0.days.count < $1.days.count }), now.days.count >= 4 { h.always.append(now.center) }
+        // The all-time busiest area only stands in when no year has a clear home,
+        // so a place you've moved away from can still count as a trip.
+        if h.byYear.isEmpty, let ever = all.values.max(by: { $0.days.count < $1.days.count }), ever.days.count >= 20 { h.always.append(ever.center) }
+        if let fallback { h.always.append(CLLocation(latitude: fallback.latitude, longitude: fallback.longitude)) }
+        return h
+    }
+
+    private func nearHome(_ p: Point, _ h: Homes, year: Int) -> Bool {
+        let loc = p.location
+        if let y = h.byYear[year] ?? nearestYear(h, year), loc.distance(from: y) / 1000 < Self.awayKm { return true }
+        return h.always.contains { loc.distance(from: $0) / 1000 < Self.awayKm }
+    }
+    private func nearestYear(_ h: Homes, _ year: Int) -> CLLocation? {
+        guard let y = h.byYear.keys.min(by: { abs($0 - year) < abs($1 - year) }) else { return nil }
+        return h.byYear[y]
     }
 
     private struct Stop { var points: [Point]; var lat: Double; var lon: Double }
 
-    private func findTrips(_ points: [Point], home: CLLocationCoordinate2D?) -> [[Stop]] {
+    private func findTrips(_ points: [Point], home: CLLocationCoordinate2D?, deep: Bool) -> [[Stop]] {
         guard !points.isEmpty else { return [] }
         let h = homes(points, fallback: home)
         let cal = Calendar.current
         var trips: [[Point]] = []
         var current: [Point] = []
+        let gap: TimeInterval = (deep ? 4 : 3) * 86400
         for p in points {
             let year = cal.component(.year, from: p.time)
-            let homeLoc = h.byYear[year] ?? h.overall
-            let km = homeLoc.map { p.location.distance(from: $0) / 1000 } ?? .infinity
-            if km < Self.awayKm {
+            if nearHome(p, h, year: year) {
                 if !current.isEmpty { trips.append(current); current = [] }
                 continue
             }
-            if let last = current.last, p.time.timeIntervalSince(last.time) > 3 * 86400 {
+            if let last = current.last, p.time.timeIntervalSince(last.time) > gap {
                 trips.append(current); current = []
             }
             current.append(p)
@@ -177,7 +197,7 @@ final class PhotoTrips {
         trips = joined
 
         var out: [[Stop]] = []
-        for trip in trips where trip.count >= 3 {
+        for trip in trips where trip.count >= (deep ? 2 : 3) {
             var stops: [Stop] = []
             for p in trip {
                 if let i = stops.firstIndex(where: { CLLocation(latitude: $0.lat, longitude: $0.lon).distance(from: p.location) / 1000 < Self.stopKm }) {
@@ -192,7 +212,7 @@ final class PhotoTrips {
             // Drop pass-through spots (a photo or two at an airport or on the road).
             // Drop pass-through spots, then centre each place on where most
             // of its photos were taken (so it's named after the town, not a midpoint).
-            let kept = stops.filter { $0.points.count >= 2 }.map(Self.recentre)
+            let kept = stops.filter { $0.points.count >= (deep ? 1 : 2) }.map(Self.recentre)
             if !kept.isEmpty { out.append(kept.sorted { $0.points[0].time < $1.points[0].time }) }
         }
         return Array(out.reversed()) // newest first

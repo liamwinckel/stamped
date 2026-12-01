@@ -176,7 +176,7 @@ final class WebViewController: UIViewController {
             if let lat = (body["homeLat"] as? NSNumber)?.doubleValue, let lon = (body["homeLon"] as? NSNumber)?.doubleValue {
                 home = CLLocationCoordinate2D(latitude: lat, longitude: lon)
             }
-            photoTrips.scan(home: home) { result in reply(result, nil) }
+            photoTrips.scan(home: home, deep: (body["deep"] as? Bool) ?? false) { result in reply(result, nil) }
         case "photoAccess":
             let status = PHPhotoLibrary.authorizationStatus(for: .readWrite)
             reply(status == .authorized ? "ok" : status == .limited ? "limited" : status == .notDetermined ? "notDetermined" : "denied", nil)

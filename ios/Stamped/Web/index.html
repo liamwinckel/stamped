@@ -2782,9 +2782,9 @@ function renderSettings(){
   $('#sName').addEventListener('input', e => { state.settings.name = e.target.value; save(); });
   const home = $('#sHome'), hs = $('#homeSuggest');
   home.addEventListener('input', () => { const res = searchCities(home.value); hs._res = res; hs.innerHTML = res.map((c,i) => `<button type="button" data-i="${i}"><span>${esc(c.name)}</span><small>${esc(countryName(c.cc))}</small></button>`).join(''); hs.classList.toggle('open', res.length > 0); });
-  home.addEventListener('blur', () => setTimeout(() => { hs.classList.remove('open'); const m = cityByName(home.value); if (m){ state.settings.home = m.name; save(); } else { home.value = state.settings.home; } }, 160));
+  home.addEventListener('blur', () => setTimeout(() => { hs.classList.remove('open'); const m = cityByName(home.value); if (m){ state.settings.home = m.name; state.settings.homeSet = true; save(); } else { home.value = state.settings.home; } }, 160));
   hs.addEventListener('mousedown', e => e.preventDefault());
-  hs.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (!b) return; const c = hs._res[+b.dataset.i]; home.value = c.name; state.settings.home = c.name; save(); hs.classList.remove('open'); toast(`Home set to ${c.name}.`); });
+  hs.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (!b) return; const c = hs._res[+b.dataset.i]; home.value = c.name; state.settings.home = c.name; state.settings.homeSet = true; save(); hs.classList.remove('open'); toast(`Home set to ${c.name}.`); });
   bindThemeOptions(root); bindHomeOptions(root);
   $('#sSound').addEventListener('change', e => { state.settings.sound = e.target.checked; save(); if (e.target.checked){ unlockAudio(); thunk(.6); } });
   $('#sHaptics').addEventListener('change', e => { state.settings.haptics = e.target.checked; save(); buzz(20); });
@@ -3324,12 +3324,12 @@ function renderWelcome(dir){
   if (wlStep === 1){
     $('#wlName').addEventListener('input', e => { state.settings.name = e.target.value; save(); });
     $('#wlBook').addEventListener('input', e => { const v = e.target.value.trim(); if (v){ curBook().name = v; save(); } });
-    bindCityInput($('#wlHome'), $('#wlHomeSug'), c => { state.settings.home = c.name; save(); });
+    bindCityInput($('#wlHome'), $('#wlHomeSug'), c => { state.settings.home = c.name; state.settings.homeSet = true; save(); });
   }
   if (wlStep === 2) bindThemeOptions(W);
   $$('[data-wl]', W).forEach(b => b.addEventListener('click', () => {
     unlockAudio(); const a = b.dataset.wl;
-    if (a === 'next'){ if (wlStep === 1){ const m = cityByName($('#wlHome').value); if (m) state.settings.home = m.name; save(); } wlStep++; renderWelcome(1); buzz(8); }
+    if (a === 'next'){ if (wlStep === 1){ const m = cityByName($('#wlHome').value); if (m) state.settings.home = m.name; state.settings.homeSet = true; save(); } wlStep++; renderWelcome(1); buzz(8); }
     else if (a === 'back'){ wlStep--; renderWelcome(-1); }
     else if (a === 'skip' || a === 'empty') closeWelcome();
     else if (a === 'first') closeWelcome(() => openEditor());
@@ -3844,6 +3844,8 @@ function rangeLabel(a, b){
   if (ya === yb) return `${da} ${MONTHS[ma-1]} – ${db} ${MONTHS[mb-1]} ${ya}`;
   return `${da} ${MONTHS[ma-1]} ${ya} – ${db} ${MONTHS[mb-1]} ${yb}`;
 }
+function photoSeen(){ if (!Array.isArray(state.settings.photoSeen)) state.settings.photoSeen = []; return state.settings.photoSeen; }
+function markPhotoSeen(){ const seen = new Set(photoSeen()); foundTrips().forEach(t => t.stops.forEach(st => { if (!st.done) seen.add(st.key); })); state.settings.photoSeen = [...seen].slice(-1500); save(); }
 function photoHidden(){ if (!Array.isArray(state.settings.photoHidden)) state.settings.photoHidden = []; return state.settings.photoHidden; }
 function stopKey(st){ return `${st.start}|${Math.round(st.lat*10)},${Math.round(st.lon*10)}`; }
 function stopPlace(st){
@@ -3861,15 +3863,17 @@ function foundTrips(){
   if (!photoScan || !Array.isArray(photoScan.trips)) return [];
   const hidden = new Set(photoHidden());
   return photoScan.trips.map((t, i) => {
-    const stops = t.stops.map(st => { const c = stopPlace(st); return Object.assign({}, st, {c, key:stopKey(st), done:stopStamped(st, c)}); }).filter(st => !hidden.has(st.key));
+    const seen = new Set(photoSeen());
+    const stops = t.stops.map(st => { const c = stopPlace(st), key = stopKey(st); return Object.assign({}, st, {c, key, done:stopStamped(st, c), seen:seen.has(key)}); }).filter(st => !hidden.has(st.key));
     return {start:t.start, end:t.end, key:'t' + t.start + i, stops, locked: !hasPlus() && t.end < addDaysISO(todayISO(), -365)};
   }).filter(t => t.stops.length);
 }
-const newStops = () => foundTrips().filter(t => !t.locked).reduce((n, t) => n + t.stops.filter(st => !st.done).length, 0);
-async function scanPhotoTrips(){
+const newStops = () => foundTrips().filter(t => !t.locked).reduce((n, t) => n + t.stops.filter(st => !st.done && !st.seen).length, 0);
+async function scanPhotoTrips(deep){
   if (photoScanBusy) return photoScanBusy;
-  const home = state.settings.home && cityByName(state.settings.home);
-  photoScanBusy = NATIVE.photoTrips(home ? {lat:home.lat, lon:home.lon} : null)
+  // Only a home city the person actually chose; the built-in default could be wrong.
+  const home = state.settings.homeSet && state.settings.home && cityByName(state.settings.home);
+  photoScanBusy = NATIVE.photoTrips(home ? {lat:home.lat, lon:home.lon} : null, !!deep)
     .then(r => { photoScan = r; if (r && r.trips){ state.settings.photoScanAt = Date.now(); save(); } return r; })
     .finally(() => { photoScanBusy = null; });
   return photoScanBusy;
@@ -3903,21 +3907,23 @@ function ptRowHTML(st){
     ${st.done ? '<span class="pt-done">Stamped</span>' : `<button class="btn small primary" data-stamp>Stamp</button><button class="pt-x" data-hide aria-label="Not a trip">×</button>`}
   </div>${ptOpen === st.key ? `<div class="pt-pick" data-for="${esc(st.key)}">${st.assets.map(a => `<button class="pt-thumb${a === ptAsset(st) ? ' on' : ''}" data-choose="${esc(a)}" data-asset="${esc(a)}" aria-label="Use this photo"></button>`).join('')}</div>` : ''}`;
 }
-let ptOpen = null;
+let ptOpen = null, ptDeep = false;
 function ptBodyHTML(){
   const r = photoScan;
-  if (!r) return `<div class="pt-wait"><span class="pt-spin"></span>Looking through your photos…</div>`;
+  if (!r) return `<div class="pt-wait"><span class="pt-spin"></span>${ptDeep ? 'Looking deeper, past the trips you\'ve seen…' : 'Looking through your photos…'}</div>`;
   if (r.status === 'denied') return `<p class="help">Stamped can't see your photos yet. Allow access in Settings › Apps › Stamped › Photos, then try again.</p><a class="btn block" href="app-settings:">Open Settings</a>`;
   if (r.status === 'notDetermined') return `<p class="help">Allow photo access to find your trips.</p>`;
   const trips = foundTrips();
   const limited = r.status === 'limited' ? `<p class="help pt-note">You've shared only some photos with Stamped. To look through all of them, choose <b>Full Access</b> in Settings › Apps › Stamped › Photos. <a href="app-settings:">Open Settings</a></p>` : '';
   if (!trips.length) return limited + `<p class="help">${r.scanned ? `Looked through ${r.scanned.toLocaleString('en-CA')} photos with a location and didn't find any trips away from home.` : `None of your photos have a location saved. Turn on Location for the Camera app and new trips will show up here.`}</p>`;
   const locked = trips.filter(t => t.locked && t.stops.some(st => !st.done));
-  const fresh = trips.filter(t => !t.locked && t.stops.some(st => !st.done)), old = trips.filter(t => !t.stops.some(st => !st.done));
+  const fresh = trips.filter(t => !t.locked && t.stops.some(st => !st.done && !st.seen)), before = trips.filter(t => !t.locked && t.stops.some(st => !st.done) && !t.stops.some(st => !st.done && !st.seen)), old = trips.filter(t => !t.stops.some(st => !st.done));
   const lockedHTML = locked.length ? `<button class="pt-locked" data-unlock><span class="pt-lock-stack">${locked.slice(0, 3).map(t => `<span class="pt-thumb" data-asset="${esc(ptAsset(t.stops[0]))}"></span>`).join('')}</span><span class="grow"><b>${locked.length} older ${locked.length === 1 ? 'trip' : 'trips'} found</b><small>${locked.reduce((n, t) => n + t.stops.filter(st => !st.done).length, 0)} places from before ${MONTHS[new Date().getMonth()]} ${new Date().getFullYear() - 1}. Unlock with Plus.</small></span><span class="plan-badge">PLUS</span></button>` : '';
   const tripHTML = t => { const left = t.stops.filter(st => !st.done).length; const days = isoDays(t.start, t.end) + 1;
     return `<div class="pt-trip" data-trip="${esc(t.key)}"><div class="pt-head"><div><b>${rangeLabel(t.start, t.end)}</b><small>${days} ${days === 1 ? 'day' : 'days'} · ${t.stops.length} ${t.stops.length === 1 ? 'place' : 'places'}</small></div>${left > 1 ? `<button class="btn small" data-all>Stamp all ${left}</button>` : ''}</div>${t.stops.map(ptRowHTML).join('')}</div>`; };
-  return limited + (fresh.length ? fresh.map(tripHTML).join('') : (locked.length ? '' : `<p class="help">Every trip in your photos is already in your book.</p>`)) + lockedHTML +
+  const none = before.length ? `<p class="help pt-note">${ptDeep ? `Looked deeper through ${(r.scanned || 0).toLocaleString('en-CA')} photos. No new trips beyond the ones you've already seen.` : `No new trips since you last looked.`}</p>` : `<p class="help">Every trip in your photos is already in your book.</p>`;
+  return limited + (fresh.length ? (ptDeep ? `<p class="help pt-note">New this time: ${fresh.length} ${fresh.length === 1 ? 'trip' : 'trips'} you haven't seen.</p>` : '') + fresh.map(tripHTML).join('') : (locked.length ? '' : none)) + lockedHTML +
+    (before.length ? `<details class="pt-old"${fresh.length ? '' : ' open'}><summary class="help">${before.length} ${before.length === 1 ? 'trip' : 'trips'} shown before</summary>${before.map(tripHTML).join('')}</details>` : '') +
     (old.length ? `<details class="pt-old"><summary class="help">${old.length} ${old.length === 1 ? 'trip' : 'trips'} already in your book</summary>${old.map(tripHTML).join('')}</details>` : '');
 }
 async function loadPtThumbs(){
@@ -3942,7 +3948,7 @@ function afterStamping(list){
 }
 async function openPhotoTrips(){
   if (!NATIVE || !NATIVE.photoTrips) return;
-  openSheet(`<h2 id="sheetTitle">Trips in your photos</h2><p class="sheet-sub">Found from where and when your photos were taken. Stamp the places you want in your book.</p><div id="ptBody"></div><button class="btn block" id="ptRescan" style="margin-top:14px">Look again</button>`);
+  openSheet(`<h2 id="sheetTitle">Trips in your photos</h2><p class="sheet-sub">Found from where and when your photos were taken. Stamp the places you want in your book.</p><div id="ptBody"></div><button class="btn block" id="ptRescan" style="margin-top:14px">Look again</button>`, () => { if (photoScan && photoScan.trips) markPhotoSeen(); });
   const body = $('#ptBody');
   body.addEventListener('click', async e => {
     const row = e.target.closest('.pt-row'), tripEl = e.target.closest('.pt-trip');
@@ -3960,7 +3966,8 @@ async function openPhotoTrips(){
     const made = []; for (const st of stops){ const s = await stampStop(t, st); if (s) made.push(s); }
     afterStamping(made); renderPt();
   });
-  $('#ptRescan').addEventListener('click', async e => { e.currentTarget.disabled = true; photoScan = null; renderPt(); await scanPhotoTrips().catch(() => {}); renderPt(); const b = $('#ptRescan'); if (b) b.disabled = false; });
+  $('#ptRescan').addEventListener('click', async e => { e.currentTarget.disabled = true; markPhotoSeen(); ptDeep = true; photoScan = null; renderPt(); await scanPhotoTrips(true).catch(() => {}); renderPt(); const b = $('#ptRescan'); if (b){ b.disabled = false; b.textContent = 'Look again'; } });
+  ptDeep = false;
   if (!photoScan || Date.now() - (state.settings.photoScanAt || 0) > 10 * 60e3) { photoScan = null; renderPt(); try { await scanPhotoTrips(); } catch(e){ photoScan = {status:'error', trips:[]}; } }
   renderPt();
 }

@@ -38,7 +38,7 @@ enum NativeBridge {
         buyPlus: (id) => call({ type: 'buyPlus', id }),
         restorePlus: () => call({ type: 'restorePlus' }),
         managePlus: () => call({ type: 'managePlus' }),
-        photoTrips: (home) => call(Object.assign({ type: 'photoTrips' }, home ? { homeLat: home.lat, homeLon: home.lon } : {})),
+        photoTrips: (home, deep) => call(Object.assign({ type: 'photoTrips', deep: !!deep }, home ? { homeLat: home.lat, homeLon: home.lon } : {})),
         photoAccess: () => call({ type: 'photoAccess' }),
         photoImage: (id, max) => call({ type: 'photoImage', id, max: max || 1400 }),
         readAutosave: () => call({ type: 'readAutosave' })
