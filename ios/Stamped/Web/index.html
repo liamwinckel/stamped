@@ -417,6 +417,57 @@ html[data-theme=night] .toast{background:#F2F5FB;color:#0A1428}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
+.globe{position:fixed;left:0;top:0;width:100%;height:var(--H,100dvh);z-index:35;background:#06152F;opacity:0;transition:opacity .32s var(--ease);touch-action:none;overflow:hidden}
+.globe.open{opacity:1}
+.globe canvas{position:absolute;inset:0;display:block;touch-action:none;cursor:grab}
+html.globe-mode .tabs,html.globe-mode .add-btn{visibility:hidden}
+.g-top{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 8px);display:flex;gap:10px;padding:0 14px;align-items:center;pointer-events:none}
+.g-top>*{pointer-events:auto}
+.g-btn,.g-search{background:rgba(9,22,48,.55);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 20px rgba(0,0,0,.25);color:#fff}
+.g-btn{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;flex:none;cursor:pointer;transition:transform .2s var(--spring)}
+.g-btn:active{transform:scale(.92)}
+.g-btn svg{width:20px;height:20px}
+.g-search{flex:1;min-width:0;height:46px;border-radius:23px;display:flex;align-items:center;gap:8px;padding:0 16px}
+.g-search svg{width:18px;height:18px;flex:none;opacity:.75}
+.g-search input{flex:1;min-width:0;border:0;background:none;color:#fff;font:500 16px var(--body,Inter,system-ui,sans-serif);outline:none;-webkit-appearance:none}
+.g-search input::placeholder{color:rgba(255,255,255,.6)}
+.g-search input::-webkit-search-cancel-button{display:none}
+.g-results,.g-layers{position:absolute;top:calc(env(safe-area-inset-top) + 64px);left:14px;right:14px;z-index:2;border-radius:22px;padding:6px;background:color-mix(in srgb,var(--surface) 94%,transparent);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:0 18px 50px rgba(0,0,0,.35);color:var(--ink);animation:bmIn .3s var(--spring) both;max-height:55dvh;overflow-y:auto}
+.g-layers{left:auto;width:250px}
+.g-res,.g-layers button{display:flex;align-items:center;gap:12px;width:100%;padding:10px;border:0;border-radius:14px;background:none;color:inherit;text-align:left;cursor:pointer;font:inherit}
+.g-res:active,.g-layers button:active{background:var(--surface-2)}
+.g-res b{display:block;font-weight:650;font-size:15px}.g-res small{display:block;color:var(--muted);font-size:12.5px}
+.g-res small .flag,.g-card small .flag{display:inline-flex;width:18px;height:12px;border-radius:2px;vertical-align:-1px;margin-right:4px}
+.g-res-ico{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;flex:none;background:var(--surface-2);color:var(--ink)}
+.g-res-ico svg{width:18px;height:18px}
+.g-res-ico.stamp,.g-res-ico.landmark{background:color-mix(in srgb,var(--eyebrow) 22%,transparent);color:var(--accent-text,var(--ink))}
+.g-res-ico.park,.g-res-ico.nature{background:rgba(47,143,91,.16);color:#2F8F5B}
+.g-layers button{font-size:15px;font-weight:600}
+.g-layers button svg{width:19px;height:19px;opacity:.35}
+.g-layers button.on svg{opacity:1;color:var(--eyebrow)}
+.g-layers hr{border:0;height:1px;background:var(--line);margin:4px 8px}
+.g-caption{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 70px);transform:translate(-50%,-8px);opacity:0;padding:9px 16px;border-radius:999px;background:rgba(9,22,48,.7);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;font:600 14px var(--body,Inter,system-ui,sans-serif);white-space:nowrap;transition:opacity .3s,transform .4s var(--spring);pointer-events:none}
+.g-caption.on{opacity:1;transform:translate(-50%,0)}
+.g-card{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);max-width:460px;margin:0 auto;padding:16px;border-radius:26px;background:var(--surface);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.4),0 0 0 1px rgba(255,255,255,.06)}
+.g-card.in{animation:gIn .45s var(--spring) both}
+@keyframes gIn{from{opacity:0;transform:translateY(16px) scale(.97)}}
+.g-head{display:flex;align-items:center;gap:12px;min-height:52px}
+.g-head>div{flex:1;min-width:0}
+.g-head b{display:block;font:700 19px/1.2 var(--head);letter-spacing:-.2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.g-head small{display:block;color:var(--muted);font-size:13.5px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.g-ico{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--eyebrow) 22%,transparent);color:var(--accent-text,var(--ink))}
+.g-ico svg{width:24px;height:24px}
+.g-ico.park,.g-ico.nature{background:rgba(47,143,91,.16);color:#2F8F5B}
+.g-ico.wish{color:var(--eyebrow)}
+.g-stamp{width:58px;height:58px;flex:none;transform:rotate(-6deg)}
+.g-stamp svg{width:100%;height:100%}
+.g-x{width:34px;height:34px;border-radius:50%;border:0;background:var(--surface-2);color:var(--muted);display:grid;place-items:center;flex:none;cursor:pointer}
+.g-x svg{width:16px;height:16px}
+.g-acts{display:flex;gap:8px;margin-top:14px}
+.g-acts .btn{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;margin:0;white-space:nowrap;font-size:15px;padding-left:10px;padding-right:10px}
+.g-acts .btn svg{width:18px;height:18px}
+.g-acts .g-more{flex:0 0 52px;padding:0}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .pt-trip{margin:0 0 18px}
 .pt-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0 4px;border-bottom:1px solid var(--line)}
 .pt-head b{font-weight:700;font-size:15px}.pt-head small{display:block;color:var(--muted);font-size:12.5px}
@@ -653,6 +704,18 @@ html.lockh .pick-list{max-height:calc(var(--H) * .52)}
   <button class="tab" data-view="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg>Stats</button>
 </nav>
 
+<div class="globe" id="globe" hidden role="dialog" aria-label="Map">
+  <canvas aria-label="Globe with your stamps. Drag to turn it, pinch to zoom, hold to drop a pin."></canvas>
+  <div class="g-top">
+    <button class="g-btn" id="gClose" aria-label="Close map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <label class="g-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></svg><input id="gSearch" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Cities, parks, landmarks"></label>
+    <button class="g-btn" id="gLayers" aria-label="Map options"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l9 4.8-9 4.8-9-4.8z"/><path d="M3 12.2l9 4.8 9-4.8M3 16.2l9 4.8 9-4.8" opacity=".7"/></svg></button>
+  </div>
+  <div class="g-results" id="gResults" hidden></div>
+  <div class="g-layers" id="gLayersMenu" hidden></div>
+  <div class="g-caption" id="gCaption"></div>
+  <div class="g-card" id="gCard"></div>
+</div>
 <div class="add-scrim" id="addScrim"></div>
 <div class="bm-scrim" id="bmScrim"></div>
 <button class="book-switch bm-echo" id="bmEcho" aria-label="Close passport menu"></button>
@@ -928,7 +991,7 @@ function initBooks(){
 initBooks();
 function curBook(){ return state.books.find(b => b.id === state.current) || state.books[0]; }
 function isMine(s){ return !s.uid || s.uid === state.settings.uid; }
-function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); storageOK = true; } catch(e){ storageOK = false; } scheduleBackupCache(); }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); storageOK = true; } catch(e){ storageOK = false; } scheduleBackupCache(); if (typeof globeOpen !== 'undefined' && globeOpen) globeRefreshSoon(); }
 let backupCache = null, cacheTimer = null;
 function scheduleBackupCache(){ backupCache = null; clearTimeout(cacheTimer); cacheTimer = setTimeout(() => { if (typeof buildBackup === 'function') buildBackup().then(t => { backupCache = t; queueAutosave(t); }); }, 250); }
 
@@ -1641,7 +1704,7 @@ function showView(v){
   window.scrollTo(0, 0);
   $$('.view').forEach(el => el.classList.remove('calm'));
 }
-$$('.tab').forEach(t => t.addEventListener('click', () => { if (t.dataset.view === 'map' && NATIVE && NATIVE.openMap) return openNativeMap(); showView(t.dataset.view); }));
+$$('.tab').forEach(t => t.addEventListener('click', () => { if (t.dataset.view === 'map') return openGlobe(); showView(t.dataset.view); }));
 $('#gearBtn').addEventListener('click', () => showView(currentView === 'settings' ? 'book' : 'settings'));
 // Add menu: new trip, previous trip, new passport, shared passport.
 function setAddMenu(open){
@@ -3294,6 +3357,547 @@ function bindPlusCard(){
   const rs = $('#plusRestore2'); if (rs && !rs.dataset.b){ rs.dataset.b = 1; rs.addEventListener('click', async () => { rs.textContent = 'Checking…'; let ok = false; try { ok = await NATIVE.restorePlus(); } catch(e){} await refreshPlus(); toast(ok ? 'Plus restored. Welcome back.' : 'No Plus purchase found for this Apple ID.'); }); }
 }
 
+/* d3-geo (BSD licence), bundled for the globe */
+var d3g=(()=>{var gt=Object.defineProperty;var jr=Object.getOwnPropertyDescriptor;var br=Object.getOwnPropertyNames;var ne=Object.prototype.hasOwnProperty;var te=(n,t)=>{for(var e in t)gt(n,e,{get:t[e],enumerable:!0})},re=(n,t,e,r)=>{if(t&&typeof t=="object"||typeof t=="function")for(let o of br(t))!ne.call(n,o)&&o!==e&&gt(n,o,{get:()=>t[o],enumerable:!(r=jr(t,o))||r.enumerable});return n};var ee=n=>re(gt({},"__esModule",{value:!0}),n);var Ye={};te(Ye,{geoCentroid:()=>Rt,geoCircle:()=>qt,geoContains:()=>_t,geoDistance:()=>dn,geoGraticule10:()=>$t,geoInterpolate:()=>Dt,geoOrthographic:()=>er,geoPath:()=>Vt});var O=class{constructor(){this._partials=new Float64Array(32),this._n=0}add(t){let e=this._partials,r=0;for(let o=0;o<this._n&&o<32;o++){let i=e[o],u=t+i,f=Math.abs(t)<Math.abs(i)?t-(u-i):i-(u-t);f&&(e[r++]=f),t=u}return e[r]=t,this._n=r+1,this}valueOf(){let t=this._partials,e=this._n,r,o,i,u=0;if(e>0){for(u=t[--e];e>0&&(r=u,o=t[--e],u=r+o,i=o-(u-r),!i););e>0&&(i<0&&t[e-1]<0||i>0&&t[e-1]>0)&&(o=i*2,r=u+o,o==r-u&&(u=r))}return u}};function*oe(n){for(let t of n)yield*t}function hn(n){return Array.from(oe(n))}function fn(n,t,e){n=+n,t=+t,e=(o=arguments.length)<2?(t=n,n=0,1):o<3?1:+e;for(var r=-1,o=Math.max(0,Math.ceil((t-n)/e))|0,i=new Array(o);++r<o;)i[r]=n+r*e;return i}var M=1e-6,sn=1e-12,N=Math.PI,U=N/2,ht=N/4,H=N*2,G=180/N,P=N/180,z=Math.abs,or=Math.atan,B=Math.atan2,w=Math.cos,Pn=Math.ceil;var Bn=Math.hypot;var S=Math.sin,ir=Math.sign||function(n){return n>0?1:n<0?-1:0},X=Math.sqrt;function ar(n){return n>1?0:n<-1?N:Math.acos(n)}function W(n){return n>1?U:n<-1?-U:Math.asin(n)}function vt(n){return(n=S(n/2))*n}function D(){}function Zn(n,t){n&&fr.hasOwnProperty(n.type)&&fr[n.type](n,t)}var ur={Feature:function(n,t){Zn(n.geometry,t)},FeatureCollection:function(n,t){for(var e=n.features,r=-1,o=e.length;++r<o;)Zn(e[r].geometry,t)}},fr={Sphere:function(n,t){t.sphere()},Point:function(n,t){n=n.coordinates,t.point(n[0],n[1],n[2])},MultiPoint:function(n,t){for(var e=n.coordinates,r=-1,o=e.length;++r<o;)n=e[r],t.point(n[0],n[1],n[2])},LineString:function(n,t){xt(n.coordinates,t,0)},MultiLineString:function(n,t){for(var e=n.coordinates,r=-1,o=e.length;++r<o;)xt(e[r],t,0)},Polygon:function(n,t){lr(n.coordinates,t)},MultiPolygon:function(n,t){for(var e=n.coordinates,r=-1,o=e.length;++r<o;)lr(e[r],t)},GeometryCollection:function(n,t){for(var e=n.geometries,r=-1,o=e.length;++r<o;)Zn(e[r],t)}};function xt(n,t,e){var r=-1,o=n.length-e,i;for(t.lineStart();++r<o;)i=n[r],t.point(i[0],i[1],i[2]);t.lineEnd()}function lr(n,t){var e=-1,r=n.length;for(t.polygonStart();++e<r;)xt(n[e],t,1);t.polygonEnd()}function b(n,t){n&&ur.hasOwnProperty(n.type)?ur[n.type](n,t):Zn(n,t)}function qn(n){return[B(n[1],n[0]),W(n[2])]}function rn(n){var t=n[0],e=n[1],r=w(e);return[r*w(t),r*S(t),S(e)]}function An(n,t){return n[0]*t[0]+n[1]*t[1]+n[2]*t[2]}function vn(n,t){return[n[1]*t[2]-n[2]*t[1],n[2]*t[0]-n[0]*t[2],n[0]*t[1]-n[1]*t[0]]}function Wn(n,t){n[0]+=t[0],n[1]+=t[1],n[2]+=t[2]}function Cn(n,t){return[n[0]*t,n[1]*t,n[2]*t]}function Nn(n){var t=X(n[0]*n[0]+n[1]*n[1]+n[2]*n[2]);n[0]/=t,n[1]/=t,n[2]/=t}var zn,Hn,Un,Jn,Kn,Qn,Vn,kn,St,Et,yt,cr,dr,J,K,Q,nn={sphere:D,point:wt,lineStart:pr,lineEnd:sr,polygonStart:function(){nn.lineStart=ue,nn.lineEnd=fe},polygonEnd:function(){nn.lineStart=pr,nn.lineEnd=sr}};function wt(n,t){n*=P,t*=P;var e=w(t);In(e*w(n),e*S(n),S(t))}function In(n,t,e){++zn,Un+=(n-Un)/zn,Jn+=(t-Jn)/zn,Kn+=(e-Kn)/zn}function pr(){nn.point=ie}function ie(n,t){n*=P,t*=P;var e=w(t);J=e*w(n),K=e*S(n),Q=S(t),nn.point=ae,In(J,K,Q)}function ae(n,t){n*=P,t*=P;var e=w(t),r=e*w(n),o=e*S(n),i=S(t),u=B(X((u=K*i-Q*o)*u+(u=Q*r-J*i)*u+(u=J*o-K*r)*u),J*r+K*o+Q*i);Hn+=u,Qn+=u*(J+(J=r)),Vn+=u*(K+(K=o)),kn+=u*(Q+(Q=i)),In(J,K,Q)}function sr(){nn.point=wt}function ue(){nn.point=le}function fe(){mr(cr,dr),nn.point=wt}function le(n,t){cr=n,dr=t,n*=P,t*=P,nn.point=mr;var e=w(t);J=e*w(n),K=e*S(n),Q=S(t),In(J,K,Q)}function mr(n,t){n*=P,t*=P;var e=w(t),r=e*w(n),o=e*S(n),i=S(t),u=K*i-Q*o,f=Q*r-J*i,s=J*o-K*r,m=Bn(u,f,s),a=W(m),l=m&&-a/m;St.add(l*u),Et.add(l*f),yt.add(l*s),Hn+=a,Qn+=a*(J+(J=r)),Vn+=a*(K+(K=o)),kn+=a*(Q+(Q=i)),In(J,K,Q)}function Rt(n){zn=Hn=Un=Jn=Kn=Qn=Vn=kn=0,St=new O,Et=new O,yt=new O,b(n,nn);var t=+St,e=+Et,r=+yt,o=Bn(t,e,r);return o<sn&&(t=Qn,e=Vn,r=kn,Hn<M&&(t=Un,e=Jn,r=Kn),o=Bn(t,e,r),o<sn)?[NaN,NaN]:[B(e,t)*G,W(r/o)*G]}function cn(n){return function(){return n}}function Ln(n,t){function e(r,o){return r=n(r,o),t(r[0],r[1])}return n.invert&&t.invert&&(e.invert=function(r,o){return r=t.invert(r,o),r&&n.invert(r[0],r[1])}),e}function Mt(n,t){return z(n)>N&&(n-=Math.round(n/H)*H),[n,t]}Mt.invert=Mt;function jn(n,t,e){return(n%=H)?t||e?Ln(hr(n),vr(t,e)):hr(n):t||e?vr(t,e):Mt}function gr(n){return function(t,e){return t+=n,z(t)>N&&(t-=Math.round(t/H)*H),[t,e]}}function hr(n){var t=gr(n);return t.invert=gr(-n),t}function vr(n,t){var e=w(n),r=S(n),o=w(t),i=S(t);function u(f,s){var m=w(s),a=w(f)*m,l=S(f)*m,p=S(s),g=p*e+a*r;return[B(l*o-g*i,a*e-p*r),W(g*o+l*i)]}return u.invert=function(f,s){var m=w(s),a=w(f)*m,l=S(f)*m,p=S(s),g=p*o-l*i;return[B(l*o+p*i,a*e+g*r),W(g*e-a*r)]},u}function Pt(n,t,e,r,o,i){if(e){var u=w(t),f=S(t),s=r*e;o==null?(o=t+r*H,i=t-s/2):(o=xr(u,o),i=xr(u,i),(r>0?o<i:o>i)&&(o+=r*H));for(var m,a=o;r>0?a>i:a<i;a-=s)m=qn([u,-f*w(a),-f*S(a)]),n.point(m[0],m[1])}}function xr(n,t){t=rn(t),t[0]-=n,Nn(t);var e=ar(-t[1]);return((-t[2]<0?-e:e)+H-M)%H}function qt(){var n=cn([0,0]),t=cn(90),e=cn(2),r,o,i={point:u};function u(s,m){r.push(s=o(s,m)),s[0]*=G,s[1]*=G}function f(){var s=n.apply(this,arguments),m=t.apply(this,arguments)*P,a=e.apply(this,arguments)*P;return r=[],o=jn(-s[0]*P,-s[1]*P,0).invert,Pt(i,m,a,1),s={type:"Polygon",coordinates:[r]},r=o=null,s}return f.center=function(s){return arguments.length?(n=typeof s=="function"?s:cn([+s[0],+s[1]]),f):n},f.radius=function(s){return arguments.length?(t=typeof s=="function"?s:cn(+s),f):t},f.precision=function(s){return arguments.length?(e=typeof s=="function"?s:cn(+s),f):e},f}function bn(){var n=[],t;return{point:function(e,r,o){t.push([e,r,o])},lineStart:function(){n.push(t=[])},lineEnd:D,rejoin:function(){n.length>1&&n.push(n.pop().concat(n.shift()))},result:function(){var e=n;return n=[],t=null,e}}}function xn(n,t){return z(n[0]-t[0])<M&&z(n[1]-t[1])<M}function nt(n,t,e,r){this.x=n,this.z=t,this.o=e,this.e=r,this.v=!1,this.n=this.p=null}function tt(n,t,e,r,o){var i=[],u=[],f,s;if(n.forEach(function(d){if(!((R=d.length-1)<=0)){var R,v=d[0],x=d[R],y;if(xn(v,x)){if(!v[2]&&!x[2]){for(o.lineStart(),f=0;f<R;++f)o.point((v=d[f])[0],v[1]);o.lineEnd();return}x[0]+=2*M}i.push(y=new nt(v,d,null,!0)),u.push(y.o=new nt(v,null,y,!1)),i.push(y=new nt(x,d,null,!1)),u.push(y.o=new nt(x,null,y,!0))}}),!!i.length){for(u.sort(t),Sr(i),Sr(u),f=0,s=u.length;f<s;++f)u[f].e=e=!e;for(var m=i[0],a,l;;){for(var p=m,g=!0;p.v;)if((p=p.n)===m)return;a=p.z,o.lineStart();do{if(p.v=p.o.v=!0,p.e){if(g)for(f=0,s=a.length;f<s;++f)o.point((l=a[f])[0],l[1]);else r(p.x,p.n.x,1,o);p=p.n}else{if(g)for(a=p.p.z,f=a.length-1;f>=0;--f)o.point((l=a[f])[0],l[1]);else r(p.x,p.p.x,-1,o);p=p.p}p=p.o,a=p.z,g=!g}while(!p.v);o.lineEnd()}}}function Sr(n){if(t=n.length){for(var t,e=0,r=n[0],o;++e<t;)r.n=o=n[e],o.p=r,r=o;r.n=o=n[0],o.p=r}}function At(n){return z(n[0])<=N?n[0]:ir(n[0])*((z(n[0])+N)%H-N)}function rt(n,t){var e=At(t),r=t[1],o=S(r),i=[S(e),-w(e),0],u=0,f=0,s=new O;o===1?r=U+M:o===-1&&(r=-U-M);for(var m=0,a=n.length;m<a;++m)if(p=(l=n[m]).length)for(var l,p,g=l[p-1],d=At(g),R=g[1]/2+ht,v=S(R),x=w(R),y=0;y<p;++y,d=E,v=C,x=T,g=h){var h=l[y],E=At(h),q=h[1]/2+ht,C=S(q),T=w(q),L=E-d,_=L>=0?1:-1,F=_*L,A=F>N,V=v*C;if(s.add(B(V*_*S(F),x*T+V*w(F))),u+=A?L+_*H:L,A^d>=e^E>=e){var Y=vn(rn(g),rn(h));Nn(Y);var $=vn(i,Y);Nn($);var c=(A^L>=0?-1:1)*W($[2]);(r>c||r===c&&(Y[0]||Y[1]))&&(f+=A^L>=0?1:-1)}}return(u<-M||u<M&&s<-sn)^f&1}function et(n,t,e,r){return function(o){var i=t(o),u=bn(),f=t(u),s=!1,m,a,l,p={point:g,lineStart:R,lineEnd:v,polygonStart:function(){p.point=x,p.lineStart=y,p.lineEnd=h,a=[],m=[]},polygonEnd:function(){p.point=g,p.lineStart=R,p.lineEnd=v,a=hn(a);var E=rt(m,r);a.length?(s||(o.polygonStart(),s=!0),tt(a,se,E,e,o)):E&&(s||(o.polygonStart(),s=!0),o.lineStart(),e(null,null,1,o),o.lineEnd()),s&&(o.polygonEnd(),s=!1),a=m=null},sphere:function(){o.polygonStart(),o.lineStart(),e(null,null,1,o),o.lineEnd(),o.polygonEnd()}};function g(E,q){n(E,q)&&o.point(E,q)}function d(E,q){i.point(E,q)}function R(){p.point=d,i.lineStart()}function v(){p.point=g,i.lineEnd()}function x(E,q){l.push([E,q]),f.point(E,q)}function y(){f.lineStart(),l=[]}function h(){x(l[0][0],l[0][1]),f.lineEnd();var E=f.clean(),q=u.result(),C,T=q.length,L,_,F;if(l.pop(),m.push(l),l=null,!!T){if(E&1){if(_=q[0],(L=_.length-1)>0){for(s||(o.polygonStart(),s=!0),o.lineStart(),C=0;C<L;++C)o.point((F=_[C])[0],F[1]);o.lineEnd()}return}T>1&&E&2&&q.push(q.pop().concat(q.shift())),a.push(q.filter(pe))}}return p}}function pe(n){return n.length>1}function se(n,t){return((n=n.x)[0]<0?n[1]-U-M:U-n[1])-((t=t.x)[0]<0?t[1]-U-M:U-t[1])}var Ct=et(function(){return!0},ce,me,[-N,-U]);function ce(n){var t=NaN,e=NaN,r=NaN,o;return{lineStart:function(){n.lineStart(),o=1},point:function(i,u){var f=i>0?N:-N,s=z(i-t);z(s-N)<M?(n.point(t,e=(e+u)/2>0?U:-U),n.point(r,e),n.lineEnd(),n.lineStart(),n.point(f,e),n.point(i,e),o=0):r!==f&&s>=N&&(z(t-r)<M&&(t-=r*M),z(i-f)<M&&(i-=f*M),e=de(t,e,i,u),n.point(r,e),n.lineEnd(),n.lineStart(),n.point(f,e),o=0),n.point(t=i,e=u),r=f},lineEnd:function(){n.lineEnd(),t=e=NaN},clean:function(){return 2-o}}}function de(n,t,e,r){var o,i,u=S(n-e);return z(u)>M?or((S(t)*(i=w(r))*S(e)-S(r)*(o=w(t))*S(n))/(o*i*u)):(t+r)/2}function me(n,t,e,r){var o;if(n==null)o=e*U,r.point(-N,o),r.point(0,o),r.point(N,o),r.point(N,0),r.point(N,-o),r.point(0,-o),r.point(-N,-o),r.point(-N,0),r.point(-N,o);else if(z(n[0]-t[0])>M){var i=n[0]<t[0]?N:-N;o=e*i/2,r.point(-i,o),r.point(0,o),r.point(i,o)}else r.point(t[0],t[1])}function Er(n){var t=w(n),e=2*P,r=t>0,o=z(t)>M;function i(a,l,p,g){Pt(g,n,e,p,a,l)}function u(a,l){return w(a)*w(l)>t}function f(a){var l,p,g,d,R;return{lineStart:function(){d=g=!1,R=1},point:function(v,x){var y=[v,x],h,E=u(v,x),q=r?E?0:m(v,x):E?m(v+(v<0?N:-N),x):0;if(!l&&(d=g=E)&&a.lineStart(),E!==g&&(h=s(l,y),(!h||xn(l,h)||xn(y,h))&&(y[2]=1)),E!==g)R=0,E?(a.lineStart(),h=s(y,l),a.point(h[0],h[1])):(h=s(l,y),a.point(h[0],h[1],2),a.lineEnd()),l=h;else if(o&&l&&r^E){var C;!(q&p)&&(C=s(y,l,!0))&&(R=0,r?(a.lineStart(),a.point(C[0][0],C[0][1]),a.point(C[1][0],C[1][1]),a.lineEnd()):(a.point(C[1][0],C[1][1]),a.lineEnd(),a.lineStart(),a.point(C[0][0],C[0][1],3)))}E&&(!l||!xn(l,y))&&a.point(y[0],y[1]),l=y,g=E,p=q},lineEnd:function(){g&&a.lineEnd(),l=null},clean:function(){return R|(d&&g)<<1}}}function s(a,l,p){var g=rn(a),d=rn(l),R=[1,0,0],v=vn(g,d),x=An(v,v),y=v[0],h=x-y*y;if(!h)return!p&&a;var E=t*x/h,q=-t*y/h,C=vn(R,v),T=Cn(R,E),L=Cn(v,q);Wn(T,L);var _=C,F=An(T,_),A=An(_,_),V=F*F-A*(An(T,T)-1);if(!(V<0)){var Y=X(V),$=Cn(_,(-F-Y)/A);if(Wn($,T),$=qn($),!p)return $;var c=a[0],I=l[0],Z=a[1],k=l[1],j;I<c&&(j=c,c=I,I=j);var Mn=I-c,an=z(Mn-N)<M,pn=an||Mn<M;if(!an&&k<Z&&(j=Z,Z=k,k=j),pn?an?Z+k>0^$[1]<(z($[0]-c)<M?Z:k):Z<=$[1]&&$[1]<=k:Mn>N^(c<=$[0]&&$[0]<=I)){var un=Cn(_,(-F+Y)/A);return Wn(un,T),[$,qn(un)]}}}function m(a,l){var p=r?n:N-n,g=0;return a<-p?g|=1:a>p&&(g|=2),l<-p?g|=4:l>p&&(g|=8),g}return et(u,f,i,r?[0,-n]:[-N,n-N])}function yr(n,t,e,r,o,i){var u=n[0],f=n[1],s=t[0],m=t[1],a=0,l=1,p=s-u,g=m-f,d;if(d=e-u,!(!p&&d>0)){if(d/=p,p<0){if(d<a)return;d<l&&(l=d)}else if(p>0){if(d>l)return;d>a&&(a=d)}if(d=o-u,!(!p&&d<0)){if(d/=p,p<0){if(d>l)return;d>a&&(a=d)}else if(p>0){if(d<a)return;d<l&&(l=d)}if(d=r-f,!(!g&&d>0)){if(d/=g,g<0){if(d<a)return;d<l&&(l=d)}else if(g>0){if(d>l)return;d>a&&(a=d)}if(d=i-f,!(!g&&d<0)){if(d/=g,g<0){if(d>l)return;d>a&&(a=d)}else if(g>0){if(d<a)return;d<l&&(l=d)}return a>0&&(n[0]=u+a*p,n[1]=f+a*g),l<1&&(t[0]=u+l*p,t[1]=f+l*g),!0}}}}}var _n=1e9,ot=-_n;function Nt(n,t,e,r){function o(m,a){return n<=m&&m<=e&&t<=a&&a<=r}function i(m,a,l,p){var g=0,d=0;if(m==null||(g=u(m,l))!==(d=u(a,l))||s(m,a)<0^l>0)do p.point(g===0||g===3?n:e,g>1?r:t);while((g=(g+l+4)%4)!==d);else p.point(a[0],a[1])}function u(m,a){return z(m[0]-n)<M?a>0?0:3:z(m[0]-e)<M?a>0?2:1:z(m[1]-t)<M?a>0?1:0:a>0?3:2}function f(m,a){return s(m.x,a.x)}function s(m,a){var l=u(m,1),p=u(a,1);return l!==p?l-p:l===0?a[1]-m[1]:l===1?m[0]-a[0]:l===2?m[1]-a[1]:a[0]-m[0]}return function(m){var a=m,l=bn(),p,g,d,R,v,x,y,h,E,q,C,T={point:L,lineStart:V,lineEnd:Y,polygonStart:F,polygonEnd:A};function L(c,I){o(c,I)&&a.point(c,I)}function _(){for(var c=0,I=0,Z=g.length;I<Z;++I)for(var k=g[I],j=1,Mn=k.length,an=k[0],pn,un,On=an[0],gn=an[1];j<Mn;++j)pn=On,un=gn,an=k[j],On=an[0],gn=an[1],un<=r?gn>r&&(On-pn)*(r-un)>(gn-un)*(n-pn)&&++c:gn<=r&&(On-pn)*(r-un)<(gn-un)*(n-pn)&&--c;return c}function F(){a=l,p=[],g=[],C=!0}function A(){var c=_(),I=C&&c,Z=(p=hn(p)).length;(I||Z)&&(m.polygonStart(),I&&(m.lineStart(),i(null,null,1,m),m.lineEnd()),Z&&tt(p,f,c,i,m),m.polygonEnd()),a=m,p=g=d=null}function V(){T.point=$,g&&g.push(d=[]),q=!0,E=!1,y=h=NaN}function Y(){p&&($(R,v),x&&E&&l.rejoin(),p.push(l.result())),T.point=L,E&&a.lineEnd()}function $(c,I){var Z=o(c,I);if(g&&d.push([c,I]),q)R=c,v=I,x=Z,q=!1,Z&&(a.lineStart(),a.point(c,I));else if(Z&&E)a.point(c,I);else{var k=[y=Math.max(ot,Math.min(_n,y)),h=Math.max(ot,Math.min(_n,h))],j=[c=Math.max(ot,Math.min(_n,c)),I=Math.max(ot,Math.min(_n,I))];yr(k,j,n,t,e,r)?(E||(a.lineStart(),a.point(k[0],k[1])),a.point(j[0],j[1]),Z||a.lineEnd(),C=!1):Z&&(a.lineStart(),a.point(c,I),C=!1)}y=c,h=I,E=Z}return T}}var zt,It,it,at,Sn={sphere:D,point:D,lineStart:ge,lineEnd:D,polygonStart:D,polygonEnd:D};function ge(){Sn.point=ve,Sn.lineEnd=he}function he(){Sn.point=Sn.lineEnd=D}function ve(n,t){n*=P,t*=P,It=n,it=S(t),at=w(t),Sn.point=xe}function xe(n,t){n*=P,t*=P;var e=S(t),r=w(t),o=z(n-It),i=w(o),u=S(o),f=r*u,s=at*e-it*r*i,m=it*e+at*r*i;zt.add(B(X(f*f+s*s),m)),It=n,it=e,at=r}function wr(n){return zt=new O,b(n,Sn),+zt}var Lt=[null,null],Se={type:"LineString",coordinates:Lt};function dn(n,t){return Lt[0]=n,Lt[1]=t,wr(Se)}var Rr={Feature:function(n,t){return ut(n.geometry,t)},FeatureCollection:function(n,t){for(var e=n.features,r=-1,o=e.length;++r<o;)if(ut(e[r].geometry,t))return!0;return!1}},Mr={Sphere:function(){return!0},Point:function(n,t){return Pr(n.coordinates,t)},MultiPoint:function(n,t){for(var e=n.coordinates,r=-1,o=e.length;++r<o;)if(Pr(e[r],t))return!0;return!1},LineString:function(n,t){return qr(n.coordinates,t)},MultiLineString:function(n,t){for(var e=n.coordinates,r=-1,o=e.length;++r<o;)if(qr(e[r],t))return!0;return!1},Polygon:function(n,t){return Ar(n.coordinates,t)},MultiPolygon:function(n,t){for(var e=n.coordinates,r=-1,o=e.length;++r<o;)if(Ar(e[r],t))return!0;return!1},GeometryCollection:function(n,t){for(var e=n.geometries,r=-1,o=e.length;++r<o;)if(ut(e[r],t))return!0;return!1}};function ut(n,t){return n&&Mr.hasOwnProperty(n.type)?Mr[n.type](n,t):!1}function Pr(n,t){return dn(n,t)===0}function qr(n,t){for(var e,r,o,i=0,u=n.length;i<u;i++){if(r=dn(n[i],t),r===0||i>0&&(o=dn(n[i],n[i-1]),o>0&&e<=o&&r<=o&&(e+r-o)*(1-Math.pow((e-r)/o,2))<sn*o))return!0;e=r}return!1}function Ar(n,t){return!!rt(n.map(Ee),Cr(t))}function Ee(n){return n=n.map(Cr),n.pop(),n}function Cr(n){return[n[0]*P,n[1]*P]}function _t(n,t){return(n&&Rr.hasOwnProperty(n.type)?Rr[n.type]:ut)(n,t)}function Nr(n,t,e){var r=fn(n,t-M,e).concat(t);return function(o){return r.map(function(i){return[o,i]})}}function zr(n,t,e){var r=fn(n,t-M,e).concat(t);return function(o){return r.map(function(i){return[i,o]})}}function Tt(){var n,t,e,r,o,i,u,f,s=10,m=s,a=90,l=360,p,g,d,R,v=2.5;function x(){return{type:"MultiLineString",coordinates:y()}}function y(){return fn(Pn(r/a)*a,e,a).map(d).concat(fn(Pn(f/l)*l,u,l).map(R)).concat(fn(Pn(t/s)*s,n,s).filter(function(h){return z(h%a)>M}).map(p)).concat(fn(Pn(i/m)*m,o,m).filter(function(h){return z(h%l)>M}).map(g))}return x.lines=function(){return y().map(function(h){return{type:"LineString",coordinates:h}})},x.outline=function(){return{type:"Polygon",coordinates:[d(r).concat(R(u).slice(1),d(e).reverse().slice(1),R(f).reverse().slice(1))]}},x.extent=function(h){return arguments.length?x.extentMajor(h).extentMinor(h):x.extentMinor()},x.extentMajor=function(h){return arguments.length?(r=+h[0][0],e=+h[1][0],f=+h[0][1],u=+h[1][1],r>e&&(h=r,r=e,e=h),f>u&&(h=f,f=u,u=h),x.precision(v)):[[r,f],[e,u]]},x.extentMinor=function(h){return arguments.length?(t=+h[0][0],n=+h[1][0],i=+h[0][1],o=+h[1][1],t>n&&(h=t,t=n,n=h),i>o&&(h=i,i=o,o=h),x.precision(v)):[[t,i],[n,o]]},x.step=function(h){return arguments.length?x.stepMajor(h).stepMinor(h):x.stepMinor()},x.stepMajor=function(h){return arguments.length?(a=+h[0],l=+h[1],x):[a,l]},x.stepMinor=function(h){return arguments.length?(s=+h[0],m=+h[1],x):[s,m]},x.precision=function(h){return arguments.length?(v=+h,p=Nr(i,o,90),g=zr(t,n,v),d=Nr(f,u,90),R=zr(r,e,v),x):v},x.extentMajor([[-180,-90+M],[180,90-M]]).extentMinor([[-180,-80-M],[180,80+M]])}function $t(){return Tt()()}function Dt(n,t){var e=n[0]*P,r=n[1]*P,o=t[0]*P,i=t[1]*P,u=w(r),f=S(r),s=w(i),m=S(i),a=u*w(e),l=u*S(e),p=s*w(o),g=s*S(o),d=2*W(X(vt(i-r)+u*s*vt(o-e))),R=S(d),v=d?function(x){var y=S(x*=d)/R,h=S(d-x)/R,E=h*a+y*p,q=h*l+y*g,C=h*f+y*m;return[B(q,E)*G,B(C,X(E*E+q*q))*G]}:function(){return[e*G,r*G]};return v.distance=d,v}var Tn=n=>n;var Ft=new O,Gt=new O,Ir,Lr,Xt,Yt,ln={point:D,lineStart:D,lineEnd:D,polygonStart:function(){ln.lineStart=ye,ln.lineEnd=Re},polygonEnd:function(){ln.lineStart=ln.lineEnd=ln.point=D,Ft.add(z(Gt)),Gt=new O},result:function(){var n=Ft/2;return Ft=new O,n}};function ye(){ln.point=we}function we(n,t){ln.point=_r,Ir=Xt=n,Lr=Yt=t}function _r(n,t){Gt.add(Yt*n-Xt*t),Xt=n,Yt=t}function Re(){_r(Ir,Lr)}var Ot=ln;var En=1/0,ft=En,$n=-En,lt=$n,Me={point:Pe,lineStart:D,lineEnd:D,polygonStart:D,polygonEnd:D,result:function(){var n=[[En,ft],[$n,lt]];return $n=lt=-(ft=En=1/0),n}};function Pe(n,t){n<En&&(En=n),n>$n&&($n=n),t<ft&&(ft=t),t>lt&&(lt=t)}var yn=Me;var Bt=0,Zt=0,Dn=0,pt=0,st=0,wn=0,Wt=0,Ht=0,Fn=0,Dr,Fr,en,on,tn={point:mn,lineStart:Tr,lineEnd:$r,polygonStart:function(){tn.lineStart=Ce,tn.lineEnd=Ne},polygonEnd:function(){tn.point=mn,tn.lineStart=Tr,tn.lineEnd=$r},result:function(){var n=Fn?[Wt/Fn,Ht/Fn]:wn?[pt/wn,st/wn]:Dn?[Bt/Dn,Zt/Dn]:[NaN,NaN];return Bt=Zt=Dn=pt=st=wn=Wt=Ht=Fn=0,n}};function mn(n,t){Bt+=n,Zt+=t,++Dn}function Tr(){tn.point=qe}function qe(n,t){tn.point=Ae,mn(en=n,on=t)}function Ae(n,t){var e=n-en,r=t-on,o=X(e*e+r*r);pt+=o*(en+n)/2,st+=o*(on+t)/2,wn+=o,mn(en=n,on=t)}function $r(){tn.point=mn}function Ce(){tn.point=ze}function Ne(){Gr(Dr,Fr)}function ze(n,t){tn.point=Gr,mn(Dr=en=n,Fr=on=t)}function Gr(n,t){var e=n-en,r=t-on,o=X(e*e+r*r);pt+=o*(en+n)/2,st+=o*(on+t)/2,wn+=o,o=on*n-en*t,Wt+=o*(en+n),Ht+=o*(on+t),Fn+=o*3,mn(en=n,on=t)}var Ut=tn;function ct(n){this._context=n}ct.prototype={_radius:4.5,pointRadius:function(n){return this._radius=n,this},polygonStart:function(){this._line=0},polygonEnd:function(){this._line=NaN},lineStart:function(){this._point=0},lineEnd:function(){this._line===0&&this._context.closePath(),this._point=NaN},point:function(n,t){switch(this._point){case 0:{this._context.moveTo(n,t),this._point=1;break}case 1:{this._context.lineTo(n,t);break}default:{this._context.moveTo(n+this._radius,t),this._context.arc(n,t,this._radius,0,H);break}}},result:D};var Kt=new O,Jt,Xr,Yr,Gn,Xn,dt={point:D,lineStart:function(){dt.point=Ie},lineEnd:function(){Jt&&Or(Xr,Yr),dt.point=D},polygonStart:function(){Jt=!0},polygonEnd:function(){Jt=null},result:function(){var n=+Kt;return Kt=new O,n}};function Ie(n,t){dt.point=Or,Xr=Gn=n,Yr=Xn=t}function Or(n,t){Gn-=n,Xn-=t,Kt.add(X(Gn*Gn+Xn*Xn)),Gn=n,Xn=t}var Qt=dt;var Br,mt,Zr,Wr,Rn=class{constructor(t){this._append=t==null?Hr:Le(t),this._radius=4.5,this._=""}pointRadius(t){return this._radius=+t,this}polygonStart(){this._line=0}polygonEnd(){this._line=NaN}lineStart(){this._point=0}lineEnd(){this._line===0&&(this._+="Z"),this._point=NaN}point(t,e){switch(this._point){case 0:{this._append`M${t},${e}`,this._point=1;break}case 1:{this._append`L${t},${e}`;break}default:{if(this._append`M${t},${e}`,this._radius!==Zr||this._append!==mt){let r=this._radius,o=this._;this._="",this._append`m0,${r}a${r},${r} 0 1,1 0,${-2*r}a${r},${r} 0 1,1 0,${2*r}z`,Zr=r,mt=this._append,Wr=this._,this._=o}this._+=Wr;break}}}result(){let t=this._;return this._="",t.length?t:null}};function Hr(n){let t=1;this._+=n[0];for(let e=n.length;t<e;++t)this._+=arguments[t]+n[t]}function Le(n){let t=Math.floor(n);if(!(t>=0))throw new RangeError(`invalid digits: ${n}`);if(t>15)return Hr;if(t!==Br){let e=10**t;Br=t,mt=function(o){let i=1;this._+=o[0];for(let u=o.length;i<u;++i)this._+=Math.round(arguments[i]*e)/e+o[i]}}return mt}function Vt(n,t){let e=3,r=4.5,o,i;function u(f){return f&&(typeof r=="function"&&i.pointRadius(+r.apply(this,arguments)),b(f,o(i))),i.result()}return u.area=function(f){return b(f,o(Ot)),Ot.result()},u.measure=function(f){return b(f,o(Qt)),Qt.result()},u.bounds=function(f){return b(f,o(yn)),yn.result()},u.centroid=function(f){return b(f,o(Ut)),Ut.result()},u.projection=function(f){return arguments.length?(o=f==null?(n=null,Tn):(n=f).stream,u):n},u.context=function(f){return arguments.length?(i=f==null?(t=null,new Rn(e)):new ct(t=f),typeof r!="function"&&i.pointRadius(r),u):t},u.pointRadius=function(f){return arguments.length?(r=typeof f=="function"?f:(i.pointRadius(+f),+f),u):r},u.digits=function(f){if(!arguments.length)return e;if(f==null)e=null;else{let s=Math.floor(f);if(!(s>=0))throw new RangeError(`invalid digits: ${f}`);e=s}return t===null&&(i=new Rn(e)),u},u.projection(n).digits(e).context(t)}function Yn(n){return function(t){var e=new kt;for(var r in n)e[r]=n[r];return e.stream=t,e}}function kt(){}kt.prototype={constructor:kt,point:function(n,t){this.stream.point(n,t)},sphere:function(){this.stream.sphere()},lineStart:function(){this.stream.lineStart()},lineEnd:function(){this.stream.lineEnd()},polygonStart:function(){this.stream.polygonStart()},polygonEnd:function(){this.stream.polygonEnd()}};function jt(n,t,e){var r=n.clipExtent&&n.clipExtent();return n.scale(150).translate([0,0]),r!=null&&n.clipExtent(null),b(e,n.stream(yn)),t(yn.result()),r!=null&&n.clipExtent(r),n}function bt(n,t,e){return jt(n,function(r){var o=t[1][0]-t[0][0],i=t[1][1]-t[0][1],u=Math.min(o/(r[1][0]-r[0][0]),i/(r[1][1]-r[0][1])),f=+t[0][0]+(o-u*(r[1][0]+r[0][0]))/2,s=+t[0][1]+(i-u*(r[1][1]+r[0][1]))/2;n.scale(150*u).translate([f,s])},e)}function Ur(n,t,e){return bt(n,[[0,0],t],e)}function Jr(n,t,e){return jt(n,function(r){var o=+t,i=o/(r[1][0]-r[0][0]),u=(o-i*(r[1][0]+r[0][0]))/2,f=-i*r[0][1];n.scale(150*i).translate([u,f])},e)}function Kr(n,t,e){return jt(n,function(r){var o=+t,i=o/(r[1][1]-r[0][1]),u=-i*r[0][0],f=(o-i*(r[1][1]+r[0][1]))/2;n.scale(150*i).translate([u,f])},e)}var Qr=16,_e=w(30*P);function nr(n,t){return+t?$e(n,t):Te(n)}function Te(n){return Yn({point:function(t,e){t=n(t,e),this.stream.point(t[0],t[1])}})}function $e(n,t){function e(r,o,i,u,f,s,m,a,l,p,g,d,R,v){var x=m-r,y=a-o,h=x*x+y*y;if(h>4*t&&R--){var E=u+p,q=f+g,C=s+d,T=X(E*E+q*q+C*C),L=W(C/=T),_=z(z(C)-1)<M||z(i-l)<M?(i+l)/2:B(q,E),F=n(_,L),A=F[0],V=F[1],Y=A-r,$=V-o,c=y*Y-x*$;(c*c/h>t||z((x*Y+y*$)/h-.5)>.3||u*p+f*g+s*d<_e)&&(e(r,o,i,u,f,s,A,V,_,E/=T,q/=T,C,R,v),v.point(A,V),e(A,V,_,E,q,C,m,a,l,p,g,d,R,v))}}return function(r){var o,i,u,f,s,m,a,l,p,g,d,R,v={point:x,lineStart:y,lineEnd:E,polygonStart:function(){r.polygonStart(),v.lineStart=q},polygonEnd:function(){r.polygonEnd(),v.lineStart=y}};function x(L,_){L=n(L,_),r.point(L[0],L[1])}function y(){l=NaN,v.point=h,r.lineStart()}function h(L,_){var F=rn([L,_]),A=n(L,_);e(l,p,a,g,d,R,l=A[0],p=A[1],a=L,g=F[0],d=F[1],R=F[2],Qr,r),r.point(l,p)}function E(){v.point=x,r.lineEnd()}function q(){y(),v.point=C,v.lineEnd=T}function C(L,_){h(o=L,_),i=l,u=p,f=g,s=d,m=R,v.point=h}function T(){e(l,p,a,g,d,R,i,u,o,f,s,m,Qr,r),v.lineEnd=E,E()}return v}}var De=Yn({point:function(n,t){this.stream.point(n*P,t*P)}});function Fe(n){return Yn({point:function(t,e){var r=n(t,e);return this.stream.point(r[0],r[1])}})}function Ge(n,t,e,r,o){function i(u,f){return u*=r,f*=o,[t+n*u,e-n*f]}return i.invert=function(u,f){return[(u-t)/n*r,(e-f)/n*o]},i}function Vr(n,t,e,r,o,i){if(!i)return Ge(n,t,e,r,o);var u=w(i),f=S(i),s=u*n,m=f*n,a=u/n,l=f/n,p=(f*e-u*t)/n,g=(f*t+u*e)/n;function d(R,v){return R*=r,v*=o,[s*R-m*v+t,e-m*R-s*v]}return d.invert=function(R,v){return[r*(a*R-l*v+p),o*(g-l*R-a*v)]},d}function tr(n){return Xe(function(){return n})()}function Xe(n){var t,e=150,r=480,o=250,i=0,u=0,f=0,s=0,m=0,a,l=0,p=1,g=1,d=null,R=Ct,v=null,x,y,h,E=Tn,q=.5,C,T,L,_,F;function A(c){return L(c[0]*P,c[1]*P)}function V(c){return c=L.invert(c[0],c[1]),c&&[c[0]*G,c[1]*G]}A.stream=function(c){return _&&F===c?_:_=De(Fe(a)(R(C(E(F=c)))))},A.preclip=function(c){return arguments.length?(R=c,d=void 0,$()):R},A.postclip=function(c){return arguments.length?(E=c,v=x=y=h=null,$()):E},A.clipAngle=function(c){return arguments.length?(R=+c?Er(d=c*P):(d=null,Ct),$()):d*G},A.clipExtent=function(c){return arguments.length?(E=c==null?(v=x=y=h=null,Tn):Nt(v=+c[0][0],x=+c[0][1],y=+c[1][0],h=+c[1][1]),$()):v==null?null:[[v,x],[y,h]]},A.scale=function(c){return arguments.length?(e=+c,Y()):e},A.translate=function(c){return arguments.length?(r=+c[0],o=+c[1],Y()):[r,o]},A.center=function(c){return arguments.length?(i=c[0]%360*P,u=c[1]%360*P,Y()):[i*G,u*G]},A.rotate=function(c){return arguments.length?(f=c[0]%360*P,s=c[1]%360*P,m=c.length>2?c[2]%360*P:0,Y()):[f*G,s*G,m*G]},A.angle=function(c){return arguments.length?(l=c%360*P,Y()):l*G},A.reflectX=function(c){return arguments.length?(p=c?-1:1,Y()):p<0},A.reflectY=function(c){return arguments.length?(g=c?-1:1,Y()):g<0},A.precision=function(c){return arguments.length?(C=nr(T,q=c*c),$()):X(q)},A.fitExtent=function(c,I){return bt(A,c,I)},A.fitSize=function(c,I){return Ur(A,c,I)},A.fitWidth=function(c,I){return Jr(A,c,I)},A.fitHeight=function(c,I){return Kr(A,c,I)};function Y(){var c=Vr(e,0,0,p,g,l).apply(null,t(i,u)),I=Vr(e,r-c[0],o-c[1],p,g,l);return a=jn(f,s,m),T=Ln(t,I),L=Ln(a,T),C=nr(T,q),$()}function $(){return _=F=null,A}return function(){return t=n.apply(this,arguments),A.invert=t.invert&&V,Y()}}function kr(n){return function(t,e){var r=X(t*t+e*e),o=n(r),i=S(o),u=w(o);return[B(t*i,r*u),W(r&&e*i/r)]}}function rr(n,t){return[w(t)*S(n),S(t)]}rr.invert=kr(W);function er(){return tr(rr).scale(249.5).clipAngle(90+M)}return ee(Ye);})();
+/* ---------- Globe: Stamped's own offline map ---------- */
+// Drawn on a canvas from bundled map data (globe-data.json): countries, lakes, rivers,
+// cities, regions, peaks, oceans, and a hand-picked list of parks and landmarks.
+const GLOBE_THEMES = {
+  classic: {bg:['#0B2350','#06152F'], star:'rgba(255,255,255,.55)', glow:'rgba(120,190,255,.35)',
+    sea:['#8FD3F0','#3D93CC','#215F9A'], lake:'#6FBDE6', river:'rgba(80,160,215,.75)', grat:'rgba(255,255,255,.18)',
+    land:['#F7D9A6','#F5B9A0','#C7E3B0','#F3E39E','#BFD8F2','#E5C4E3','#F8CDBB'], border:'rgba(255,255,255,.85)', coast:'rgba(23,60,110,.35)',
+    visited:'#FFD36E', visitedEdge:'#D08A12', label:'#14305E', labelHalo:'rgba(255,255,255,.85)', sub:'#3A5480', seaLabel:'rgba(255,255,255,.8)',
+    city:'#14305E', park:'#2F8F5B', landmark:'#D9573B', nature:'#1E8FA6'},
+  vintage: {bg:['#3B2A20','#24180F'], star:'rgba(255,240,210,.35)', glow:'rgba(255,220,170,.25)',
+    sea:['#D7E6DA','#A9C8BA','#7FA697'], lake:'#B9D3C6', river:'rgba(110,150,135,.7)', grat:'rgba(90,60,40,.15)',
+    land:['#EAD3A6','#DDB48C','#CFCB9C','#E7C49B','#D9C0A0','#D3B48E','#E6CFA9'], border:'rgba(255,248,235,.9)', coast:'rgba(70,45,25,.35)',
+    visited:'#E39463', visitedEdge:'#9A4318', label:'#3B2A20', labelHalo:'rgba(250,240,222,.85)', sub:'#6B5640', seaLabel:'rgba(59,42,32,.55)',
+    city:'#3B2A20', park:'#4F7A3A', landmark:'#A8442A', nature:'#3D7F86'},
+  night: {bg:['#0A1834','#02060F'], star:'rgba(255,255,255,.75)', glow:'rgba(90,150,255,.4)',
+    sea:['#1D4B86','#123566','#0A2148'], lake:'#1A4479', river:'rgba(80,140,220,.6)', grat:'rgba(160,200,255,.12)',
+    land:['#3A5C92','#4A6AA0','#2F6A78','#55628F','#3E5584','#2F6F8C','#5B5E93'], border:'rgba(10,20,45,.85)', coast:'rgba(150,200,255,.25)',
+    visited:'#F0BE45', visitedEdge:'#8A6512', label:'#EEF3FC', labelHalo:'rgba(6,14,32,.85)', sub:'#AFC0DE', seaLabel:'rgba(190,215,255,.55)',
+    city:'#F2F5FB', park:'#6FD39A', landmark:'#FF8A6B', nature:'#6FD3E3'}
+};
+const Globe = (() => {
+  let data = null, loading = null, root, canvas, ctx, W = 0, H = 0, DPR = 1;
+  let center = [-40, 25], zoom = 0.55, R0 = 150;
+  let proj, path, pathCtx, theme = GLOBE_THEMES.classic, fonts = {head:'Sora, sans-serif', body:'Inter, system-ui, sans-serif'};
+  let dirty = true, raf = 0, open = false, anim = null, inertia = null, idleSpin = false;
+  let stamps = [], wishPins = [], visited = new Set(), images = new Map(), drop = null, selected = null, arcs = [], hits = [];
+  let showStamps = true, showWishes = true, showVisited = true, stars = [];
+  const prefersReduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // --- data
+  function decodeRing(a, q){ const out = new Array(a.length / 2); let x = 0, y = 0; for (let i = 0, j = 0; i < a.length; i += 2, j++){ x += a[i]; y += a[i+1]; out[j] = [x / q, y / q]; } return out; }
+  function decodeGeom(g, q){ return {type:'MultiPolygon', coordinates: g.map(poly => poly.map(r => decodeRing(r, q)))}; }
+  async function load(){
+    if (data) return data;
+    if (loading) return loading;
+    loading = fetch('globe-data.json').then(r => r.json()).then(d => {
+      const countries = d.countries.map(c => {
+        const g50 = decodeGeom(c.g50, 100), g110 = c.g110.length ? decodeGeom(c.g110, 50) : g50;
+        const ctr = d3g.geoCentroid(g110); let rad = 0;
+        for (const poly of g110.coordinates) for (const p of poly[0]) rad = Math.max(rad, d3g.geoDistance(ctr, p));
+        return {cc:c.cc, name:c.n, color:c.m, rank:c.r, label:[c.lx, c.ly], minLabel:c.z, g50, g110, ctr, rad};
+      });
+      const lakes = d.lakes.map(g => decodeGeom(g, 100));
+      const rivers = d.rivers.map(([rank, lines]) => ({rank, geo:{type:'MultiLineString', coordinates: lines.map(l => decodeRing(l, 100))}}));
+      const cities = d.cities.map(([name, cc, lat, lon, rank, cap, pop]) => ({name, cc, lat, lon, rank, cap, pop, kind:'city'}));
+      const places = d.places.map(([name, kind, cc, lat, lon, rank]) => ({name, kind, cc, lat, lon, rank}));
+      const regions = d.regions.map(([name, kind, lat, lon, rank]) => ({name, kind, lat, lon, rank}));
+      const peaks = d.peaks.map(([name, lat, lon, rank, elev]) => ({name, lat, lon, rank, elev}));
+      const marine = d.marine.map(([name, lat, lon, rank]) => ({name, lat, lon, rank}));
+      const byCc = {}; countries.forEach(c => { if (c.cc && !byCc[c.cc]) byCc[c.cc] = c; });
+      for (const list of [cities, places, regions, peaks, marine]) for (const p of list) p.v = vec(p.lon, p.lat);
+      for (const c of countries){ c.lv = vec(c.label[0], c.label[1]); c.cv = vec(c.ctr[0], c.ctr[1]); }
+      return data = {countries, lakes, rivers, cities, places, regions, peaks, marine, byCc};
+    });
+    return loading;
+  }
+
+  // --- projection
+  const RAD = Math.PI / 180;
+  function vec(lon, lat){ const l = lon * RAD, p = lat * RAD, c = Math.cos(p); return [c * Math.cos(l), c * Math.sin(l), Math.sin(p)]; }
+  let cv = [1, 0, 0];
+  const dot = v => v[0] * cv[0] + v[1] * cv[1] + v[2] * cv[2];
+  function R(){ return R0 * zoom; }
+  function setProj(){
+    proj = d3g.geoOrthographic().rotate([-center[0], -center[1]]).scale(R()).translate([W / 2, H / 2]).clipAngle(90).precision(zoom > 6 ? 0.3 : 0.6);
+    path = d3g.geoPath(proj, ctx);
+    cv = vec(center[0], center[1]);
+  }
+  // A point is drawn when it faces us (cos of the angle from the centre of view).
+  const facing = (v, lim) => dot(v) > lim;
+  const visible = p => d3g.geoDistance(p, center) < Math.PI / 2 - 0.02;
+  // Labels stay off the rim of the globe, where they would be squashed.
+  const labelVisible = p => d3g.geoDistance(p, center) < (zoom < 2 ? 1.25 : Math.PI / 2 - 0.05);
+  const labelLim = () => zoom < 2 ? Math.cos(1.25) : Math.cos(Math.PI / 2 - 0.05);
+  function viewAngle(){ const r = R(), diag = Math.hypot(W, H) / 2; return diag >= r ? Math.PI / 2 : Math.asin(diag / r) + 0.05; }
+
+  // --- drawing
+  function makeStars(){ stars = []; let s = 7; const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280; for (let i = 0; i < 140; i++) stars.push([rnd(), rnd(), rnd() * 1.3 + 0.3, rnd()]); }
+  function fontFor(size, weight, kind){ return `${weight} ${size}px ${kind === 'head' ? fonts.head : fonts.body}`; }
+  let drawMs = 0;
+  let lowRes = false, sharpenT = 0;
+  function setRes(low){
+    if (low === lowRes) return; lowRes = low;
+    const d = low ? 1 : Math.min(2, window.devicePixelRatio || 1);
+    DPR = d; canvas.width = Math.round(W * d); canvas.height = Math.round(H * d);
+  }
+  function draw(){
+    const t0 = performance.now(); try { drawInner(); } finally { drawMs = performance.now() - t0; }
+    if (interacting()){
+      if (drawMs > 22 && !lowRes && (window.devicePixelRatio || 1) > 1){ setRes(true); dirty = true; }
+      clearTimeout(sharpenT);
+    } else if (lowRes){ clearTimeout(sharpenT); sharpenT = setTimeout(() => { setRes(false); kick(); }, 180); }
+  }
+  const prof = {};
+  function drawInner(){
+    dirty = false; prof.t0 = performance.now();
+    const t = theme, r = R(), cx = W / 2, cy = H / 2;
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    // space
+    const bg = ctx.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, t.bg[0]); bg.addColorStop(1, t.bg[1]);
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    if (r < Math.max(W, H)){
+      ctx.fillStyle = t.star;
+      for (const [x, y, s, a] of stars){ ctx.globalAlpha = 0.35 + a * 0.65; ctx.beginPath(); ctx.arc(x * W, y * H, s, 0, 6.283); ctx.fill(); }
+      ctx.globalAlpha = 1;
+      const glow = ctx.createRadialGradient(cx, cy, r * 0.96, cx, cy, r * 1.18);
+      glow.addColorStop(0, t.glow); glow.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(cx, cy, r * 1.2, 0, 6.283); ctx.fill();
+    }
+    setProj();
+    // ocean
+    const sea = ctx.createRadialGradient(cx - r * 0.35, cy - r * 0.4, r * 0.1, cx, cy, r);
+    sea.addColorStop(0, t.sea[0]); sea.addColorStop(0.65, t.sea[1]); sea.addColorStop(1, t.sea[2]);
+    ctx.fillStyle = sea; ctx.beginPath(); path({type:'Sphere'}); ctx.fill();
+    ctx.lineWidth = 0.6; ctx.strokeStyle = t.grat; ctx.beginPath(); path(d3g.geoGraticule10()); ctx.stroke();
+    if (!data) return;
+    const fine = zoom >= 3.2 || (zoom >= 2.2 && !interacting());
+    const va = viewAngle();
+    const vis = data.countries.filter(c => Math.acos(Math.max(-1, Math.min(1, dot(c.cv)))) - c.rad < va);
+    // land, batched by colour into Path2D shapes: projected once, then filled and outlined
+    const buckets = [[], [], [], [], [], [], [], []];
+    for (const c of vis) buckets[(showVisited && visited.has(c.cc)) ? 7 : (c.color - 1) % 7].push(c);
+    const shapes = [], pp = d3g.geoPath(proj);
+    for (let i = 0; i < 8; i++){
+      if (!buckets[i].length) continue;
+      const p2 = new Path2D(); pp.context(p2);
+      for (const c of buckets[i]) pp(fine ? c.g50 : c.g110);
+      ctx.fillStyle = i === 7 ? t.visited : t.land[i]; ctx.fill(p2);
+      shapes.push([i, p2]);
+    }
+    ctx.lineJoin = 'round'; ctx.lineWidth = Math.min(1.6, 0.5 + zoom * 0.12); ctx.strokeStyle = t.border;
+    for (const [i, p2] of shapes) if (i !== 7) ctx.stroke(p2);
+    const vShape = shapes.find(x => x[0] === 7);
+    if (vShape){ ctx.lineWidth = 1.5; ctx.strokeStyle = t.visitedEdge; ctx.stroke(vShape[1]); }
+    // lakes and rivers
+    if (zoom >= 1.6 && !(interacting() && zoom < 3)){ ctx.beginPath(); for (const l of data.lakes) path(l); ctx.fillStyle = t.lake; ctx.fill(); }
+    if (zoom >= 2.4 && !interacting()){ ctx.beginPath(); for (const rv of data.rivers) if (rv.rank <= (zoom > 5 ? 6 : 4)) path(rv.geo); ctx.lineWidth = zoom > 5 ? 1.3 : 0.9; ctx.strokeStyle = t.river; ctx.stroke(); }
+    // shading: light from the top left, a soft shadow at the rim
+    if (r < Math.max(W, H) * 1.5){
+      const shade = ctx.createRadialGradient(cx - r * 0.4, cy - r * 0.45, r * 0.05, cx, cy, r * 1.02);
+      shade.addColorStop(0, 'rgba(255,255,255,.22)'); shade.addColorStop(0.5, 'rgba(255,255,255,0)'); shade.addColorStop(0.88, 'rgba(0,10,30,.08)'); shade.addColorStop(1, 'rgba(0,10,30,.32)');
+      ctx.fillStyle = shade; ctx.beginPath(); path({type:'Sphere'}); ctx.fill();
+    }
+    // routes
+    for (const a of arcs){
+      const pts = []; const n = 48, ip = d3g.geoInterpolate(a.from, a.to);
+      for (let i = 0; i <= n * a.t; i++) pts.push(ip(i / n));
+      if (pts.length < 2) continue;
+      ctx.beginPath(); path({type:'LineString', coordinates: pts});
+      ctx.setLineDash([2, 6]); ctx.lineCap = 'round'; ctx.lineWidth = 3; ctx.strokeStyle = t.visitedEdge; ctx.stroke(); ctx.setLineDash([]);
+    }
+    prof.land = performance.now() - prof.t0; prof.t1 = performance.now();
+    hits = [];
+    const clip = r < Math.max(W, H);
+    if (clip){ ctx.save(); ctx.beginPath(); path({type:'Sphere'}); ctx.clip(); }
+    drawLabels();
+    if (clip) ctx.restore();
+    prof.labels = performance.now() - prof.t1; const t2 = performance.now();
+    drawPins();
+    prof.pins = performance.now() - t2;
+  }
+  function interacting(){ return !!(drag || pinch || anim || inertia); }
+
+  // labels with collision avoidance
+  let placed = [];
+  // Keeps a label inside the globe when the whole globe is on screen.
+  function inDisc(x, y){ const r = R(); return r > Math.max(W, H) || Math.hypot(x - W / 2, y - H / 2) < r - 6; }
+  function fits(x, y, w, h){ for (const b of placed) if (x < b[0] + b[2] && x + w > b[0] && y < b[1] + b[3] && y + h > b[1]) return false; placed.push([x, y, w, h]); return true; }
+  function text(str, x, y, size, weight, kind, color, halo, spacing){
+    ctx.font = fontFor(size, weight, kind);
+    if ('letterSpacing' in ctx) ctx.letterSpacing = spacing ? spacing + 'px' : '0px';
+    const w = ctx.measureText(str).width;
+    if (!inDisc(x - w / 2, y) || !inDisc(x + w / 2, y)) return false;
+    if (!fits(x - w / 2 - 3, y - size / 2 - 3, w + 6, size + 6)) return false;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    if (halo){ ctx.lineWidth = 3.5; ctx.strokeStyle = halo; ctx.lineJoin = 'round'; ctx.strokeText(str, x, y); }
+    ctx.fillStyle = color; ctx.fillText(str, x, y);
+    if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+    return w;
+  }
+  function glyph(kind, x, y, s){
+    const t = theme; ctx.save(); ctx.translate(x, y);
+    ctx.fillStyle = t[kind] || t.landmark; ctx.strokeStyle = t.labelHalo; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(0, 0, s, 0, 6.283); ctx.stroke(); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.beginPath();
+    if (kind === 'park'){ ctx.moveTo(0, -s * .62); ctx.lineTo(s * .5, s * .35); ctx.lineTo(-s * .5, s * .35); ctx.closePath(); ctx.fill(); ctx.fillRect(-s * .08, s * .3, s * .16, s * .3); }
+    else if (kind === 'nature'){ ctx.moveTo(-s * .6, s * .4); ctx.lineTo(-s * .15, -s * .4); ctx.lineTo(s * .1, 0); ctx.lineTo(s * .3, -s * .25); ctx.lineTo(s * .65, s * .4); ctx.closePath(); ctx.fill(); }
+    else { for (let i = 0; i < 5; i++){ const a = -Math.PI / 2 + i * 2 * Math.PI / 5, b = a + Math.PI / 5; ctx.lineTo(Math.cos(a) * s * .62, Math.sin(a) * s * .62); ctx.lineTo(Math.cos(b) * s * .26, Math.sin(b) * s * .26); } ctx.closePath(); ctx.fill(); }
+    ctx.restore();
+  }
+  function drawLabels(){
+    placed = []; const lim = labelLim();
+    // keep room around pins
+    const t = theme, z = zoom, busy = interacting();
+    for (const p of stampsOnScreen()) placed.push([p.x - 22, p.y - 22, 44, 44]);
+    // oceans
+    if (z < 3) for (const m of data.marine){ if (m.rank > (z < 1.3 ? 1 : 2) || !facing(m.v, lim)) continue; const [x, y] = proj([m.lon, m.lat]); text(m.name.toUpperCase(), x, y, 11, 500, 'head', t.seaLabel, null, 3); }
+    // famous places first: they are the point of the map
+    const placeMax = z < 1.6 ? 0 : z < 2.6 ? 1 : 2;
+    for (const p of data.places){
+      if (p.rank > placeMax || !facing(p.v, lim)) continue;
+      const [x, y] = proj([p.lon, p.lat]); if (x < -20 || y < -20 || x > W + 20 || y > H + 20) continue;
+      const s = z > 4 ? 9 : 7.5;
+      if (!fits(x - s - 2, y - s - 2, 2 * s + 4, 2 * s + 4)) continue;
+      glyph(p.kind, x, y, s);
+      hits.push({x, y, r:s + 8, item:p});
+      if (z >= 2.2 && !busy) text(p.name, x, y + s + 9, 11.5, 600, 'body', t.label, t.labelHalo);
+    }
+    // countries
+    for (const c of data.countries){
+      const minZ = c.minLabel <= 2 ? 0.9 : c.minLabel <= 3 ? 1.5 : c.minLabel <= 4 ? 2.5 : 4;
+      if (z < minZ || z > 9 || !facing(c.lv, lim)) continue;
+      const [x, y] = proj(c.label);
+      const size = Math.max(10, Math.min(16, 9 + z * 1.2 - c.rank * 0.4));
+      text(c.name.toUpperCase(), x, y, size, 700, 'head', t.sub, t.labelHalo, 1.5);
+    }
+    // regions and peaks
+    if (z >= 2) for (const g of data.regions){ if (g.rank > (z < 3.5 ? 2 : z < 6 ? 4 : 6) || !facing(g.v, lim)) continue; const [x, y] = proj([g.lon, g.lat]); text(g.name, x, y, 11, 500, 'body', t.sub, null, 1); }
+    // cities: more appear as you zoom in
+    const rankMax = z < 1.3 ? 1 : z < 2 ? 2 : z < 3 ? 3 : z < 4.5 ? 4 : z < 7 ? 5 : z < 11 ? 6 : z < 18 ? 7 : 8;
+    let shown = 0;
+    for (const c of data.cities){
+      if (c.rank > rankMax) break;
+      if (!facing(c.v, lim)) continue;
+      const [x, y] = proj([c.lon, c.lat]); if (x < -40 || y < -20 || x > W + 40 || y > H + 20) continue;
+      const big = c.cap === 2 || c.rank <= 2;
+      const size = big ? 13 : 11.5;
+      ctx.font = fontFor(size, big ? 700 : 600, 'body');
+      const w = ctx.measureText(c.name).width;
+      if (!fits(x - 4, y - 4, 8, 8)) continue;
+      const lx = x + 7 + w / 2;
+      if (!inDisc(x + 9 + w, y)){ placed.pop(); continue; }
+      if (!fits(lx - w / 2 - 2, y - size / 2 - 2, w + 4, size + 4)){ placed.pop(); continue; }
+      ctx.fillStyle = t.labelHalo; ctx.beginPath(); ctx.arc(x, y, big ? 4.2 : 3.2, 0, 6.283); ctx.fill();
+      ctx.fillStyle = t.city; ctx.beginPath(); ctx.arc(x, y, big ? 2.8 : 2, 0, 6.283); ctx.fill();
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.lineWidth = 3; ctx.strokeStyle = t.labelHalo; ctx.strokeText(c.name, lx, y);
+      ctx.fillStyle = t.city; ctx.fillText(c.name, lx, y);
+      hits.push({x, y, r:14, item:c});
+      if (++shown > 140) break;
+    }
+  }
+
+  // pins
+  function stampsOnScreen(){
+    if (!showStamps) return [];
+    const out = [];
+    for (const s of stamps){ if (!s.v) s.v = vec(s.lon, s.lat); if (!facing(s.v, 0.02)) continue; const [x, y] = proj([s.lon, s.lat]); if (x < -40 || y < -40 || x > W + 40 || y > H + 40) continue; out.push({s, x, y}); }
+    return out;
+  }
+  function clusters(list, dist){
+    const out = [];
+    for (const p of list){ const c = out.find(k => Math.hypot(k.x - p.x, k.y - p.y) < dist); if (c){ c.items.push(p.s); } else out.push({x:p.x, y:p.y, items:[p.s]}); }
+    return out;
+  }
+  function drawPins(){
+    const t = theme, now = performance.now();
+    if (showWishes) for (const w of wishPins){
+      if (!visible([w.lon, w.lat])) continue;
+      const [x, y] = proj([w.lon, w.lat]);
+      ctx.save(); ctx.translate(x, y);
+      ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(0, 2, 6, 2.5, 0, 0, 6.283); ctx.fill();
+      ctx.fillStyle = t.visited; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.bezierCurveTo(-11, -14, -11, -28, 0, -28); ctx.bezierCurveTo(11, -28, 11, -14, 0, 0); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.beginPath();
+      for (let i = 0; i < 5; i++){ const a = -Math.PI / 2 + i * 2 * Math.PI / 5, b = a + Math.PI / 5; ctx.lineTo(Math.cos(a) * 6, -19 + Math.sin(a) * 6); ctx.lineTo(Math.cos(b) * 2.6, -19 + Math.sin(b) * 2.6); }
+      ctx.closePath(); ctx.fill(); ctx.restore();
+      hits.push({x, y:y - 16, r:18, item:w, pin:'wish'});
+    }
+    const groups = clusters(stampsOnScreen(), zoom > 8 ? 30 : 40);
+    for (const g of groups){
+      const top = g.items[g.items.length - 1];
+      const sel = selected && g.items.includes(selected);
+      const pop = top._pop ? Math.min(1, (now - top._pop) / 450) : 1;
+      const k = (sel ? 1.35 : 1) * (pop < 1 ? 0.3 + 0.7 * easeOutBack(pop) : 1);
+      const size = 46 * k;
+      ctx.save(); ctx.translate(g.x, g.y);
+      ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 8; ctx.shadowOffsetY = 3;
+      const layers = Math.min(3, g.items.length);
+      for (let i = layers - 1; i >= 0; i--){
+        const s = g.items[g.items.length - 1 - i], img = images.get(s.id);
+        ctx.save(); ctx.rotate(((hash(s.id) % 15) - 7) * Math.PI / 180 + i * 0.18); ctx.translate(i * 5, 0);
+        if (img && img.complete && img.naturalWidth) ctx.drawImage(img, -size / 2, -size / 2, size, size);
+        else { ctx.fillStyle = t.visited; ctx.beginPath(); ctx.arc(0, 0, 9, 0, 6.283); ctx.fill(); }
+        ctx.restore();
+      }
+      ctx.restore();
+      if (g.items.length > 1){
+        const label = String(g.items.length); ctx.font = fontFor(11.5, 700, 'body'); const w = Math.max(20, ctx.measureText(label).width + 10);
+        ctx.fillStyle = 'rgba(8,16,34,.88)'; roundRect(g.x + size / 2 - w + 6, g.y - size / 2 - 4, w, 20, 10); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(label, g.x + size / 2 - w / 2 + 6, g.y - size / 2 + 6);
+      }
+      hits.push({x:g.x, y:g.y, r:size / 2 + 6, items:g.items, pin:'stamp'});
+      if (pop < 1) dirty = true;
+    }
+    if (drop && visible([drop.lon, drop.lat])){
+      const [x, y] = proj([drop.lon, drop.lat]);
+      const p = Math.min(1, (now - drop.at) / 520), fall = (1 - easeOutBounce(p)) * 60;
+      const pulse = ((now - drop.at) % 1800) / 1800;
+      ctx.strokeStyle = t.visited; ctx.globalAlpha = (1 - pulse) * 0.8; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(x, y, 6 + pulse * 26, 0, 6.283); ctx.stroke(); ctx.globalAlpha = 1;
+      ctx.save(); ctx.translate(x, y - fall);
+      ctx.fillStyle = '#E8473B'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.bezierCurveTo(-13, -16, -13, -33, 0, -33); ctx.bezierCurveTo(13, -33, 13, -16, 0, 0); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(0, -22, 4.5, 0, 6.283); ctx.fill(); ctx.restore();
+      dirty = true;
+    }
+  }
+  function roundRect(x, y, w, h, r){ ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+  const hash = s => { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); };
+  const easeOutBack = x => 1 + 2.7 * Math.pow(x - 1, 3) + 1.7 * Math.pow(x - 1, 2);
+  const easeOutBounce = x => { const n = 7.5625, d = 2.75; if (x < 1 / d) return n * x * x; if (x < 2 / d) return n * (x -= 1.5 / d) * x + .75; if (x < 2.5 / d) return n * (x -= 2.25 / d) * x + .9375; return n * (x -= 2.625 / d) * x + .984375; };
+  const easeInOut = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+
+  // --- loop and camera
+  function loop(){
+    raf = 0; const now = performance.now();
+    if (anim){
+      const p = Math.min(1, (now - anim.t0) / anim.ms), e = anim.ease ? anim.ease(p) : easeInOut(p);
+      center = anim.ip(e);
+      const lz = Math.log(anim.z0) + (Math.log(anim.z1) - Math.log(anim.z0)) * e;
+      zoom = Math.exp(lz) * (1 - anim.dip * Math.sin(Math.PI * e));
+      if (anim.onFrame) anim.onFrame(e);
+      dirty = true;
+      if (p >= 1){ const done = anim.done; anim = null; if (done) done(); }
+    } else if (inertia){
+      center = [center[0] - inertia.vx, Math.max(-85, Math.min(85, center[1] + inertia.vy))];
+      inertia.vx *= 0.93; inertia.vy *= 0.93; dirty = true;
+      if (Math.abs(inertia.vx) + Math.abs(inertia.vy) < 0.01){ inertia = null; }
+    } else if (idleSpin){ center = [center[0] + 0.06, center[1]]; dirty = true; }
+    if (dirty) draw();
+    if (open && (dirty || anim || inertia || idleSpin || drop)) raf = requestAnimationFrame(loop);
+  }
+  function kick(){ dirty = true; if (!raf && open) raf = requestAnimationFrame(loop); }
+  function flyTo(lon, lat, z, ms, done, extra){
+    inertia = null; idleSpin = false;
+    const from = center.slice(), to = [lon, lat], dist = d3g.geoDistance(from, to);
+    const z1 = Math.max(0.6, Math.min(60, z));
+    const dip = Math.min(0.65, dist / Math.PI * 1.4) * Math.min(1, Math.max(zoom, z1) / 2.2);
+    anim = Object.assign({t0:performance.now(), ms: prefersReduced ? 1 : (ms || Math.max(900, Math.min(2200, 700 + dist * 900))), ip:d3g.geoInterpolate(from, to), z0:zoom, z1, dip, done}, extra || {});
+    kick();
+  }
+  function fitStamps(ms){
+    const pts = stamps.length ? stamps.map(s => [s.lon, s.lat]) : wishPins.map(w => [w.lon, w.lat]);
+    if (!pts.length){ flyTo(center[0] + 40, 25, 1, ms || 1800); return; }
+    const c = pts.length === 1 ? pts[0] : d3g.geoCentroid({type:'MultiPoint', coordinates:pts});
+    let spread = 0; for (const p of pts) spread = Math.max(spread, d3g.geoDistance(c, p));
+    const z = pts.length === 1 ? 6 : spread > 1.1 ? 1.05 : Math.max(1.05, Math.min(14, 0.8 / Math.sin(Math.max(0.02, spread))));
+    flyTo(c[0], c[1], z, ms || 2000);
+  }
+
+  // --- input
+  let drag = null, pinch = null, pointers = new Map(), pressTimer = 0, downAt = null, lastTap = 0;
+  function onDown(e){
+    canvas.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    anim = null; inertia = null; idleSpin = false;
+    if (pointers.size === 1){
+      drag = {x:e.clientX, y:e.clientY, t:performance.now(), vx:0, vy:0, moved:0};
+      downAt = {x:e.clientX, y:e.clientY, t:performance.now()};
+      clearTimeout(pressTimer);
+      pressTimer = setTimeout(() => { if (drag && drag.moved < 8){ drag = null; longPress(downAt.x, downAt.y); } }, 480);
+    } else if (pointers.size === 2){
+      clearTimeout(pressTimer); drag = null;
+      const [a, b] = [...pointers.values()]; pinch = {d:Math.hypot(a.x - b.x, a.y - b.y), z:zoom};
+    }
+  }
+  function onMove(e){
+    if (!pointers.has(e.pointerId)) return;
+    pointers.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    if (pinch && pointers.size >= 2){
+      const [a, b] = [...pointers.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y);
+      zoom = Math.max(0.6, Math.min(60, pinch.z * d / pinch.d)); kick(); return;
+    }
+    if (!drag) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y, now = performance.now();
+    drag.moved += Math.abs(dx) + Math.abs(dy);
+    const k = 180 / (Math.PI * R());
+    center = [center[0] - dx * k, Math.max(-85, Math.min(85, center[1] + dy * k))];
+    const dt = Math.max(1, now - drag.t);
+    drag.vx = dx * k * 16 / dt; drag.vy = dy * k * 16 / dt;
+    drag.x = e.clientX; drag.y = e.clientY; drag.t = now;
+    kick();
+  }
+  function onUp(e){
+    pointers.delete(e.pointerId); clearTimeout(pressTimer);
+    if (pinch){ if (pointers.size < 2) pinch = null; kick(); return; }
+    if (!drag) return;
+    const d = drag; drag = null;
+    if (d.moved < 8 && downAt && performance.now() - downAt.t < 450){
+      const now = performance.now();
+      if (now - lastTap < 300){ lastTap = 0; doubleTap(e.clientX, e.clientY); return; }
+      lastTap = now; tap(e.clientX, e.clientY); return;
+    }
+    if (performance.now() - d.t < 80 && (Math.abs(d.vx) + Math.abs(d.vy)) > 0.05) inertia = {vx:d.vx, vy:d.vy};
+    kick();
+  }
+  function onWheel(e){ e.preventDefault(); zoom = Math.max(0.6, Math.min(60, zoom * Math.exp(-e.deltaY * 0.002))); anim = null; kick(); }
+  function local(x, y){ const b = canvas.getBoundingClientRect(); return [x - b.left, y - b.top]; }
+  function doubleTap(x, y){ const ll = proj.invert(local(x, y)); if (!ll || isNaN(ll[0])) return; flyTo(ll[0], ll[1], zoom * 2.2, 600); }
+  function hitAt(x, y){
+    const [px, py] = local(x, y); let best = null;
+    for (const h of hits){ const d = Math.hypot(h.x - px, h.y - py); if (d < h.r && (!best || (h.pin && !best.pin) || d < best.d && !!h.pin === !!best.pin)) best = Object.assign({d}, h); }
+    return best;
+  }
+  function tap(x, y){
+    const h = hitAt(x, y);
+    if (!h){ if (selected || drop){ selected = null; drop = null; kick(); cb.onClear && cb.onClear(); } return; }
+    feel('light', 0.6);
+    if (h.pin === 'stamp'){
+      if (h.items.length > 1 && zoom < 40){ const ps = h.items.map(s => [s.lon, s.lat]); const c = d3g.geoCentroid({type:'MultiPoint', coordinates:ps}); let sp = 0; for (const p of ps) sp = Math.max(sp, d3g.geoDistance(c, p)); flyTo(c[0], c[1], Math.min(60, Math.max(zoom * 2.5, 0.6 / Math.sin(Math.max(sp, 0.002)))), 900); return; }
+      selected = h.items[0]; drop = null; kick(); cb.onStamp && cb.onStamp(selected); return;
+    }
+    if (h.pin === 'wish'){ selected = null; drop = null; kick(); cb.onWish && cb.onWish(h.item); return; }
+    selected = null; drop = {lon:h.item.lon, lat:h.item.lat, at:performance.now()}; kick();
+    cb.onPlace && cb.onPlace(describe(h.item));
+  }
+  function longPress(x, y){
+    const ll = proj.invert(local(x, y));
+    if (!ll || isNaN(ll[0]) || d3g.geoDistance(ll, center) > Math.PI / 2) return;
+    feel('medium', 1);
+    const place = snap(ll[0], ll[1]);
+    selected = null; drop = {lon:place.lon, lat:place.lat, at:performance.now()}; kick();
+    cb.onPlace && cb.onPlace(place);
+  }
+
+  // --- places
+  const KIND = {park:'National park', nature:'Natural wonder', landmark:'Landmark', city:'City'};
+  function countryAt(lon, lat){
+    for (const c of data.countries){ if (d3g.geoDistance(c.ctr, [lon, lat]) > c.rad + 0.05) continue; if (d3g.geoContains(c.g50, [lon, lat])) return c; }
+    return null;
+  }
+  function describe(p){
+    const cc = (p.cc || '').toUpperCase();
+    return {name:p.name, cc, lat:p.lat, lon:p.lon, kind:p.kind || 'city', sub:[KIND[p.kind || 'city'], countryName(cc) || (data.byCc[cc] || {}).name].filter(Boolean).join(' · ')};
+  }
+  // A pin snaps to the best-known place near where you held: a landmark or park close by,
+  // otherwise the most important nearby city (the search area grows as you zoom out).
+  function snap(lon, lat){
+    const km = (a, b) => d3g.geoDistance(a, b) * 6371;
+    const here = [lon, lat], screenKm = 46 / R() * 6371;
+    const radius = Math.max(25, Math.min(400, screenKm));
+    let best = null, bestScore = Infinity;
+    for (const p of data.places){ const d = km(here, [p.lon, p.lat]); if (d > radius * 0.8) continue; const s = d * (p.rank === 1 ? 0.5 : 0.8); if (s < bestScore){ best = p; bestScore = s; } }
+    for (const c of data.cities){ const d = km(here, [c.lon, c.lat]); if (d > radius) continue; const s = d * (1 + c.rank * 0.12) * (c.cap === 2 ? 0.7 : 1); if (s < bestScore){ best = c; bestScore = s; } }
+    if (best) return describe(best);
+    const c = countryAt(lon, lat);
+    if (c) return {name:c.name, cc:c.cc, lat, lon, kind:'country', sub:'Somewhere in ' + c.name};
+    let sea = null, sd = Infinity; for (const m of data.marine){ const d = km(here, [m.lon, m.lat]); if (d < sd){ sd = d; sea = m; } }
+    return {name: sea ? sea.name : 'Open sea', cc:'', lat, lon, kind:'sea', sub:'Out on the water'};
+  }
+  function search(q){
+    q = norm(q || ''); if (q.length < 2 || !data) return [];
+    const out = [], seen = new Set();
+    const add = (item, score) => { const k = item.name + '|' + (item.cc || ''); if (seen.has(k)) return; seen.add(k); out.push([score, item]); };
+    const match = n => { const v = norm(n); if (v.startsWith(q)) return 0; if (v.includes(' ' + q)) return 1; if (v.includes(q)) return 2; return -1; };
+    for (const s of stamps){ const m = match(s.place); if (m >= 0) add({name:s.place, cc:s.cc, lat:s.lat, lon:s.lon, kind:'stamp', id:s.id}, m); }
+    for (const c of data.countries){ const m = match(c.name); if (m >= 0) add({name:c.name, cc:c.cc, lat:c.label[1], lon:c.label[0], kind:'country'}, m + 0.2); }
+    for (const p of data.places){ const m = match(p.name); if (m >= 0) add(p, m + 0.3 + p.rank * 0.1); }
+    for (const c of data.cities){ const m = match(c.name); if (m >= 0) add(c, m + 0.5 + c.rank * 0.08); if (out.length > 200) break; }
+    return out.sort((a, b) => a[0] - b[0]).slice(0, 8).map(x => x[1]);
+  }
+
+  // --- public
+  const cb = {};
+  function resize(){
+    const b = root.getBoundingClientRect(); W = b.width; H = b.height; lowRes = false; DPR = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
+    canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+    R0 = Math.min(W * 0.47, H * 0.36); kick();
+  }
+  function mount(el, handlers){
+    root = el; Object.assign(cb, handlers);
+    canvas = el.querySelector('canvas'); ctx = canvas.getContext('2d');
+    canvas.addEventListener('pointerdown', onDown); canvas.addEventListener('pointermove', onMove);
+    canvas.addEventListener('pointerup', onUp); canvas.addEventListener('pointercancel', onUp);
+    canvas.addEventListener('wheel', onWheel, {passive:false});
+    canvas.addEventListener('contextmenu', e => e.preventDefault());
+    window.addEventListener('resize', () => open && resize());
+    makeStars();
+  }
+  async function start(opts){
+    theme = GLOBE_THEMES[opts.theme] || GLOBE_THEMES.classic;
+    const css = getComputedStyle(document.documentElement);
+    fonts.head = (css.getPropertyValue('--head') || '').trim() || fonts.head;
+    open = true; resize();
+    setPins(opts);
+    // Start out in space, then fly in.
+    const last = stamps[stamps.length - 1];
+    center = last ? [last.lon + 70, Math.max(-30, Math.min(40, last.lat))] : [-40, 20]; zoom = 0.45; kick();
+    await load();
+    kick();
+    setTimeout(() => { if (open) fitStamps(2300); }, prefersReduced ? 0 : 250);
+  }
+  function setPins(opts){
+    const was = new Set(stamps.map(s => s.id));
+    stamps = opts.stamps || []; wishPins = opts.wishes || []; visited = new Set(opts.visited || []);
+    const now = performance.now();
+    stamps.forEach((s, i) => { if (!was.has(s.id)) s._pop = now + (was.size ? 0 : 900 + i * 40); });
+    for (const s of stamps){ if (!images.has(s.id) && s.img){ const im = new Image(); im.onload = kick; im.src = s.img; images.set(s.id, im); } }
+    kick();
+  }
+  function close(){ open = false; anim = null; inertia = null; cancelAnimationFrame(raf); raf = 0; drop = null; selected = null; arcs = []; }
+  // Replay: fly from stamp to stamp in date order, drawing the route.
+  let replayOn = false;
+  function replay(onStep, onEnd){
+    if (!stamps.length) return;
+    replayOn = true; arcs = []; selected = null; drop = null;
+    let i = 0;
+    const next = () => {
+      if (!replayOn) return;
+      if (i >= stamps.length){ replayOn = false; selected = null; setTimeout(() => { arcs = []; kick(); }, 2500); fitStamps(1800); onEnd && onEnd(); return; }
+      const s = stamps[i], prev = stamps[i - 1];
+      const arc = prev ? {from:[prev.lon, prev.lat], to:[s.lon, s.lat], t:0} : null;
+      if (arc) arcs.push(arc);
+      const far = prev ? d3g.geoDistance([prev.lon, prev.lat], [s.lon, s.lat]) : 1;
+      flyTo(s.lon, s.lat, far < 0.02 ? Math.max(zoom, 10) : 7, prev ? Math.max(1100, Math.min(2400, 900 + far * 900)) : 1800, () => {
+        if (!replayOn) return;
+        selected = s; s._pop = performance.now(); kick(); feel('soft', 0.8); onStep && onStep(s, i);
+        i++; setTimeout(() => { if (replayOn){ selected = null; next(); } }, 1250);
+      }, arc ? {onFrame: e => { arc.t = e; }} : null);
+    };
+    next();
+  }
+  function stopReplay(){ replayOn = false; anim = null; arcs = []; selected = null; kick(); }
+  return {
+    mount, start, close, setPins, load, search, replay, stopReplay, fitStamps,
+    flyTo: (lon, lat, z) => flyTo(lon, lat, z),
+    showPlace: p => { drop = {lon:p.lon, lat:p.lat, at:performance.now()}; selected = null; flyTo(p.lon, p.lat, p.kind === 'country' ? 4 : p.kind === 'city' ? 9 : 10); },
+    select: s => { selected = s; drop = null; kick(); },
+    clear: () => { selected = null; drop = null; kick(); },
+    toggle: (what, on) => { if (what === 'stamps') showStamps = on; if (what === 'wishes') showWishes = on; if (what === 'visited') showVisited = on; kick(); },
+    state: () => ({showStamps, showWishes, showVisited, zoom, center, drawMs}),
+    redraw: () => { draw(); return drawMs; }, prof: () => prof,
+    get isReplaying(){ return replayOn; }
+  };
+})();
+
+window.StampedGlobe = Globe;
 /* ---------- Full-screen map (iPhone app) ---------- */
 // The app shows your stamps on Apple's map. Stamps are drawn here and handed over as pictures.
 const STAMP_FONTS = {classic:[['Courier Prime','CourierPrime-Regular.woff',400],['Courier Prime','CourierPrime-Bold.woff',700],['DM Serif Display','DMSerifDisplay.woff',400]],
@@ -3335,50 +3939,150 @@ function coordsOf(x){
   if (x.lat != null && x.lon != null) return {lat:x.lat, lon:x.lon};
   const c = cityByName(x.place); return c ? {lat:c.lat, lon:c.lon} : null;
 }
-async function mapPayload(){
-  const list = sorted(scopeKey());
-  const stamps = [];
-  for (const s of list){ const p = coordsOf(s); if (!p) continue; stamps.push({id:s.id, place:s.place, cc:s.cc || '', date:s.date, label:fmtLong(s.date), lat:p.lat, lon:p.lon, img: await stampPng(s)}); }
-  const ws = wishes().filter(w => !wishDone(w)).map(w => { const p = coordsOf(w); return p ? {id:w.id, place:w.place, cc:w.cc || '', lat:p.lat, lon:p.lon} : null; }).filter(Boolean);
-  const visited = [...new Set(list.map(s => (s.cc || '').toUpperCase()).filter(Boolean))];
-  const countryNames = {}; for (const cc of new Set([...visited, ...ws.map(w => w.cc)])) if (cc) countryNames[cc] = countryName(cc);
-  const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#E3A72F';
-  const theme = state.settings.theme || 'classic', css = getComputedStyle(document.documentElement);
-  const tint = (css.getPropertyValue('--frame') || '').trim() || '#0F2A5C';
-  // Classic and night: a dark atlas washed in the app's navy. Vintage: old paper.
-  return {stamps, wishes:ws, visited, countryNames, accent, tint, style: theme === 'vintage' ? 'sepia' : 'navy', dark: theme !== 'vintage'};
+function globePins(){
+  return (async () => {
+    const list = sorted(scopeKey()), stamps = [];
+    for (const s of list){ const p = coordsOf(s); if (!p) continue; stamps.push({id:s.id, place:s.place, cc:(s.cc || '').toUpperCase(), date:s.date, lat:p.lat, lon:p.lon, img: await stampPng(s)}); }
+    const ws = wishes().filter(w => !wishDone(w)).map(w => { const p = coordsOf(w); return p ? {id:w.id, place:w.place, name:w.place, cc:(w.cc || '').toUpperCase(), lat:p.lat, lon:p.lon} : null; }).filter(Boolean);
+    return {stamps, wishes:ws, visited:[...new Set(stamps.map(s => s.cc).filter(Boolean))]};
+  })();
 }
-let mapOpening = false;
-async function openNativeMap(){
-  if (mapOpening) return; mapOpening = true; feel('light', 0.7);
-  try { await NATIVE.openMap(await mapPayload()); } catch(e){ showView('map'); } finally { mapOpening = false; }
-}
-window.__stampedMapAction = async (type, d) => {
-  d = d || {};
-  if (type === 'stamp'){
-    const fix = {lat:d.lat, lon:d.lon, place:d.place, cc:d.cc};
-    const r = placeFromFix(fix);
-    const c = r && r.exact ? r.c : {name:d.place || 'Somewhere new', cc:(d.cc || '').toUpperCase(), lat:d.lat, lon:d.lon, kind:'city', lm:null};
-    setTimeout(() => stampHereAt(c, fix), 250);
-    return true;
-  }
-  if (type === 'wish'){
-    const ex = wishes().find(w => norm(w.place) === norm(d.place) && !wishDone(w));
-    if (ex) return {id:ex.id};
-    const c = cityByName(d.place);
-    const w = {id:'w' + makeId().slice(1), added:Date.now(), since:todayISO(), place:d.place, cc:(d.cc || (c && c.cc) || '').toUpperCase(), lat:d.lat, lon:d.lon, kind:c ? c.kind : 'city', lm:c ? c.lm : null, lmKind:c ? c.kind : null};
-    wishes().push(w); save(); if (currentView === 'map') renderMap();
-    return {id:w.id};
-  }
-  if (type === 'unwish'){ state.wishes = wishes().filter(w => w.id !== d.id); save(); if (currentView === 'map') renderMap(); return true; }
-  if (type === 'open'){
-    const s = state.stamps.find(x => x.id === d.id); if (!s) return false;
-    if (s.bookId !== state.current){ state.current = s.bookId; page = 0; save(); }
-    showView('book'); setTimeout(() => landStamp(s.id), 300);
-    return true;
-  }
-  return null;
+let globeOpen = false, globeMounted = false, globeRefreshT = 0, globeCardKind = '';
+const G_ICONS = {
+  stamp:'<path d="M12 3.5l2 1.6 2.5-.5.9 2.4 2.4.9-.5 2.5 1.6 2-1.6 2 .5 2.5-2.4.9-.9 2.4-2.5-.5-2 1.6-2-1.6-2.5.5-.9-2.4-2.4-.9.5-2.5L2.6 12l1.6-2-.5-2.5 2.4-.9.9-2.4 2.5.5z"/>',
+  star:'<path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/>',
+  more:'<circle cx="5.5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18.5" cy="12" r="1.6"/>',
+  play:'<path d="M8 5.5v13l10.5-6.5z"/>', list:'<path d="M8 6.5h12M8 12h12M8 17.5h12"/><circle cx="4" cy="6.5" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="17.5" r="1"/>',
+  book:'<path d="M5 4.5h10.5A3.5 3.5 0 0 1 19 8v11.5H8.5A3.5 3.5 0 0 1 5 16z"/><path d="M5 16a3.5 3.5 0 0 1 3.5-3.5H19"/>', x:'<path d="M6 6l12 12M18 6L6 18"/>',
+  pin:'<path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>', globe:'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.8 5.2 3.8 8.5S14.6 18.1 12 20.5M12 3.5C9.4 5.9 8.2 8.7 8.2 12s1.2 6.1 3.8 8.5"/>',
+  maps:'<path d="M9 4.5l-5 2v13l5-2 6 2 5-2v-13l-5 2z"/><path d="M9 4.5v13M15 6.5v13"/>', stop:'<rect x="7" y="7" width="10" height="10" rx="2"/>'
 };
+const gi = (k, fill) => `<svg viewBox="0 0 24 24" ${fill ? 'fill="currentColor"' : 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"'} aria-hidden="true">${G_ICONS[k]}</svg>`;
+function gCard(html, kind){
+  const card = $('#gCard'); globeCardKind = kind;
+  card.classList.remove('in'); void card.offsetWidth;
+  card.innerHTML = html; card.classList.add('in');
+}
+function gSummary(){
+  const n = (globeData.stamps || []).length, c = (globeData.visited || []).length, w = (globeData.wishes || []).length;
+  gCard(`<div class="g-head"><span class="g-ico">${gi('globe')}</span><div><b>${n ? `${n} ${n === 1 ? 'stamp' : 'stamps'} · ${c} ${c === 1 ? 'country' : 'countries'}` : 'Where to first?'}</b><small>Hold anywhere to stamp it or save it for later</small></div></div>
+    <div class="g-acts">${n > 1 ? `<button class="btn primary" data-g="replay">${gi('play', 1)}Replay trips</button>` : ''}<button class="btn" data-g="bucket">${gi('star')}Bucket list${w ? ` · ${w}` : ''}</button></div>`, 'summary');
+}
+function gPlace(p){
+  const known = cityByName(p.name);
+  gCard(`<div class="g-head"><span class="g-ico ${p.kind}">${gi(p.kind === 'park' || p.kind === 'nature' ? 'globe' : 'pin')}</span><div><b>${esc(p.name)}</b><small>${p.cc ? flagHTML(p.cc) + ' ' : ''}${esc(p.sub || '')}</small></div><button class="g-x" data-g="clear" aria-label="Close">${gi('x')}</button></div>
+    <div class="g-acts"><button class="btn primary" data-g="stamp">${gi('stamp', 1)}Stamp it</button><button class="btn" data-g="wish">${gi('star')}Bucket list</button><button class="btn g-more" data-g="maps" aria-label="Open in Apple Maps">${gi('maps')}</button></div>`, 'place');
+  gCard.place = Object.assign({}, p, {known});
+}
+function gStamp(s){
+  const st = state.stamps.find(x => x.id === s.id);
+  gCard(`<div class="g-head"><span class="g-stamp">${st ? stampSVG(st, null, {label:false}).svg : ''}</span><div><b>${esc(s.place)}</b><small>${s.cc ? flagHTML(s.cc) + ' ' : ''}${esc(fmtLong(s.date))}</small></div><button class="g-x" data-g="clear" aria-label="Close">${gi('x')}</button></div>
+    <div class="g-acts"><button class="btn primary" data-g="open">${gi('book')}Open stamp</button><button class="btn g-more" data-g="maps" aria-label="Open in Apple Maps">${gi('maps')}</button></div>`, 'stamp');
+  gCard.place = {name:s.place, lat:s.lat, lon:s.lon, cc:s.cc, id:s.id};
+}
+function gWish(w){
+  gCard(`<div class="g-head"><span class="g-ico wish">${gi('star', 1)}</span><div><b>${esc(w.place)}</b><small>${w.cc ? flagHTML(w.cc) + ' ' : ''}On your bucket list</small></div><button class="g-x" data-g="clear" aria-label="Close">${gi('x')}</button></div>
+    <div class="g-acts"><button class="btn primary" data-g="been">${gi('stamp', 1)}I've been!</button><button class="btn" data-g="unwish">Remove</button></div>`, 'wish');
+  gCard.place = {name:w.place, lat:w.lat, lon:w.lon, cc:w.cc, id:w.id};
+}
+let globeData = {};
+async function globeRefresh(){ if (!globeOpen) return; globeData = await globePins(); Globe.setPins(globeData); if (globeCardKind === 'summary') gSummary(); }
+function globeRefreshSoon(){ clearTimeout(globeRefreshT); globeRefreshT = setTimeout(globeRefresh, 120); }
+function setGlobeChrome(on){
+  const meta = document.querySelector('meta[name=theme-color]');
+  if (meta) meta.content = on ? (GLOBE_THEMES[state.settings.theme] || GLOBE_THEMES.classic).bg[0] : (getComputedStyle(document.documentElement).getPropertyValue('--frame').trim() || '#0F2A5C');
+}
+function mountGlobe(){
+  if (globeMounted) return; globeMounted = true;
+  const el = $('#globe');
+  Globe.mount(el, {
+    onPlace: p => gPlace(p), onStamp: s => gStamp(s), onWish: w => gWish(w),
+    onClear: () => { if (globeCardKind !== 'summary') gSummary(); }
+  });
+  $('#gClose').addEventListener('click', closeGlobe);
+  $('#gCard').addEventListener('click', async e => {
+    const b = e.target.closest('[data-g]'); if (!b) return;
+    const what = b.dataset.g, p = gCard.place || {};
+    if (what === 'clear'){ Globe.clear(); gSummary(); return; }
+    if (what === 'replay'){ startGlobeReplay(); return; }
+    if (what === 'stop'){ Globe.stopReplay(); hideCaption(); gSummary(); return; }
+    if (what === 'bucket'){ openSheet(`<h2 id="sheetTitle" class="sr-only">Bucket list</h2>${bucketHTML()}`); bindBucket($('#sheet')); return; }
+    if (what === 'maps'){ location.href = `https://maps.apple.com/?ll=${p.lat},${p.lon}&q=${encodeURIComponent(p.name || 'Place')}`; return; }
+    if (what === 'stamp' || what === 'been'){
+      feel('rigid', 0.9);
+      const fix = {lat:p.lat, lon:p.lon, place:p.name, cc:p.cc};
+      const c = p.known || cityByName(p.name) || {name:p.name, cc:(p.cc || '').toUpperCase(), lat:p.lat, lon:p.lon, kind:'city', lm:null};
+      closeGlobe(); setTimeout(() => stampHereAt(c, fix), 260); return;
+    }
+    if (what === 'wish'){
+      const ex = wishes().find(w => norm(w.place) === norm(p.name) && !wishDone(w));
+      if (!ex){ const c = p.known || cityByName(p.name); wishes().push({id:'w' + makeId().slice(1), added:Date.now(), since:todayISO(), place:p.name, cc:(p.cc || (c && c.cc) || '').toUpperCase(), lat:p.lat, lon:p.lon, kind:c ? c.kind : 'city', lm:c ? c.lm : null, lmKind:c ? c.kind : null}); save(); }
+      feel('rigid', 0.8); toast(`${p.name} is on your bucket list.`); Globe.clear(); await globeRefresh(); gSummary(); return;
+    }
+    if (what === 'unwish'){ state.wishes = wishes().filter(w => w.id !== p.id); save(); feel('soft', 0.6); Globe.clear(); await globeRefresh(); gSummary(); return; }
+    if (what === 'open'){
+      const s = state.stamps.find(x => x.id === p.id); closeGlobe(); if (!s) return;
+      if (s.bookId !== state.current){ state.current = s.bookId; page = 0; save(); }
+      showView('book'); setTimeout(() => landStamp(s.id), 320); return;
+    }
+  });
+  // search
+  const inp = $('#gSearch'), res = $('#gResults');
+  const showRes = list => {
+    res.hidden = !list.length;
+    res.innerHTML = list.map((r, i) => `<button class="g-res" data-r="${i}"><span class="g-res-ico ${r.kind}">${gi(r.kind === 'stamp' ? 'stamp' : r.kind === 'country' ? 'globe' : r.kind === 'city' ? 'pin' : 'star', r.kind === 'stamp' || r.kind === 'landmark')}</span><span><b>${esc(r.name)}</b><small>${r.cc ? flagHTML(r.cc) + ' ' : ''}${esc(r.kind === 'stamp' ? 'Your stamp' : r.kind === 'country' ? 'Country' : r.kind === 'city' ? (countryName(r.cc) || 'City') : (r.kind === 'park' ? 'National park' : r.kind === 'nature' ? 'Natural wonder' : 'Landmark'))}</small></span></button>`).join('');
+    res._list = list;
+  };
+  inp.addEventListener('input', () => showRes(Globe.search(inp.value)));
+  inp.addEventListener('focus', () => { if (inp.value) showRes(Globe.search(inp.value)); });
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter'){ const f = (res._list || [])[0]; if (f) pick(f); } if (e.key === 'Escape'){ inp.value = ''; showRes([]); inp.blur(); } });
+  const pick = r => {
+    inp.blur(); showRes([]); inp.value = r.name;
+    if (r.kind === 'stamp'){ const s = (globeData.stamps || []).find(x => x.id === r.id); if (s){ Globe.flyTo(s.lon, s.lat, 9); Globe.select(s); gStamp(s); } return; }
+    const sub = r.kind === 'country' ? 'Country' : [r.kind === 'city' ? 'City' : r.kind === 'park' ? 'National park' : r.kind === 'nature' ? 'Natural wonder' : 'Landmark', countryName(r.cc)].filter(Boolean).join(' · ');
+    const p = {name:r.name, cc:(r.cc || '').toUpperCase(), lat:r.lat, lon:r.lon, kind:r.kind, sub};
+    Globe.showPlace(p); gPlace(p);
+  };
+  res.addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (b) pick(res._list[+b.dataset.r]); });
+  // layers
+  const lay = $('#gLayersMenu');
+  $('#gLayers').addEventListener('click', () => {
+    const st = Globe.state();
+    lay.innerHTML = `<button data-l="stamps" class="${st.showStamps ? 'on' : ''}">${gi('stamp', 1)}My stamps</button><button data-l="wishes" class="${st.showWishes ? 'on' : ''}">${gi('star', 1)}Bucket list</button><button data-l="visited" class="${st.showVisited ? 'on' : ''}">${gi('globe')}Countries I've been</button><hr><button data-l="fit">${gi('pin')}Show all my stamps</button>`;
+    lay.hidden = !lay.hidden; feel('light', 0.5);
+  });
+  lay.addEventListener('click', e => {
+    const b = e.target.closest('[data-l]'); if (!b) return;
+    const k = b.dataset.l;
+    if (k === 'fit'){ lay.hidden = true; Globe.fitStamps(1600); return; }
+    const on = !b.classList.contains('on'); b.classList.toggle('on', on); Globe.toggle(k, on); feel('light', 0.5);
+  });
+  el.addEventListener('pointerdown', e => { if (!e.target.closest('#gLayersMenu,#gLayers')) lay.hidden = true; if (!e.target.closest('.g-search,#gResults')){ $('#gSearch').blur(); $('#gResults').hidden = true; } }, true);
+}
+function showCaption(t){ const c = $('#gCaption'); c.textContent = t; c.classList.add('on'); }
+function hideCaption(){ $('#gCaption').classList.remove('on'); }
+function startGlobeReplay(){
+  gCard(`<div class="g-head"><span class="g-ico">${gi('play', 1)}</span><div><b>Replaying your travels</b><small>Every stamp, in the order you got them</small></div></div><div class="g-acts"><button class="btn" data-g="stop">${gi('stop', 1)}Stop</button></div>`, 'replay');
+  Globe.replay((s, i) => showCaption(`${i + 1}. ${s.place} · ${fmtLong(s.date)}`), () => { hideCaption(); gSummary(); });
+}
+async function openGlobe(){
+  if (globeOpen) return;
+  mountGlobe(); globeOpen = true;
+  const el = $('#globe'); el.hidden = false; void el.offsetWidth; el.classList.add('open');
+  document.documentElement.classList.add('globe-mode'); setGlobeChrome(true); feel('light', 0.7);
+  globeData = {stamps:[], wishes:[], visited:[]};
+  gSummary();
+  const pins = globePins();
+  await Globe.start(Object.assign({theme: state.settings.theme || 'classic'}, globeData));
+  globeData = await pins; Globe.setPins(globeData); gSummary();
+}
+function closeGlobe(){
+  if (!globeOpen) return; globeOpen = false;
+  Globe.stopReplay(); Globe.close(); hideCaption();
+  const el = $('#globe'); el.classList.remove('open'); setTimeout(() => { if (!globeOpen) el.hidden = true; }, 320);
+  document.documentElement.classList.remove('globe-mode'); setGlobeChrome(false);
+  $('#gSearch').value = ''; $('#gResults').hidden = true; $('#gLayersMenu').hidden = true;
+}
 
 /* ---------- Samples ---------- */
 function loadSamples(){
@@ -3435,7 +4139,7 @@ function settleThenReveal(){
         })();
       } else {
         appReady = true; drainOpened(); drainSync(); refreshCloud(); refreshPlus();
-        if (NATIVE && NATIVE.openMap) setTimeout(() => { mapPayload().catch(() => {}); }, 5000);
+        if (NATIVE) setTimeout(() => { globePins().catch(() => {}); Globe.load().catch(() => {}); }, 5000);
         if (wantTrips){ wantTrips = false; setTimeout(openPhotoTrips, 400); } else setTimeout(checkPhotoTrips, 6000);
         const dep = runDepartures();
         setTimeout(() => { const shown = onThisDay(); setTimeout(checkArrival, shown ? 9500 : 500); }, dep ? 4800 : 900);
