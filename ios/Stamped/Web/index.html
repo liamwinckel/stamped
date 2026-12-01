@@ -1012,21 +1012,22 @@ html[data-home=atlas] .hero .big,html[data-home=atlas] .tile .num{font-weight:40
 .hq-grid .heart{position:absolute;right:6%;top:6%;width:18px;height:18px;z-index:2}
 .hq-more{border:1.5px dashed rgba(184,50,75,.3)!important;border-radius:18px!important;font:700 22px 'Caveat',cursive!important;text-align:center!important}
 /* ---- Home: Film ---- */
-.hf-top{display:flex;justify-content:space-between;font:700 12px 'Space Mono',monospace;letter-spacing:2px}
-.hf-top .rec{opacity:.75}.hf-top .rec i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#FF4D4D;margin-right:6px;animation:recBlink 1.2s steps(2) infinite}
-@keyframes recBlink{50%{opacity:0}}
-.hf-top .ct{color:#FF8A3D}
+.hf-top{display:flex;justify-content:space-between;font:700 11px 'Space Mono',monospace;letter-spacing:2px;color:#E8A55A}
+.hf-top .ct{opacity:.75}
 .hf-title{font:800 clamp(32px,5vh,42px)/0.95 'Bricolage Grotesque',sans-serif;letter-spacing:-1px;margin-top:10px}
 .hf-title span{color:#C9B6FF}
 .hf-strip{flex:1;min-height:0;margin:14px -20px 0;padding:0 20px;gap:0;scroll-snap-type:x mandatory;background:#0B0910;position:relative}
-.hf-frame{flex:none;height:100%;display:flex;flex-direction:column;padding:26px 6px;scroll-snap-align:center;background:radial-gradient(circle at 50% 50%,#16121F 4.5px,transparent 5px) 0 6px/16px 20px repeat-x,radial-gradient(circle at 50% 50%,#16121F 4.5px,transparent 5px) 0 calc(100% - 6px)/16px 20px repeat-x}
-.hf-frame>button{position:relative;height:100%;aspect-ratio:3/4;border-radius:4px;overflow:hidden;display:block;background:var(--g);background-size:cover;background-position:center}
-.hf-frame>button::before{content:'';position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.14) 1px,transparent 1.2px);background-size:3px 3px;mix-blend-mode:overlay;pointer-events:none}
-.hf-frame>button::after{content:'';position:absolute;inset:0;box-shadow:inset 0 0 40px rgba(0,0,0,.5);pointer-events:none}
-.hf-frame .post{position:absolute;left:50%;top:44%;width:52%;transform:translate(-50%,-50%) rotate(var(--r))}
-.hf-frame .lb{position:absolute;left:10px;top:9px;font:700 11px 'Space Mono',monospace;color:#fff;letter-spacing:1px;z-index:1;text-shadow:0 1px 3px rgba(0,0,0,.6)}
-.hf-frame .dt{position:absolute;right:10px;bottom:8px;font:700 15px 'Space Mono',monospace;color:#FF8A3D;text-shadow:0 0 6px rgba(255,120,40,.8);z-index:1}
-.hf-frame .no{position:absolute;left:8px;bottom:6px;font:700 9px 'Space Mono',monospace;color:#FFB76B;opacity:.85;z-index:1}
+.hf-frame{flex:none;height:100%;display:flex;flex-direction:column;padding:28px 6px;position:relative;scroll-snap-align:center;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='20' height='16'><rect x='5' y='3' width='10' height='10' rx='2.2' fill='%2316121F'/></svg>") 0 6px/20px 16px repeat-x,url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='20' height='16'><rect x='5' y='3' width='10' height='10' rx='2.2' fill='%2316121F'/></svg>") 0 calc(100% - 6px)/20px 16px repeat-x}
+.hf-frame .ed{position:absolute;left:10px;bottom:-1px;font:700 8.5px 'Space Mono',monospace;letter-spacing:1px;color:#E8A55A;opacity:.8;white-space:nowrap}
+.hf-frame .ed.t{bottom:auto;top:-1px;left:auto;right:10px}
+.hf-frame>button{position:relative;height:100%;aspect-ratio:3/4;border-radius:2px;overflow:hidden;display:block;background:var(--g);background-size:cover;background-position:center;filter:contrast(1.06) saturate(.88) sepia(.14) brightness(1.02)}
+.hf-frame>button::before{content:'';position:absolute;inset:-20%;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");background-size:180px 180px;mix-blend-mode:overlay;opacity:.55;pointer-events:none;z-index:2;animation:grain .8s steps(4) infinite}
+@keyframes grain{0%{transform:translate(0,0)}25%{transform:translate(-14px,9px)}50%{transform:translate(11px,-12px)}75%{transform:translate(-7px,-5px)}100%{transform:translate(0,0)}}
+@media (prefers-reduced-motion:reduce){.hf-frame>button::before{animation:none}}
+.hf-frame>button::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:2;background:radial-gradient(120% 90% at var(--lx,0%) var(--ly,0%),rgba(255,120,40,.38),rgba(255,80,40,.12) 30%,transparent 55%),radial-gradient(130% 100% at 50% 50%,transparent 55%,rgba(10,6,4,.55));mix-blend-mode:screen,normal}
+.hf-frame .post{position:absolute;left:50%;top:46%;width:52%;transform:translate(-50%,-50%) rotate(var(--r));z-index:1}
+.hf-frame .lb{position:absolute;left:10px;top:9px;font:700 11px 'Space Mono',monospace;color:#fff;letter-spacing:1px;z-index:3;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.hf-frame .dt{position:absolute;right:10px;bottom:8px;font:700 15px 'Space Mono',monospace;color:#FF9A4A;text-shadow:0 0 5px rgba(255,120,40,.7);z-index:3;opacity:.92}
 .hf-cta{display:flex;align-items:center;gap:12px;margin-top:12px}
 .hf-cta .t{flex:1;min-width:0}.hf-cta small{display:block;font:700 10px 'Space Mono',monospace;letter-spacing:1.5px;opacity:.6}.hf-cta b{display:block;font-weight:600;font-size:15px}
 .hf-cta .go{padding:10px 14px!important;border-radius:20px!important;background:#C9B6FF!important;color:#16121F!important;font-weight:700!important;font-size:13px;flex:none}
@@ -2286,10 +2287,10 @@ function homeCoq(D){
 const FILM_SKIES = ['linear-gradient(180deg,#9BB7E0 0%,#E9B4C8 55%,#F6C68A 75%,#4A5A7A 76%,#2E3B57 100%)','linear-gradient(180deg,#F2A65A 0%,#E46F6F 45%,#6E3B6E 70%,#2A1F3D 100%)','linear-gradient(180deg,#BFE3F0 0%,#7FB8D6 50%,#E9E2D0 51%,#C9BFA6 100%)','linear-gradient(180deg,#2B2552 0%,#7A4E8C 45%,#F4845F 80%,#F7B267 100%)','linear-gradient(180deg,#A8D5BA 0%,#5E9E87 50%,#2F5D50 100%)'];
 function homeFilm(D){
   const {st, recent} = D;
-  let h = `<div class="hf-top hm-in"><span class="rec"><i></i>REC · STAMPED</span><span class="ct">${String(Math.min(st.n, 36)).padStart(2, '0')}/36</span></div>`;
+  let h = `<div class="hf-top hm-in"><span>STAMPED 400 · 36 EXP</span><span class="ct">${String(Math.min(st.n, 36)).padStart(2, '0')} / 36</span></div>`;
   h += `<div class="hf-title hm-in" style="--d:60ms">camera roll<br><span>→ passport</span></div>`;
   if (!recent.length) return h + homeEmpty() + bookFoot(200);
-  h += `<div class="hf-strip h-scroll hm-in" style="--d:120ms">${recent.slice(0, HOME_CAP).map((s, i) => { const p = parts(s.date); return `<div class="hf-frame"><button class="tap" data-s="${s.id}" data-photo-bg="${s.hasPhoto ? s.id : ''}" style="--g:${FILM_SKIES[hash(s.id) % FILM_SKIES.length]};--r:${(hash(s.id + 'r') % 12) - 6}deg"><span class="lb">${esc(placeName(s.place).toUpperCase())}</span>${s.hasPhoto ? '' : postHTML(s, {paper:'#F3EEE6'})}<span class="dt">'${String(p.y).slice(2)} ${String(p.m).padStart(2, '0')} ${String(p.d).padStart(2, '0')}</span><span class="no">${i + 1}A ▸</span></button></div>`; }).join('')}</div>`;
+  h += `<div class="hf-strip h-scroll hm-in" style="--d:120ms">${recent.slice(0, HOME_CAP).map((s, i) => { const p = parts(s.date); return `<div class="hf-frame"><span class="ed t">STAMPED 400</span><button class="tap" data-s="${s.id}" data-photo-bg="${s.hasPhoto ? s.id : ''}" style="--g:${FILM_SKIES[hash(s.id) % FILM_SKIES.length]};--r:${(hash(s.id + 'r') % 12) - 6}deg;--lx:${hash(s.id + 'x') % 2 ? 100 : 0}%;--ly:${hash(s.id + 'y') % 100}%"><span class="lb">${esc(placeName(s.place).toUpperCase())}</span>${s.hasPhoto ? '' : postHTML(s, {paper:'#221B2E'})}<span class="dt">'${String(p.y).slice(2)} ${String(p.m).padStart(2, '0')} ${String(p.d).padStart(2, '0')}</span></button><span class="ed">▸ ${i + 1}  ${i + 1}A</span></div>`; }).join('')}</div>`;
   h += NATIVE && NATIVE.photoTrips ? `<div class="hf-cta hm-in" style="--d:180ms"><div class="t"><small>DEVELOP MORE</small><b>Find trips in your photos</b></div><button class="go tap" data-h="trips">Scan ✦</button></div>`
                                    : `<div class="hf-cta hm-in" style="--d:180ms"><div class="t"><small>ROLL ${st.n > 36 ? Math.ceil(st.n / 36) : 1}</small><b>${fmtNum(st.n)} frames · ${st.countries.size} countries</b></div><button class="go tap" data-h="add">Add ✦</button></div>`;
   return h + bookFoot(220);
