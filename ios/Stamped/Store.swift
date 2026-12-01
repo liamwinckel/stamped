@@ -37,7 +37,7 @@ final class Store {
     }
 
     /// Works out whether Plus is active from the App Store's current entitlements.
-    func refresh() async {
+    func refresh(keepOn: Bool = false) async {
         var active = false
         for await result in Transaction.currentEntitlements {
             if case .verified(let t) = result, Self.ids.contains(t.productID), t.revocationDate == nil {
@@ -45,11 +45,25 @@ final class Store {
                 active = true
             }
         }
-        if active != isPlus {
-            isPlus = active
-            UserDefaults.standard.set(active, forKey: "plus.active")
-            onChange?(active)
+        // Fallback: the latest transaction for each product, in case the
+        // entitlement list hasn't caught up yet.
+        if !active {
+            for id in Self.ids {
+                if let result = await Transaction.latest(for: id), case .verified(let t) = result,
+                   t.revocationDate == nil, (t.expirationDate ?? .distantFuture) > Date() {
+                    active = true; break
+                }
+            }
         }
+        if keepOn && !active { return }
+        setPlus(active)
+    }
+
+    private func setPlus(_ active: Bool) {
+        guard active != isPlus else { return }
+        isPlus = active
+        UserDefaults.standard.set(active, forKey: "plus.active")
+        onChange?(active)
     }
 
     private static func days(_ period: Product.SubscriptionPeriod) -> Int {
@@ -89,22 +103,34 @@ final class Store {
         return ["plus": isPlus, "products": list]
     }
 
-    func buy(_ id: String) async -> String {
+    func buy(_ id: String, in scene: UIScene? = nil) async -> String {
         await load()
-        guard let product = products.first(where: { $0.id == id }) else { return "unavailable" }
+        guard let product = products.first(where: { $0.id == id }) else { return "error:That plan isn't available from the App Store right now." }
         do {
-            switch try await product.purchase() {
+            // Tie the App Store sheet to the app's window. Without a scene,
+            // a UIKit app can fail to show the confirmation sheet.
+            let result: Product.PurchaseResult
+            if #available(iOS 17.0, *), let scene {
+                result = try await product.purchase(confirmIn: scene)
+            } else {
+                result = try await product.purchase()
+            }
+            switch result {
             case .success(let verification):
-                guard case .verified(let transaction) = verification else { return "unverified" }
+                guard case .verified(let transaction) = verification else { return "error:The App Store couldn't verify the purchase." }
                 await transaction.finish()
-                await refresh()
+                // Trust the verified transaction straight away. The entitlement list
+                // can lag a moment behind a fresh purchase, which left Plus locked.
+                if transaction.revocationDate == nil { setPlus(true) }
+                await refresh(keepOn: true)
                 return "ok"
             case .pending: return "pending"
             case .userCancelled: return "cancelled"
             @unknown default: return "unknown"
             }
         } catch {
-            return "error"
+            NSLog("Stamped Plus purchase failed: \(error)")
+            return "error:" + error.localizedDescription
         }
     }
 

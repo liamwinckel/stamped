@@ -194,7 +194,7 @@ final class WebViewController: UIViewController {
             Task { reply(await store.info(), nil) }
         case "buyPlus":
             let id = (body["id"] as? String) ?? Store.yearly
-            Task { reply(await store.buy(id), nil) }
+            Task { reply(await store.buy(id, in: view.window?.windowScene), nil) }
         case "restorePlus":
             Task { reply(await store.restore(), nil) }
         case "managePlus":

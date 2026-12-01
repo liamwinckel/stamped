@@ -3338,11 +3338,12 @@ async function openPaywall(feature, then){
   $('#plusBuy').addEventListener('click', async e => {
     const btn = e.currentTarget; if (!chosen) return;
     btn.disabled = true; btn.textContent = 'Opening the App Store…';
-    let r = 'error'; try { r = await NATIVE.buyPlus(chosen); } catch(err){}
-    await refreshPlus();
+    let r = 'error'; try { r = await NATIVE.buyPlus(chosen); } catch(err){ r = 'error:' + (err && err.message || err); }
+    if (r === 'ok'){ plus.plus = true; state.settings.plusCache = true; save(); }
+    else await refreshPlus();
     if (r === 'ok' || plus.plus){ plusWelcome(); return; }
     if (r === 'pending') toast('Waiting for approval. Plus turns on as soon as it goes through.');
-    else if (r !== 'cancelled') toast('That didn\'t go through. Nothing was charged.');
+    else if (r !== 'cancelled'){ const why = String(r).startsWith('error:') ? String(r).slice(6) : ''; toast('That didn\'t go through. Nothing was charged.' + (why ? ' (' + why + ')' : '')); }
     paint();
   });
   $('#plusRestore').addEventListener('click', async e => {
