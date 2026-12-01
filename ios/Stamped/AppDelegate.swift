@@ -27,12 +27,12 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         window.rootViewController = WebViewController()
         window.makeKeyAndVisible()
         self.window = window
-        // Launched by tapping a .stamped file.
-        connectionOptions.urlContexts.forEach { webController?.open($0.url) }
+        // Launched by tapping a .stamped file or a widget.
+        connectionOptions.urlContexts.forEach { webController?.handle(url: $0.url) }
     }
 
     // A .stamped file opened while the app is already running.
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
-        URLContexts.forEach { webController?.open($0.url) }
+        URLContexts.forEach { webController?.handle(url: $0.url) }
     }
 }

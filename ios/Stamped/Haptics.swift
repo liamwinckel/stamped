@@ -1,4 +1,11 @@
 import UIKit
+#if os(visionOS)
+/// Apple Vision Pro has no Taptic Engine: haptics are quietly skipped.
+final class Haptics {
+    init(view: UIView?) {}
+    func play(_ style: String, intensity: Double) {}
+}
+#else
 import CoreHaptics
 
 /// Taptic Engine patterns for the page turn and stamping. Uses Core Haptics
@@ -76,3 +83,4 @@ final class Haptics {
         generator.prepare()
     }
 }
+#endif

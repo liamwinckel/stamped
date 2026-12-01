@@ -20,6 +20,7 @@ final class WebViewController: UIViewController {
     private let cloud = CloudSync()
     private let photoTrips = PhotoTrips()
     private let store = Store()
+    private let widgets = WidgetStore()
     private var pageLoaded = false
     /// Text waiting to reach the page: opened files and iCloud copies from other devices.
     private var pending: [(function: String, text: String, name: String)] = []
@@ -57,6 +58,21 @@ final class WebViewController: UIViewController {
         view.backgroundColor = navy
     }
 
+    // Bigger screens (iPad, an opened iPhone Duo, Mac, Apple Vision Pro) get the same
+    // passport, scaled up to fill the space comfortably instead of a small phone column.
+    private var appliedZoom: CGFloat = 1
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        guard let webView else { return }
+        let size = view.bounds.size
+        let fit = min(size.width / 440, size.height / 800)
+        let zoom = max(1, min(1.6, (fit * 20).rounded(.down) / 20))
+        if abs(zoom - appliedZoom) > 0.01 {
+            appliedZoom = zoom
+            webView.pageZoom = zoom
+        }
+    }
+
     override func viewDidLoad() {
         super.viewDidLoad()
         cloud.onRemoteCopy = { [weak self] text, name in
@@ -80,7 +96,18 @@ final class WebViewController: UIViewController {
         }
     }
 
-    // MARK: Files opened from Messages, AirDrop or the Files app
+    // MARK: Links from widgets, and files opened from Messages, AirDrop or the Files app
+
+    /// stamped-app://stamp/<id>, stamped-app://plan, stamped-app://map … come from widgets.
+    func handle(url: URL) {
+        if url.scheme == WidgetStore.linkScheme {
+            let path = "/" + [url.host ?? "", url.path.trimmingCharacters(in: CharacterSet(charactersIn: "/"))].filter { !$0.isEmpty }.joined(separator: "/")
+            pending.append(("__stampedRoute", path, "widget"))
+            deliver()
+        } else {
+            open(url)
+        }
+    }
 
     func open(_ url: URL) {
         let scoped = url.startAccessingSecurityScopedResource()
@@ -159,6 +186,10 @@ final class WebViewController: UIViewController {
             photoTrips.image(id: id, max: max) { url in
                 if let url { reply(url, nil) } else { reply(nil, "Photo unavailable") }
             }
+        case "widgetUpdate":
+            let snapshot = (body["snapshot"] as? [String: Any]) ?? [:]
+            let images = (body["images"] as? [String: String]) ?? [:]
+            widgets.update(snapshot: snapshot, images: images) { ok in reply(ok, nil) }
         case "plusInfo":
             Task { reply(await store.info(), nil) }
         case "buyPlus":
