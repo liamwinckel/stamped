@@ -1006,6 +1006,8 @@ html[data-home=atlas] .hero .big,html[data-home=atlas] .tile .num{font-weight:40
 .hq-count .eek{font:700 24px 'Caveat',cursive;color:#E8798F;transform:rotate(-8deg)}
 .hq-row{display:flex;justify-content:space-between;align-items:baseline;margin:14px 2px 6px}
 .hq-row span:first-child{font:700 24px 'Caveat',cursive}.hq-row span:last-child{font-size:12px;font-weight:600;opacity:.6}
+.hq-board{margin:4px -8px 0}
+.hq-board .heart{position:absolute;right:4%;top:4%;width:20px;height:20px;z-index:2}
 .hq-grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,minmax(0,1fr));gap:8px 6px;container-type:size}
 .hq-grid>button{display:grid;place-items:center;position:relative;min-height:0}
 .hq-grid .post{width:auto;height:min(100%,calc((100cqw - 12px) / 3 * 1.2));transform:rotate(var(--r))}
@@ -2273,15 +2275,21 @@ function homeBento(D){
 /* ---------- More themes: layouts ---------- */
 const BOW_SVG = c => `<svg class="bow" viewBox="0 0 60 42" aria-hidden="true"><path d="M30 20C20 6 6 2 4 10s6 20 26 12z" fill="${c}"/><path d="M30 20C40 6 54 2 56 10s-6 20-26 12z" fill="${c}"/><path d="M28 22l-8 18 6-2 3 4 2-18M32 22l8 18-6-2-3 4-2-18" fill="${c}" opacity=".85"/><circle cx="30" cy="21" r="5" fill="${c}" stroke="#fff" stroke-opacity=".5"/></svg>`;
 const HEART_SVG = c => `<svg class="heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z" fill="${c}"/></svg>`;
+function coqLayout(){ const L = state.settings.coqLayout; return (L && typeof L === 'object') ? L : (state.settings.coqLayout = {}); }
 function homeCoq(D){
   const {st, up, days, recent} = D;
   let h = `<div class="hq-head hm-in">${BOW_SVG('#E8798F')}<small>my little</small><b>passport ♡</b></div>`;
   h += up ? `<button class="hq-count tap hm-in" data-h="plan" style="--d:60ms"><span class="n">${days}</span><span class="t"><small>${days === 1 ? 'DAY' : 'DAYS'} UNTIL</small><b>${esc(up.place)}</b></span><span class="eek">${days < 14 ? 'eek!' : 'soon ♡'}</span></button>`
           : `<button class="hq-count tap hm-in" data-h="plan" style="--d:60ms"><span class="n">♡</span><span class="t"><small>NEXT ADVENTURE</small><b>Where to next?</b></span><span class="eek">plan it</span></button>`;
   if (!recent.length) return h + homeEmpty() + bookFoot(200);
-  h += `<div class="hq-row hm-in" style="--d:100ms"><span>places I've fallen for</span><span>${fmtNum(st.n)} ♡</span></div>`;
-  const show = recent.slice(0, recent.length > 6 ? 5 : 6), rots = [-5, 4, -3, 3, -6, 5];
-  h += `<div class="hq-grid">${show.map((s, i) => `<button class="tap hm-in" data-s="${s.id}" style="--r:${rots[i]}deg;--d:${140 + i * 40}ms">${postHTML(s, {paper:'#FFFDFB'})}${i % 3 === 1 ? HEART_SVG('#E8798F') : ''}</button>`).join('')}${recent.length > 6 ? `<button class="hq-more tap hm-in" data-h="book" style="--d:360ms">+${recent.length - 5}<br>more ♡</button>` : ''}</div>`;
+  h += `<div class="hq-row hm-in" style="--d:100ms"><span>places I've fallen for</span><span>drag to arrange ♡</span></div>`;
+  const L = coqLayout(), more = recent.length > 6, show = recent.slice(0, more ? 5 : 6);
+  const spots = [[18, 26, -5], [50, 30, 4], [82, 25, -3], [19, 73, 3], [51, 76, -6], [83, 72, 5]];
+  const pos = (k, d) => L[k] || {x: d[0], y: d[1], r: d[2], z: 0};
+  const items = show.map((s, i) => ({k: s.id, w: '28%', p: pos(s.id, spots[i]), html: `<div data-s="${s.id}" style="position:relative">${postHTML(s, {paper:'#FFFDFB'})}${i % 3 === 1 ? HEART_SVG('#E8798F') : ''}</div>`}));
+  if (more) items.push({k: 'more', w: '26%', p: pos('more', spots[5]), html: `<button class="hq-more tap" data-h="book" style="width:100%;aspect-ratio:100/120">+${recent.length - 5}<br>more ♡</button>`});
+  items.push({k: 'bow', w: '17%', p: pos('bow', [90, 50, 14]), html: BOW_SVG('#E8798F').replace('class="bow"', 'class="bow" style="position:static;width:100%;transform:none"')});
+  h += `<div class="hc-board hq-board" id="hqBoard">${items.map((it, i) => `<div class="hc-it hm-in" data-k="${esc(it.k)}" style="--x:${it.p.x}%;--y:${it.p.y}%;--r:${it.p.r}deg;--z:${(it.p.z || 0) + i + 1};--d:${140 + i * 40}ms;width:${it.w}">${it.html}</div>`).join('')}</div>`;
   return h + bookFoot(400);
 }
 const FILM_SKIES = ['linear-gradient(180deg,#9BB7E0 0%,#E9B4C8 55%,#F6C68A 75%,#4A5A7A 76%,#2E3B57 100%)','linear-gradient(180deg,#F2A65A 0%,#E46F6F 45%,#6E3B6E 70%,#2A1F3D 100%)','linear-gradient(180deg,#BFE3F0 0%,#7FB8D6 50%,#E9E2D0 51%,#C9BFA6 100%)','linear-gradient(180deg,#2B2552 0%,#7A4E8C 45%,#F4845F 80%,#F7B267 100%)','linear-gradient(180deg,#A8D5BA 0%,#5E9E87 50%,#2F5D50 100%)'];
@@ -2370,10 +2378,11 @@ function renderHome(){
   const car = $('.hp-car', root), idx = $('#hpIdx');
   if (car && idx){ const dots = $$('i', idx); car.addEventListener('scroll', () => { const i = Math.round(car.scrollLeft / Math.max(1, car.clientWidth)); const n = dots.length, total = car.children.length; const at = total <= n ? i : Math.round(i / Math.max(1, total - 1) * (n - 1)); dots.forEach((d, j) => d.classList.toggle('on', j === at)); }, {passive:true}); }
   if (k === 'scrap') bindScrapDrag($('#hcBoard'));
+  if (k === 'coq') bindScrapDrag($('#hqBoard'), coqLayout);
   if (k === 'bento') bindBentoDrag($('#heGrid'));
 }
 /* Scrapbook: drag anything anywhere on the board. A tap (no movement) still opens it. */
-function bindScrapDrag(board){
+function bindScrapDrag(board, layoutOf = scrapLayout){
   if (!board) return;
   let it = null, sx = 0, sy = 0, ox = 0, oy = 0, moved = false, rect = null;
   board.addEventListener('pointerdown', e => {
@@ -2396,11 +2405,11 @@ function bindScrapDrag(board){
     if (!moved) return;
     homeDragged = true; setTimeout(() => { homeDragged = false; }, 60);
     el.classList.remove('lift'); feel('soft', 0.7);
-    const L = scrapLayout(), top = Math.max(0, ...Object.values(L).map(p => p.z || 0)) + 1;
+    const L = layoutOf(), top = Math.max(0, ...Object.values(L).map(p => p.z || 0)) + 1;
     const key = el.dataset.k, r = parseFloat(el.style.getPropertyValue('--r')) || 0;
     L[key] = {x: +parseFloat(el.style.getPropertyValue('--x')).toFixed(1), y: +parseFloat(el.style.getPropertyValue('--y')).toFixed(1), r, z: top};
     el.style.setProperty('--z', 100 + top);
-    const keep = new Set(['pol', 'stick', ...state.stamps.map(s => s.id)]); Object.keys(L).forEach(k => { if (!keep.has(k)) delete L[k]; });
+    const keep = new Set(['pol', 'stick', 'bow', 'more', ...state.stamps.map(s => s.id)]); Object.keys(L).forEach(k => { if (!keep.has(k)) delete L[k]; });
     save();
   };
   board.addEventListener('pointerup', end); board.addEventListener('pointercancel', end);
