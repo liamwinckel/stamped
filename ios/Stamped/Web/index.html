@@ -3343,7 +3343,10 @@ async function mapPayload(){
   const visited = [...new Set(list.map(s => (s.cc || '').toUpperCase()).filter(Boolean))];
   const countryNames = {}; for (const cc of new Set([...visited, ...ws.map(w => w.cc)])) if (cc) countryNames[cc] = countryName(cc);
   const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#E3A72F';
-  return {stamps, wishes:ws, visited, countryNames, accent, dark: state.settings.theme === 'night'};
+  const theme = state.settings.theme || 'classic', css = getComputedStyle(document.documentElement);
+  const tint = (css.getPropertyValue('--frame') || '').trim() || '#0F2A5C';
+  // Classic and night: a dark atlas washed in the app's navy. Vintage: old paper.
+  return {stamps, wishes:ws, visited, countryNames, accent, tint, style: theme === 'vintage' ? 'sepia' : 'navy', dark: theme !== 'vintage'};
 }
 let mapOpening = false;
 async function openNativeMap(){

@@ -21,6 +21,9 @@ struct MapPayload {
     var visited: Set<String> = []
     var accent: UIColor = UIColor(red: 0.89, green: 0.65, blue: 0.18, alpha: 1)
     var dark = false
+    /// "navy" (a dark atlas in the app's ink colour) or "sepia" (old paper).
+    var style = "navy"
+    var tint = UIColor(red: 0.06, green: 0.16, blue: 0.36, alpha: 1)
     var countryNames: [String: String] = [:]
 
     init(_ d: [String: Any]) {
@@ -48,6 +51,8 @@ struct MapPayload {
         visited = Set((d["visited"] as? [String]) ?? [])
         if let hex = d["accent"] as? String, let c = UIColor(cssColor: hex) { accent = c }
         dark = (d["dark"] as? Bool) ?? false
+        style = (d["style"] as? String) ?? "navy"
+        if let hex = d["tint"] as? String, let c = UIColor(cssColor: hex) { tint = c }
         countryNames = (d["countryNames"] as? [String: String]) ?? [:]
     }
 }
@@ -73,6 +78,23 @@ final class DropAnnotation: NSObject, MKAnnotation {
     let coordinate: CLLocationCoordinate2D
     var title: String? { nil }
     init(_ c: CLLocationCoordinate2D) { coordinate = c }
+}
+
+/// A wash of colour over the whole map (under the labels) so Apple's map takes on the app's look.
+final class TintOverlay: MKPolygon {
+    var color: UIColor = .clear
+    var blend: CGBlendMode = .normal
+
+    static func world(_ color: UIColor, _ blend: CGBlendMode) -> TintOverlay {
+        let w = MKMapRect.world
+        var pts = [MKMapPoint(x: w.minX, y: w.minY), MKMapPoint(x: w.maxX, y: w.minY),
+                   MKMapPoint(x: w.maxX, y: w.maxY), MKMapPoint(x: w.minX, y: w.maxY)]
+        let n = pts.count
+        let o = TintOverlay(points: &pts, count: n)
+        o.color = color
+        o.blend = blend
+        return o
+    }
 }
 
 /// A stamp sitting on the map like it was pressed there: slightly turned, with a soft shadow.
@@ -169,11 +191,14 @@ final class MapViewController: UIViewController {
     private var payload: MapPayload
     private let map = MKMapView()
     private let geocoder = CLGeocoder()
+    private var pinGeocoder: CLGeocoder?
     private let haptic = UIImpactFeedbackGenerator(style: .medium)
 
     private var stampAnnotations: [StampAnnotation] = []
     private var wishAnnotations: [WishAnnotation] = []
     private var countryOverlays: [MKOverlay] = []
+    private var tintOverlays: [MKOverlay] = []
+    private var cardGeneration = 0
     private var routeOverlays: [MKOverlay] = []
     private var drop: DropAnnotation?
 
@@ -211,6 +236,7 @@ final class MapViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         overrideUserInterfaceStyle = payload.dark ? .dark : .light
+        map.overrideUserInterfaceStyle = payload.dark ? .dark : .light
         view.backgroundColor = .black
         view.tintColor = payload.accent
         buildMap()
@@ -241,7 +267,7 @@ final class MapViewController: UIViewController {
         map.preferredConfiguration = explore()
         map.selectableMapFeatures = [.pointsOfInterest, .territories, .physicalFeatures]
         map.showsCompass = false
-        map.pointOfInterestFilter = .includingAll
+        applyTint()
         map.register(StampAnnotationView.self, forAnnotationViewWithReuseIdentifier: StampAnnotationView.reuse)
         map.register(StampClusterView.self, forAnnotationViewWithReuseIdentifier: StampClusterView.reuse)
         let status = CLLocationManager().authorizationStatus
@@ -259,10 +285,31 @@ final class MapViewController: UIViewController {
         map.addGestureRecognizer(tap)
     }
 
+    /// Only the kinds of places a traveller cares about, so the map stays calm.
+    private static let travelPOIs = MKPointOfInterestFilter(including: [
+        .museum, .nationalPark, .park, .beach, .amusementPark, .aquarium, .zoo, .theater,
+        .winery, .stadium, .airport, .marina, .campground, .library, .university, .restaurant, .cafe, .hotel
+    ])
+
     private func explore() -> MKMapConfiguration {
         let c = MKStandardMapConfiguration(elevationStyle: .realistic, emphasisStyle: .muted)
-        c.pointOfInterestFilter = .includingAll
+        c.pointOfInterestFilter = Self.travelPOIs
         return c
+    }
+
+    private func applyTint() {
+        map.removeOverlays(tintOverlays)
+        tintOverlays = []
+        guard !satellite else { return }
+        if payload.style == "sepia" {
+            tintOverlays = [TintOverlay.world(UIColor(red: 0.45, green: 0.33, blue: 0.2, alpha: 0.55), .color),
+                            TintOverlay.world(UIColor(red: 0.96, green: 0.91, blue: 0.82, alpha: 0.55), .multiply)]
+        } else {
+            tintOverlays = [TintOverlay.world(payload.tint.withAlphaComponent(0.62), .color),
+                            TintOverlay.world(payload.tint.withAlphaComponent(0.18), .multiply)]
+        }
+        // Below the countries and routes, above roads, under the labels.
+        for (i, o) in tintOverlays.enumerated() { map.insertOverlay(o, at: i, level: .aboveRoads) }
     }
 
     private func addAnnotations() {
@@ -354,8 +401,11 @@ final class MapViewController: UIViewController {
         searchShell.clipsToBounds = true
         searchShell.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(searchShell)
-        let glass = UIImageView(image: UIImage(systemName: "magnifyingglass"))
+        let glass = UIImageView(image: UIImage(systemName: "magnifyingglass", withConfiguration: UIImage.SymbolConfiguration(pointSize: 15, weight: .semibold)))
         glass.tintColor = .secondaryLabel
+        glass.contentMode = .scaleAspectFit
+        glass.setContentHuggingPriority(.required, for: .horizontal)
+        glass.setContentCompressionResistancePriority(.required, for: .horizontal)
         glass.translatesAutoresizingMaskIntoConstraints = false
         searchField.placeholder = "Search places"
         searchField.font = .systemFont(ofSize: 16, weight: .medium)
@@ -416,6 +466,8 @@ final class MapViewController: UIViewController {
             searchShell.trailingAnchor.constraint(equalTo: layersButton.leadingAnchor, constant: -10),
             searchShell.heightAnchor.constraint(equalToConstant: 44),
             glass.leadingAnchor.constraint(equalTo: searchShell.contentView.leadingAnchor, constant: 14),
+            glass.widthAnchor.constraint(equalToConstant: 18),
+            glass.heightAnchor.constraint(equalToConstant: 18),
             glass.centerYAnchor.constraint(equalTo: searchShell.contentView.centerYAnchor),
             searchField.leadingAnchor.constraint(equalTo: glass.trailingAnchor, constant: 8),
             searchField.trailingAnchor.constraint(equalTo: searchShell.contentView.trailingAnchor, constant: -8),
@@ -441,6 +493,11 @@ final class MapViewController: UIViewController {
             caption.heightAnchor.constraint(equalToConstant: 36)
         ])
         card.layer.shadowColor = UIColor.black.cgColor
+        card.contentView.backgroundColor = payload.tint.withAlphaComponent(payload.dark ? 0.35 : 0.04)
+        searchShell.contentView.backgroundColor = payload.tint.withAlphaComponent(payload.dark ? 0.3 : 0.03)
+        resultsShell.contentView.backgroundColor = payload.tint.withAlphaComponent(payload.dark ? 0.35 : 0.04)
+        searchField.textColor = .label
+        searchField.tintColor = payload.accent
     }
 
     private func layersMenu() -> UIMenu {
@@ -466,6 +523,7 @@ final class MapViewController: UIViewController {
     private func setSatellite(_ on: Bool) {
         satellite = on
         map.preferredConfiguration = on ? MKHybridMapConfiguration(elevationStyle: .realistic) : explore()
+        applyTint()
         layersButton.menu = layersMenu()
         setNeedsStatusBarAppearanceUpdate()
         haptic.impactOccurred(intensity: 0.5)
@@ -484,17 +542,26 @@ final class MapViewController: UIViewController {
 
     // MARK: Card
 
-    private func setCard(_ views: [UIView], animated: Bool = true) {
+    private func setCard(_ views: [UIView], animated: Bool = true, quiet: Bool = false) {
+        cardGeneration += 1
+        let generation = cardGeneration
         let build = {
             self.cardStack.arrangedSubviews.forEach { $0.removeFromSuperview() }
             views.forEach { self.cardStack.addArrangedSubview($0) }
             self.view.layoutIfNeeded()
         }
         guard animated else { build(); return }
+        if quiet {
+            // Same card, new details (a place name arriving): swap without the bounce.
+            UIView.transition(with: card.contentView, duration: 0.2, options: .transitionCrossDissolve) { build() }
+            return
+        }
         UIView.animate(withDuration: 0.16, animations: {
             self.cardStack.alpha = 0
             self.card.transform = CGAffineTransform(translationX: 0, y: 12)
         }, completion: { _ in
+            // A newer card was asked for while this one faded out: let that one win.
+            guard generation == self.cardGeneration else { return }
             build()
             UIView.animate(withDuration: 0.5, delay: 0, usingSpringWithDamping: 0.78, initialSpringVelocity: 0.4) {
                 self.cardStack.alpha = 1
@@ -606,7 +673,7 @@ final class MapViewController: UIViewController {
         var symbol = "mappin"
     }
 
-    private func showPlace(_ p: Place) {
+    private func showPlace(_ p: Place, quiet: Bool = false) {
         var actions: [UIView] = [
             pill("Stamp it", symbol: "seal.fill", primary: true) { [weak self] in self?.act("stamp", p) },
             pill("Bucket list", symbol: "star") { [weak self] in self?.addWish(p) }
@@ -627,7 +694,7 @@ final class MapViewController: UIViewController {
             }
         ])
         actions.append(more)
-        setCard([header(title: p.name, subtitle: p.subtitle, symbol: p.symbol), row(actions)])
+        setCard([header(title: p.name, subtitle: p.subtitle, symbol: p.symbol), row(actions)], quiet: quiet)
     }
 
     private func showStamp(_ a: StampAnnotation) {
@@ -735,16 +802,26 @@ final class MapViewController: UIViewController {
         drop = d
         map.addAnnotation(d)
         showPlace(Place(name: "Dropped pin", subtitle: "Finding this place…", cc: "", coordinate: coordinate, item: nil))
-        geocoder.cancelGeocode()
-        geocoder.reverseGeocodeLocation(CLLocation(latitude: coordinate.latitude, longitude: coordinate.longitude)) { [weak self] marks, _ in
-            guard let self, self.drop === d else { return }
-            let m = marks?.first
-            let name = m?.locality ?? m?.areasOfInterest?.first ?? m?.name ?? m?.administrativeArea ?? m?.country ?? "Somewhere new"
-            let sub = [m?.administrativeArea, m?.country].compactMap { $0 }.filter { $0 != name }.joined(separator: ", ")
+        var resolved = false
+        let finish: (CLPlacemark?) -> Void = { [weak self] m in
+            guard let self, !resolved, self.drop === d else { return }
+            resolved = true
+            let ocean = m?.ocean ?? m?.inlandWater
+            let name = m?.locality ?? m?.subAdministrativeArea ?? m?.areasOfInterest?.first ?? ocean ?? m?.administrativeArea ?? m?.country ?? String(format: "%.3f°, %.3f°", coordinate.latitude, coordinate.longitude)
+            let sub = [m?.subLocality, m?.administrativeArea, m?.country].compactMap { $0 }.filter { $0 != name }.joined(separator: ", ")
             var item: MKMapItem?
             if let m { item = MKMapItem(placemark: MKPlacemark(placemark: m)); item?.name = name }
-            self.showPlace(Place(name: name, subtitle: sub.isEmpty ? "Dropped pin" : sub, cc: m?.isoCountryCode ?? "", coordinate: coordinate, item: item))
+            self.showPlace(Place(name: name, subtitle: sub.isEmpty ? "Dropped pin" : sub, cc: m?.isoCountryCode ?? "", coordinate: coordinate, item: item), quiet: true)
         }
+        if geocoder.isGeocoding { geocoder.cancelGeocode() }
+        // A fresh geocoder each time: a cancelled one can drop the next answer.
+        let lookup = CLGeocoder()
+        pinGeocoder = lookup
+        lookup.reverseGeocodeLocation(CLLocation(latitude: coordinate.latitude, longitude: coordinate.longitude),
+                                      preferredLocale: Locale(identifier: "en_CA")) { marks, _ in
+            DispatchQueue.main.async { finish(marks?.first) }
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 6) { finish(nil) }
     }
 
     // MARK: Replay
@@ -912,6 +989,13 @@ extension MapViewController: MKMapViewDelegate, UIGestureRecognizerDelegate {
             r.lineWidth = 3
             r.lineCap = .round
             r.lineDashPattern = [2, 7]
+            return r
+        }
+        if let tint = overlay as? TintOverlay {
+            let r = MKPolygonRenderer(polygon: tint)
+            r.fillColor = tint.color
+            r.lineWidth = 0
+            r.blendMode = tint.blend
             return r
         }
         if let multi = overlay as? MKMultiPolygon {
