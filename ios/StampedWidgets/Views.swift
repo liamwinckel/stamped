@@ -13,7 +13,7 @@ struct StampArt: View {
     var body: some View {
         Group {
             if let ui = Snapshot.image(name ?? item?.img) {
-                widgetImage(ui).resizable().scaledToFit()
+                WidgetPicture(ui: ui)
             } else {
                 ZStack {
                     Circle().strokeBorder(theme.accent, style: StrokeStyle(lineWidth: 3, dash: [5, 4]))
@@ -28,9 +28,16 @@ struct StampArt: View {
 }
 
 /// Stamps and photos stay in full colour even when the Home Screen is tinted or clear (iOS 18 and later).
-func widgetImage(_ ui: UIImage) -> Image {
-    if #available(iOS 18.0, *) { return Image(uiImage: ui).widgetAccentedRenderingMode(.fullColor) }
-    return Image(uiImage: ui)
+struct WidgetPicture: View {
+    let ui: UIImage
+    var fill = false
+    var body: some View {
+        if #available(iOS 18.0, *) {
+            Image(uiImage: ui).resizable().widgetAccentedRenderingMode(.fullColor).aspectRatio(contentMode: fill ? .fill : .fit)
+        } else {
+            Image(uiImage: ui).resizable().aspectRatio(contentMode: fill ? .fill : .fit)
+        }
+    }
 }
 
 extension View {
@@ -179,7 +186,7 @@ struct PassportView: View {
             VStack(alignment: .leading, spacing: 12) {
                 header
                 if let map = Snapshot.image(entry.snap.map) {
-                    widgetImage(map).resizable().scaledToFit().clipShape(RoundedRectangle(cornerRadius: 12))
+                    WidgetPicture(ui: map).clipShape(RoundedRectangle(cornerRadius: 12))
                 }
                 HStack(spacing: 18) {
                     stat(entry.snap.stamps ?? 0, "stamps")
@@ -387,7 +394,7 @@ struct WorldView: View {
 
     @ViewBuilder var map: some View {
         if let img = Snapshot.image(entry.snap.map) {
-            widgetImage(img).resizable().scaledToFit().clipShape(RoundedRectangle(cornerRadius: 10))
+            WidgetPicture(ui: img).clipShape(RoundedRectangle(cornerRadius: 10))
         } else {
             Image(systemName: "globe.europe.africa.fill").resizable().scaledToFit().foregroundStyle(theme.accent.opacity(0.8)).padding(10)
         }
@@ -498,7 +505,7 @@ struct MemoryView: View {
             .padding(14)
         }
         .containerBackground(for: .widget) {
-            widgetImage(photo).resizable().scaledToFill()
+            WidgetPicture(ui: photo, fill: true)
         }
         .widgetURL(Deep.stamp(m.id))
     }
