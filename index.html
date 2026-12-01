@@ -5326,7 +5326,7 @@ $('#tbPrev').addEventListener('click', () => cycleTheme(-1));
 $('#tbUnlock').addEventListener('click', () => unlockThemes());
 $('#tbNext').addEventListener('click', () => cycleTheme(1));
 addEventListener('keydown', e => { if (e.key === 'Escape' && $('#themeBar').classList.contains('open')) setThemeBar(false); });
-window.StampedHome = {style: k => { applyHomeStyle(k); save(); showView('home'); }, show: v => showView(v)};
+window.StampedHome = {style: k => { setThemeAll(k, {instant:true}); showView('home'); }, show: v => showView(v)};
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => renderBook());
 })();
 </script>
