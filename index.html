@@ -29,7 +29,7 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .app{max-width:480px;margin:0 auto;min-height:100dvh;padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 104px + var(--gap,0px))}
 header.top{display:flex;align-items:center;justify-content:space-between;padding:4px 4px 14px}
 .brand{display:flex;align-items:center;gap:10px;font-family:var(--head);font-size:22px;font-weight:700;letter-spacing:-.3px}
-.brand svg{width:30px;height:30px}
+.brand svg{width:34px;height:34px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
 .icon-btn{width:44px;height:44px;border-radius:50%;border:1px solid color-mix(in srgb,var(--frame-ink) 28%,transparent);background:transparent;display:grid;place-items:center;transition:transform .2s var(--ease),background .3s}
 .icon-btn:active{transform:scale(.92)}
 .view{display:none}
@@ -117,21 +117,27 @@ html[data-theme=night] .btn.danger{color:#FFB4AB;border-color:#6B3A3A}
 .btn.block{width:100%}
 .btn[disabled]{opacity:.5}
 /* Nav */
-.tabs{position:fixed;left:0;right:0;bottom:calc(var(--gap,0px) * -1);z-index:20;max-width:480px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);align-items:end;padding:8px 10px calc(env(safe-area-inset-bottom) + 10px + var(--gap,0px));background:var(--frame);border-top:1px solid color-mix(in srgb,var(--frame-ink) 12%,transparent);transition:background-color .6s var(--ease),opacity .35s ease}
-.tabs::after{content:'';position:absolute;left:0;right:0;top:100%;height:240px;background:var(--frame)}
-.tab{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;color:var(--frame-muted);font-size:11px;font-weight:600;min-height:48px;justify-content:center;transition:color .3s}
-.tab svg{width:24px;height:24px;transition:transform .35s var(--spring)}
-.tab.active{color:var(--eyebrow)}
-.tab.active svg{transform:translateY(-2px) scale(1.08)}
-.add-btn{justify-self:center;width:62px;height:62px;margin-top:-26px;border-radius:50%;border:4px solid var(--frame);background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;box-shadow:0 8px 22px rgba(0,0,0,.3);transition:transform .25s var(--spring)}
-.add-btn:active{transform:scale(.9) rotate(-8deg)}
+.tabs{position:fixed;left:0;right:0;bottom:calc(var(--gap,0px) * -1);z-index:20;max-width:480px;margin:0 auto;padding:0 12px calc(env(safe-area-inset-bottom) + 6px + var(--gap,0px));transition:opacity .35s ease;pointer-events:none}
+.tabs .ticket{position:relative;display:grid;grid-template-columns:repeat(5,1fr);align-items:center;height:72px;pointer-events:auto}
+.tabs .ticket::before{content:'';position:absolute;inset:0;border-radius:18px;background:color-mix(in srgb,var(--frame) 90%,var(--frame-ink));box-shadow:0 12px 30px rgba(5,12,30,.32),inset 0 1px 0 color-mix(in srgb,var(--frame-ink) 10%,transparent);-webkit-mask:radial-gradient(circle 11px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 11px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 11px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 11px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat;transition:background-color .6s var(--ease)}
+.tabs .ticket::after{content:'';position:absolute;left:18px;right:18px;top:9px;border-top:1.5px dashed color-mix(in srgb,var(--frame-ink) 16%,transparent);pointer-events:none}
+.tabs .gate{position:absolute;top:-3px;left:0;width:34px;height:4px;margin-left:-17px;border-radius:2px;background:var(--eyebrow);box-shadow:0 0 14px var(--eyebrow),0 0 4px var(--eyebrow);transform:translateX(var(--gx,0px));transition:transform .55s cubic-bezier(.7,0,.2,1),width .55s;z-index:1}
+.tabs .gate.moving{animation:gateStretch .55s cubic-bezier(.7,0,.2,1)}
+@keyframes gateStretch{50%{width:58px;margin-left:-29px}}
+.tab{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;background:none;border:0;padding:0;color:var(--frame-ink);opacity:.45;font:700 9px/1 'Courier Prime','Courier New',monospace;letter-spacing:1.3px;text-transform:uppercase;min-height:56px;justify-content:center;transition:color .35s,opacity .35s,transform .45s var(--spring)}
+.tab svg{width:22px;height:22px;transition:transform .45s var(--spring)}
+.tab.active{color:var(--eyebrow);opacity:1;transform:translateY(-2px)}
+.tab.active svg{transform:scale(1.08)}
+.add-btn{position:relative;justify-self:center;width:52px;height:52px;border:0;border-radius:15px;background:var(--eyebrow);color:var(--frame);display:grid;place-items:center;transform:rotate(45deg);box-shadow:0 8px 20px color-mix(in srgb,var(--eyebrow) 45%,transparent);transition:transform .4s var(--spring)}
+.add-btn>svg{transform:rotate(-45deg)}
+.add-btn:active{transform:rotate(45deg) scale(.9)}
 .add-btn svg{width:30px;height:30px;overflow:visible}
 .add-btn svg path{transition:transform .45s var(--spring),opacity .25s var(--ease);transform-origin:12px 12px}
 .add-btn .i-plane{fill:currentColor;fill-opacity:.18}
 .add-btn .i-x{opacity:0;transform:rotate(-90deg) scale(.4)}
 .add-btn.open .i-plane{opacity:0;transform:translateY(-16px) scale(.7)}
 .add-btn.open .i-x{opacity:1;transform:none}
-.add-btn.open{transform:scale(.94)}
+.add-btn.open{transform:rotate(45deg) scale(.94)}
 .add-scrim{position:fixed;inset:0;z-index:18;background:rgba(3,8,20,.42);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;visibility:hidden;transition:opacity .3s var(--ease),visibility 0s .3s}
 .add-scrim.open{opacity:1;visibility:visible;transition:opacity .3s var(--ease)}
 .add-menu{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 92px);z-index:21;width:min(344px,calc(100vw - 32px));display:grid;grid-template-columns:1fr 1fr;gap:10px;transform:translateX(-50%);pointer-events:none}
@@ -669,7 +675,7 @@ html.lockh .pick-list{max-height:calc(var(--H) * .52)}
 <div class="app">
   <header class="top">
     <div class="brand">
-      <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="var(--eyebrow)" stroke-width="2.5"/><circle cx="20" cy="20" r="12" fill="none" stroke="var(--eyebrow)" stroke-width="1.2" stroke-dasharray="1.5 3"/><path d="M13 24h14M15 24v-6h10v6M18 18v-4h4v4" fill="none" stroke="var(--eyebrow)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <svg viewBox="0 0 40 40" aria-hidden="true"><defs><mask id="brandPerf"><rect width="40" height="40" fill="#fff"/><g fill="#000"><circle cx="6.0" cy="4.5" r="1.5"/><circle cx="6.0" cy="35.5" r="1.5"/><circle cx="4.5" cy="6.0" r="1.5"/><circle cx="35.5" cy="6.0" r="1.5"/><circle cx="10.7" cy="4.5" r="1.5"/><circle cx="10.7" cy="35.5" r="1.5"/><circle cx="4.5" cy="10.7" r="1.5"/><circle cx="35.5" cy="10.7" r="1.5"/><circle cx="15.3" cy="4.5" r="1.5"/><circle cx="15.3" cy="35.5" r="1.5"/><circle cx="4.5" cy="15.3" r="1.5"/><circle cx="35.5" cy="15.3" r="1.5"/><circle cx="20.0" cy="4.5" r="1.5"/><circle cx="20.0" cy="35.5" r="1.5"/><circle cx="4.5" cy="20.0" r="1.5"/><circle cx="35.5" cy="20.0" r="1.5"/><circle cx="24.7" cy="4.5" r="1.5"/><circle cx="24.7" cy="35.5" r="1.5"/><circle cx="4.5" cy="24.7" r="1.5"/><circle cx="35.5" cy="24.7" r="1.5"/><circle cx="29.3" cy="4.5" r="1.5"/><circle cx="29.3" cy="35.5" r="1.5"/><circle cx="4.5" cy="29.3" r="1.5"/><circle cx="35.5" cy="29.3" r="1.5"/><circle cx="34.0" cy="4.5" r="1.5"/><circle cx="34.0" cy="35.5" r="1.5"/><circle cx="4.5" cy="34.0" r="1.5"/><circle cx="35.5" cy="34.0" r="1.5"/></g></mask></defs><g transform="rotate(-7 20 20)"><rect x="4.5" y="4.5" width="31" height="31" fill="#F4EBDC" mask="url(#brandPerf)"/><rect x="8.5" y="8.5" width="23" height="23" fill="none" stroke="#0F2A5C" stroke-width=".9"/><path d="M14.6 24.5a5.4 5.4 0 0 1 10.8 0z" fill="#E9A92B"/><g stroke="#E9A92B" stroke-width="1.3" stroke-linecap="round"><path d="M26.4 20.8L28.5 19.6"/><path d="M23.7 18.1L24.9 16.0"/><path d="M20.0 17.1L20.0 14.7"/><path d="M16.3 18.1L15.1 16.0"/><path d="M13.6 20.8L11.5 19.6"/></g><path d="M11.5 24.5h17" stroke="#0F2A5C" stroke-width="1.5" stroke-linecap="round"/><path d="M24.2 12.6l5-1.7-2 4.7-.9-1.9z" fill="#0F2A5C"/></g></svg>
       Stamped
     </div>
     <div class="top-actions"><button class="icon-btn" id="gearBtn" aria-label="Settings" aria-pressed="false"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button class="icon-btn" id="cloudBtn" aria-label="Back up to iCloud Drive"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.6 1.5A3.5 3.5 0 0 0 7 18z"/><path d="M12 15V10M9.5 12.5L12 10l2.5 2.5"/></svg></button></div>
@@ -696,13 +702,13 @@ html.lockh .pick-list{max-height:calc(var(--H) * .52)}
   </main>
 </div>
 
-<nav class="tabs" aria-label="Main">
-  <button class="tab active" data-view="book"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><circle cx="12" cy="9" r="2.5"/></svg>Book</button>
-  <button class="tab" data-view="map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4L3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg>Map</button>
+<nav class="tabs" aria-label="Main"><div class="ticket"><span class="gate" aria-hidden="true"></span>
+  <button class="tab active" data-view="book"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><circle cx="12" cy="9" r="2.5"/></svg>Passport</button>
+  <button class="tab" data-view="map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4L3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg>Globe</button>
   <button class="add-btn" id="addBtn" aria-label="Add" aria-haspopup="menu" aria-expanded="false" aria-controls="addMenu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="i-plane" d="M12 2.6c.85 0 1.45.9 1.45 2v5.5l7.3 1v2.2l-7.3-.5v5.1l2.3 1.5v1.5L12 20.2l-3.75.7v-1.5l2.3-1.5v-5.1l-7.3.5v-2.2l7.3-1V4.6c0-1.1.6-2 1.45-2z"/><path class="i-x" d="M7 7l10 10M17 7L7 17"/></svg></button>
   <button class="tab" data-view="year"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M9 15l2 2 4-4"/></svg>Year</button>
   <button class="tab" data-view="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg>Stats</button>
-</nav>
+</div></nav>
 
 <div class="globe" id="globe" hidden role="dialog" aria-label="Map">
   <canvas aria-label="Globe with your stamps. Drag to turn it, pinch to zoom, hold to drop a pin."></canvas>
@@ -1694,11 +1700,21 @@ $('#bookMenu').addEventListener('click', e => {
 
 /* ---------- Views ---------- */
 let currentView = 'book';
+function placeGate(){
+  const g = document.querySelector('.tabs .gate'), t = document.querySelector('.tab.active'); if (!g) return;
+  g.style.opacity = t ? '1' : '0'; if (!t) return;
+  const x = t.offsetLeft + t.offsetWidth / 2, prev = parseFloat(g.style.getPropertyValue('--gx')) || 0;
+  if (Math.abs(prev - x) > 2 && g.dataset.ready){ g.classList.remove('moving'); void g.offsetWidth; g.classList.add('moving'); }
+  g.style.setProperty('--gx', x + 'px'); g.dataset.ready = 1;
+}
+addEventListener('resize', () => placeGate());
+requestAnimationFrame(() => requestAnimationFrame(placeGate));
 function showView(v){
   currentView = v;
   document.documentElement.classList.toggle('book-mode', v === 'book');
   $$('.view').forEach(el => el.classList.toggle('active', el.id === 'view-' + v));
   $$('.tab').forEach(t => t.classList.toggle('active', t.dataset.view === v));
+  placeGate();
   $('#gearBtn').setAttribute('aria-pressed', v === 'settings');
   if (v === 'map') renderMap(); else if (v === 'year') renderYear(); else if (v === 'stats') renderStats(); else if (v === 'settings') renderSettings();
   window.scrollTo(0, 0);
