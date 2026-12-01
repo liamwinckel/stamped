@@ -912,7 +912,7 @@ html[data-home=bento] .tile .num,html[data-home=bento] .hero .big{font-weight:80
 .theme-bar.open{transform:translate(-50%,0) scale(1);opacity:1;pointer-events:auto}
 .theme-bar .tb-head{display:flex;justify-content:space-between;align-items:center;padding:0 16px 10px;font-size:13px;font-weight:700}
 .theme-bar .tb-head span{font-weight:500;color:var(--muted);font-size:12px}
-.tb-row{display:flex;gap:10px;overflow-x:auto;padding:4px 16px 6px;scroll-snap-type:x mandatory;scrollbar-width:none;scroll-padding:16px}
+.tb-row{display:flex;gap:10px;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x;padding:4px 16px 6px;scroll-snap-type:x mandatory;scrollbar-width:none;scroll-padding:16px}
 .tb-row::-webkit-scrollbar{display:none}
 .tb-opt{flex:none;width:78px;display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;padding:0;color:inherit;font:600 11px var(--body,Inter,sans-serif);scroll-snap-align:start;cursor:pointer}
 .tb-opt .ph{position:relative;width:78px;height:118px;border-radius:16px;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.08),0 6px 14px rgba(0,0,0,.12);transition:transform .35s var(--spring),box-shadow .3s}
@@ -955,7 +955,7 @@ html[data-home=bento] .tile .num,html[data-home=bento] .hero .big{font-weight:80
 </svg>
 
 <div class="app">
-  <div class="tb-scrim" id="tbScrim"></div><div class="theme-bar" id="themeBar" role="dialog" aria-label="Themes"><div class="tb-head">Theme <span id="tbName"></span></div><div class="tb-row" id="tbRow" role="radiogroup"></div><div class="tb-nav"><button id="tbPrev">‹ Previous</button><button id="tbNext">Next ›</button></div></div>
+  <div class="tb-scrim" id="tbScrim"></div><div class="theme-bar" id="themeBar" role="dialog" aria-label="Themes"><div class="tb-head">Theme <span id="tbName"></span></div><div class="tb-row h-scroll" id="tbRow" role="radiogroup"></div><div class="tb-nav"><button id="tbPrev">‹ Previous</button><button id="tbNext">Next ›</button></div></div>
   <header class="top">
     <div style="display:flex;align-items:center"><button class="icon-btn home-back" id="homeBack" aria-label="Back to home"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><div class="brand">
       <svg viewBox="0 0 40 40" aria-hidden="true"><defs><mask id="brandPerf"><rect width="40" height="40" fill="#fff"/><g fill="#000"><circle cx="6.0" cy="4.5" r="1.5"/><circle cx="6.0" cy="35.5" r="1.5"/><circle cx="4.5" cy="6.0" r="1.5"/><circle cx="35.5" cy="6.0" r="1.5"/><circle cx="10.7" cy="4.5" r="1.5"/><circle cx="10.7" cy="35.5" r="1.5"/><circle cx="4.5" cy="10.7" r="1.5"/><circle cx="35.5" cy="10.7" r="1.5"/><circle cx="15.3" cy="4.5" r="1.5"/><circle cx="15.3" cy="35.5" r="1.5"/><circle cx="4.5" cy="15.3" r="1.5"/><circle cx="35.5" cy="15.3" r="1.5"/><circle cx="20.0" cy="4.5" r="1.5"/><circle cx="20.0" cy="35.5" r="1.5"/><circle cx="4.5" cy="20.0" r="1.5"/><circle cx="35.5" cy="20.0" r="1.5"/><circle cx="24.7" cy="4.5" r="1.5"/><circle cx="24.7" cy="35.5" r="1.5"/><circle cx="4.5" cy="24.7" r="1.5"/><circle cx="35.5" cy="24.7" r="1.5"/><circle cx="29.3" cy="4.5" r="1.5"/><circle cx="29.3" cy="35.5" r="1.5"/><circle cx="4.5" cy="29.3" r="1.5"/><circle cx="35.5" cy="29.3" r="1.5"/><circle cx="34.0" cy="4.5" r="1.5"/><circle cx="34.0" cy="35.5" r="1.5"/><circle cx="4.5" cy="34.0" r="1.5"/><circle cx="35.5" cy="34.0" r="1.5"/></g></mask></defs><g transform="rotate(-7 20 20)"><rect x="4.5" y="4.5" width="31" height="31" fill="#F4EBDC" mask="url(#brandPerf)"/><rect x="8.5" y="8.5" width="23" height="23" fill="none" stroke="#0F2A5C" stroke-width=".9"/><path d="M14.6 24.5a5.4 5.4 0 0 1 10.8 0z" fill="#E9A92B"/><g stroke="#E9A92B" stroke-width="1.3" stroke-linecap="round"><path d="M26.4 20.8L28.5 19.6"/><path d="M23.7 18.1L24.9 16.0"/><path d="M20.0 17.1L20.0 14.7"/><path d="M16.3 18.1L15.1 16.0"/><path d="M13.6 20.8L11.5 19.6"/></g><path d="M11.5 24.5h17" stroke="#0F2A5C" stroke-width="1.5" stroke-linecap="round"/><path d="M24.2 12.6l5-1.7-2 4.7-.9-1.9z" fill="#0F2A5C"/></g></svg>
@@ -1916,17 +1916,16 @@ function openDetail(id){
 
 /* ---------- Home styles ---------- */
 const HOME_STYLES = {
-  classic: {name:'Classic', bg:'#0F2A5C', ink:'#E9A92B', nav:'#16336E', glyph:'✦', stamps:null},
+  board:   {name:'Departures', bg:'#0A1120', ink:'#E9A92B', nav:'#16213D', glyph:'✈', stamps:'night'},
   paper:   {name:'Quiet paper', bg:'#F6F1E7', ink:'#0F2A5C', nav:'#FFFDF8', glyph:'14', stamps:'classic'},
   mono:    {name:'Swiss mono', bg:'#FFFFFF', ink:'#111111', nav:'#111111', glyph:'23', stamps:'classic'},
   scrap:   {name:'Scrapbook', bg:'#E3D3B4', ink:'#D9583B', nav:'#FBF6EC', glyph:'✂', stamps:'vintage'},
-  board:   {name:'Departures', bg:'#0A1120', ink:'#E9A92B', nav:'#16213D', glyph:'✈', stamps:'night'},
   bento:   {name:'Bento', bg:'#EEF1F8', ink:'#6C5CE7', nav:'#FFFFFF', glyph:'▦', stamps:'classic'}
 };
-function homeStyle(){ const k = state.settings.homeStyle; return HOME_STYLES[k] ? k : 'paper'; }
+function homeStyle(){ const k = state.settings.homeStyle; return HOME_STYLES[k] ? k : 'board'; }
 function hasHome(){ return homeStyle() !== 'classic'; }
 function applyHomeStyle(key){
-  if (!HOME_STYLES[key]) key = 'paper';
+  if (!HOME_STYLES[key]) key = 'board';
   state.settings.homeStyle = key;
   const root = document.documentElement;
   root.dataset.home = key; root.classList.toggle('has-home', key !== 'classic');
@@ -2186,7 +2185,7 @@ function homeOptionsHTML(){
 function bindHomeOptions(root){
   $$('[data-home-opt]', root).forEach(b => b.addEventListener('click', () => {
     setThemeAll(b.dataset.homeOpt, {instant:true});
-    toast(b.dataset.homeOpt === 'classic' ? 'Passport opens straight to your book.' : `Theme: ${HOME_STYLES[b.dataset.homeOpt].name}.`);
+    toast(`Theme: ${HOME_STYLES[b.dataset.homeOpt].name}.`);
   }));
 }
 
@@ -2478,7 +2477,7 @@ function renderSettings(){
       ${sellsPlus() ? `<div class="card plus-card" id="plusCard">${plusCardHTML()}</div>` : ''}
       ${NATIVE ? `<div class="card"><h3>Trips in your photos</h3><p class="help">Stamped can look at where and when your photos were taken and find trips that aren't in your book yet. Or just say <b>"Hey Siri, find trips in Stamped."</b></p><button class="btn block" id="findTrips">Find trips in my photos</button></div>` : ''}
       <div class="card"><h3>Books</h3><p class="help">You have ${state.books.length} ${state.books.length===1?'book':'books'}. You can also tap the book name above your passport.</p><button class="btn block" id="manageBooks">Manage books & sharing</button></div>
-      <div class="card"><h3>Home screen</h3><p class="help">How the Passport tab opens. Your book is always one tap away.</p>${homeOptionsHTML()}</div>
+      <div class="card"><h3>Home screen</h3><p class="help">Changes the home screen, your passport book and every tab. Also in the round button at the top.</p>${homeOptionsHTML()}</div>
       <div class="card"><h3>Stamp style</h3>${themeOptionsHTML()}</div>
       <div class="card"><h3>Feel</h3>
         <div class="switch-row"><span>Stamp sound</span><label class="switch"><input type="checkbox" id="sSound" ${s.sound ? 'checked' : ''} aria-label="Stamp sound"><span></span></label></div>
@@ -4886,7 +4885,7 @@ const typing = () => { const a = document.activeElement; return !!a && /^(INPUT|
 document.addEventListener('focusout', () => setTimeout(() => { if (typing()) return; const y = sheet.classList.contains('open') ? sheetScrollY : (currentView === 'book' ? 0 : null); if (y != null && Math.abs(window.scrollY - y) > 1) window.scrollTo(0, y); }, 30));
 if (window.visualViewport) visualViewport.addEventListener('resize', () => { if (!typing() && currentView === 'book' && !sheet.classList.contains('open') && window.scrollY) window.scrollTo(0, 0); });
 document.documentElement.classList.add('book-mode');
-document.addEventListener('touchmove', e => { const c = document.documentElement.classList; if ((c.contains('book-mode') || (c.contains('home-mode') && !e.target.closest('.h-scroll, .v-scroll'))) && !e.target.closest('.sheet, .welcome')) e.preventDefault(); }, {passive:false});
+document.addEventListener('touchmove', e => { const c = document.documentElement.classList; if ((c.contains('book-mode') || (c.contains('home-mode') && !e.target.closest('.h-scroll, .v-scroll'))) && !e.target.closest('.sheet, .welcome, .theme-bar')) e.preventDefault(); }, {passive:false});
 scheduleBackupCache();
 function settleThenReveal(){
   const probe = document.createElement('div');
@@ -4920,11 +4919,11 @@ settleThenReveal();
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') widgetsSoon(0); if (document.visibilityState === 'visible') refreshCloud(); if (document.visibilityState === 'visible' && state.settings.onboarded && !document.documentElement.classList.contains('booting')){ if (!runDepartures()){ if (track.querySelector('.countdown')) renderBook(); const shown = onThisDay(); setTimeout(checkArrival, shown ? 9500 : 700); } } });
 document.documentElement.dataset.theme = THEMES[state.settings.theme] ? state.settings.theme : 'classic';
 applyTheme(document.documentElement.dataset.theme, false);
+if ((state.settings.themeV || 0) < 2){ state.settings.themeV = 2; state.settings.homeStyle = 'board'; if (state.settings.theme !== 'night'){ state.settings.theme = 'night'; applyTheme('night', false); } save(); }
 applyHomeStyle(state.settings.homeStyle);
-if (hasHome()) showView('home');
+showView('home');
 
 const THEME_PREVIEW = {
-  classic:{bg:'#0F2A5C', ink:'#E9A92B', card:'#16336E', nav:'#16336E', acc:'#E9A92B', g:'✦'},
   paper:{bg:'#F6F1E7', ink:'#0F2A5C', card:'#FFFDF8', nav:'#FFFDF8', acc:'#E9A92B', g:'14'},
   mono:{bg:'#FFFFFF', ink:'#111111', card:'#F3F2EF', nav:'#111111', acc:'#E9A92B', g:'23'},
   scrap:{bg:'#E3D3B4', ink:'#2E2418', card:'#FFFBF2', nav:'#FBF6EC', acc:'#D9583B', g:'✂'},
