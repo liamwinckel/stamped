@@ -3403,7 +3403,10 @@ const Globe = (() => {
       });
       const lakes = d.lakes.map(g => decodeGeom(g, 100));
       const rivers = d.rivers.map(([rank, lines]) => ({rank, geo:{type:'MultiLineString', coordinates: lines.map(l => decodeRing(l, 100))}}));
-      const cities = d.cities.map(([name, cc, lat, lon, rank, cap, pop]) => ({name, cc, lat, lon, rank, cap, pop, kind:'city'}));
+      const cities = d.cities.map(([name, cc, lat, lon, rank, cap, pop]) => {
+        const tier = Math.min(rank, cap === 2 ? 1 : 9, pop >= 5e6 ? 1 : pop >= 2e6 ? 2 : pop >= 8e5 ? 3 : pop >= 3e5 ? 4 : 9, cap === 1 ? Math.max(3, rank - 1) : 9);
+        return {name, cc, lat, lon, rank, cap, pop, tier, kind:'city'};
+      }).sort((a, b) => a.tier - b.tier || b.pop - a.pop);
       const places = d.places.map(([name, kind, cc, lat, lon, rank]) => ({name, kind, cc, lat, lon, rank}));
       const regions = d.regions.map(([name, kind, lat, lon, rank]) => ({name, kind, lat, lon, rank}));
       const peaks = d.peaks.map(([name, lat, lon, rank, elev]) => ({name, lat, lon, rank, elev}));
@@ -3576,7 +3579,45 @@ const Globe = (() => {
     for (const p of stampsOnScreen()) placed.push([p.x - 22, p.y - 22, 44, 44]);
     // oceans
     if (z < 3) for (const m of data.marine){ if (m.rank > (z < 1.3 ? 1 : 2) || !facing(m.v, lim)) continue; const [x, y] = proj([m.lon, m.lat]); text(m.name.toUpperCase(), x, y, 11, 500, 'head', t.seaLabel, null, 3); }
-    // famous places first: they are the point of the map
+    // Labels that were on screen last frame are placed first, so they hold their spot
+    // while the globe moves instead of swapping with neighbours (no flicker).
+    const nowShown = new Set();
+    // Importance first; among equals, a label already showing gets a strong edge so it stays put.
+    const weight = c => (c.pop || 1) * (shownBefore.has(c.name + c.cc) ? 4 : 1);
+    const stable = list => list.sort((a, b) => a.tier - b.tier || (b.cap === 2) - (a.cap === 2) || weight(b) - weight(a));
+    const tierMax = z < 1.3 ? 1 : z < 1.9 ? 2 : z < 2.8 ? 3 : z < 4.2 ? 4 : z < 6.5 ? 5 : z < 10 ? 6 : z < 16 ? 7 : z < 26 ? 8 : 10;
+    const cand = [];
+    for (const c of data.cities){
+      if (c.tier > tierMax) break;
+      if (!facing(c.v, lim)) continue;
+      const [x, y] = proj([c.lon, c.lat]); if (x < -40 || y < -20 || x > W + 40 || y > H + 20) continue;
+      cand.push(Object.assign(c, {sx:x, sy:y}));
+      if (cand.length > 600) break;
+    }
+    stable(cand);
+    const drawCity = c => {
+      const x = c.sx, y = c.sy, big = c.cap === 2 || c.tier <= 1, size = big ? 13 : 11.5;
+      ctx.font = fontFor(size, big ? 700 : 600, 'body');
+      const w = ctx.measureText(c.name).width;
+      if (!fits(x - 4, y - 4, 8, 8)) return false;
+      // name to the right of the dot, or to the left if that side is taken
+      let lx = x + 7 + w / 2;
+      if (!inDisc(x + 9 + w, y) || !fits(lx - w / 2 - 2, y - size / 2 - 2, w + 4, size + 4)){
+        lx = x - 7 - w / 2;
+        if (!inDisc(x - 9 - w, y) || !fits(lx - w / 2 - 2, y - size / 2 - 2, w + 4, size + 4)){ placed.pop(); return false; }
+      }
+      ctx.fillStyle = t.labelHalo; ctx.beginPath(); ctx.arc(x, y, big ? 4.2 : 3.2, 0, 6.283); ctx.fill();
+      ctx.fillStyle = t.city; ctx.beginPath(); ctx.arc(x, y, big ? 2.8 : 2, 0, 6.283); ctx.fill();
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.lineWidth = 3; ctx.strokeStyle = t.labelHalo; ctx.strokeText(c.name, lx, y);
+      ctx.fillStyle = t.city; ctx.fillText(c.name, lx, y);
+      hits.push({x, y, r:14, item:c}); nowShown.add(c.name + c.cc);
+      return true;
+    };
+    // capitals and big cities, then country names, then everything else that fits
+    let shown = 0;
+    for (const c of cand) if (c.tier <= 2 && drawCity(c)) shown++;
+    // famous places (after the big cities, so a landmark never hides its own city)
     const placeMax = z < 1.6 ? 0 : z < 2.6 ? 1 : 2;
     for (const p of data.places){
       if (p.rank > placeMax || !facing(p.v, lim)) continue;
@@ -3585,42 +3626,25 @@ const Globe = (() => {
       if (!fits(x - s - 2, y - s - 2, 2 * s + 4, 2 * s + 4)) continue;
       glyph(p.kind, x, y, s);
       hits.push({x, y, r:s + 8, item:p});
-      if (z >= 2.2 && !busy) text(p.name, x, y + s + 9, 11.5, 600, 'body', t.label, t.labelHalo);
+      if (z >= 2.2) text(p.name, x, y + s + 9, 11.5, 600, 'body', t.label, t.labelHalo);
     }
-    // countries
+    const cs = [];
     for (const c of data.countries){
       const minZ = c.minLabel <= 2 ? 0.9 : c.minLabel <= 3 ? 1.5 : c.minLabel <= 4 ? 2.5 : 4;
       if (z < minZ || z > 9 || !facing(c.lv, lim)) continue;
+      cs.push(Object.assign(c, {cc2:c.cc}));
+    }
+    cs.sort((a, b) => (shownBefore.has(b.name) ? 1 : 0) - (shownBefore.has(a.name) ? 1 : 0) || a.rank - b.rank);
+    for (const c of cs){
       const [x, y] = proj(c.label);
       const size = Math.max(10, Math.min(16, 9 + z * 1.2 - c.rank * 0.4));
-      text(c.name.toUpperCase(), x, y, size, 700, 'head', t.sub, t.labelHalo, 1.5);
+      if (text(c.name.toUpperCase(), x, y, size, 700, 'head', t.sub, t.labelHalo, 1.5)) nowShown.add(c.name);
     }
-    // regions and peaks
     if (z >= 2) for (const g of data.regions){ if (g.rank > (z < 3.5 ? 2 : z < 6 ? 4 : 6) || !facing(g.v, lim)) continue; const [x, y] = proj([g.lon, g.lat]); text(g.name, x, y, 11, 500, 'body', t.sub, null, 1); }
-    // cities: more appear as you zoom in
-    const rankMax = z < 1.3 ? 1 : z < 2 ? 2 : z < 3 ? 3 : z < 4.5 ? 4 : z < 7 ? 5 : z < 11 ? 6 : z < 18 ? 7 : 8;
-    let shown = 0;
-    for (const c of data.cities){
-      if (c.rank > rankMax) break;
-      if (!facing(c.v, lim)) continue;
-      const [x, y] = proj([c.lon, c.lat]); if (x < -40 || y < -20 || x > W + 40 || y > H + 20) continue;
-      const big = c.cap === 2 || c.rank <= 2;
-      const size = big ? 13 : 11.5;
-      ctx.font = fontFor(size, big ? 700 : 600, 'body');
-      const w = ctx.measureText(c.name).width;
-      if (!fits(x - 4, y - 4, 8, 8)) continue;
-      const lx = x + 7 + w / 2;
-      if (!inDisc(x + 9 + w, y)){ placed.pop(); continue; }
-      if (!fits(lx - w / 2 - 2, y - size / 2 - 2, w + 4, size + 4)){ placed.pop(); continue; }
-      ctx.fillStyle = t.labelHalo; ctx.beginPath(); ctx.arc(x, y, big ? 4.2 : 3.2, 0, 6.283); ctx.fill();
-      ctx.fillStyle = t.city; ctx.beginPath(); ctx.arc(x, y, big ? 2.8 : 2, 0, 6.283); ctx.fill();
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.lineWidth = 3; ctx.strokeStyle = t.labelHalo; ctx.strokeText(c.name, lx, y);
-      ctx.fillStyle = t.city; ctx.fillText(c.name, lx, y);
-      hits.push({x, y, r:14, item:c});
-      if (++shown > 140) break;
-    }
+    for (const c of cand){ if (shown > 160) break; if (c.tier > 2 && drawCity(c)) shown++; }
+    shownBefore = nowShown;
   }
+  let shownBefore = new Set();
 
   // pins
   function stampsOnScreen(){
@@ -3913,6 +3937,7 @@ const Globe = (() => {
     toggle: (what, on) => { if (what === 'stamps') showStamps = on; if (what === 'wishes') showWishes = on; if (what === 'visited') showVisited = on; kick(); },
     state: () => ({showStamps, showWishes, showVisited, zoom, center, drawMs}),
     redraw: () => { draw(); return drawMs; }, prof: () => prof,
+    labels: () => new Set(shownBefore),
     get isReplaying(){ return replayOn; }
   };
 })();
