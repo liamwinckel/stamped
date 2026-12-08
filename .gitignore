@@ -1,3 +1,8 @@
 .DS_Store
 xcuserdata/
 *.xcuserstate
+
+# The iPhone app lives in the private stamped-ios repo, not here
+ios/
+Stamped-AppStore-Screenshots/
+paywall.png
